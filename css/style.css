@@ -1772,3 +1772,14 @@ body.performance-lite :focus-visible{outline:2px solid #f6c64a!important;outline
 @media(min-width:1100px){#siteHeader .header-settings-button>span{display:inline}}
 @media(max-width:639px){#siteHeader .header-brand{flex:1 1 auto;min-width:0}#siteHeader .brand-wordmark{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#siteHeader .header-settings-button{width:44px;padding:0}.settings-dialog-content{padding:16px}.settings-dialog-heading{padding:14px 16px}.profile-settings-entry{width:100%}}
 @media(max-width:380px){#siteHeader .header-brand{flex:1 1 auto;min-width:0;gap:6px}#siteHeader .header-brand>.brand-emblem{width:32px;height:32px;flex-shrink:0}#siteHeader .header-brand>.brand-emblem img{width:24px;height:24px}#siteHeader .brand-wordmark{overflow:hidden;font-size:17px;text-overflow:ellipsis;white-space:nowrap}#siteHeader .header-actions{gap:4px}}
+/* Shared web/Android language controls; no fixed height for longer translations. */
+.language-panel{margin-bottom:16px;padding:14px;border:1px solid rgba(103,232,249,.24);border-radius:12px;background:rgba(34,211,238,.04)}
+.language-panel>label{display:block;margin-bottom:8px;color:#e0f2fe;font-size:12px;font-weight:800}
+.language-panel select,.language-quick select{min-height:44px;max-width:100%;border:1px solid #344256;border-radius:9px;padding:10px 34px 10px 12px;background:#0b1220;color:#f1f5f9;font:600 13px Manrope,Arial,sans-serif}
+.language-panel select{width:100%}
+.language-panel select:focus-visible,.language-quick select:focus-visible{outline:2px solid #67e8f9;outline-offset:3px}
+.language-panel>p{margin-top:8px;color:#94a3b8;font-size:11px;line-height:1.6}
+.language-panel #languageStatus:empty{display:none}
+.language-quick{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:10px;margin-bottom:16px;color:#94a3b8;font:600 12px Manrope,Arial,sans-serif}
+.language-quick select{width:auto;min-width:160px}
+#riskNotice>.w-full{max-height:calc(100vh - 32px);max-height:calc(100dvh - 32px);overflow-y:auto;overscroll-behavior:contain}

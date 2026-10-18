@@ -1,6 +1,7 @@
 import { copyFile, cp, mkdir, readFile, readdir, rm, writeFile } from 'node:fs/promises'
 import { basename, dirname, join, resolve } from 'node:path'
 import { createReleaseMetadata } from './release-metadata.mjs'
+import './build-locales.mjs'
 
 const projectRoot = resolve(process.cwd())
 const outputDir = resolve(projectRoot, 'dist')
@@ -52,6 +53,8 @@ await Promise.all([
   copyFile(join(projectRoot, 'js', 'app.js'), join(outputDir, 'js', 'app.js')),
   copyFile(join(projectRoot, 'js', 'admin.js'), join(outputDir, 'js', 'admin.js')),
   copyFile(join(projectRoot, 'js', 'mobile.js'), join(outputDir, 'js', 'mobile.js')),
+  copyFile(join(projectRoot, 'js', 'i18n.js'), join(outputDir, 'js', 'i18n.js')),
+  cp(join(projectRoot, 'js', 'locales'), join(outputDir, 'js', 'locales'), { recursive: true }),
   cp(join(projectRoot, 'assets', 'audio'), join(outputDir, 'assets', 'audio'), { recursive: true }),
   cp(join(projectRoot, 'assets', 'arena'), join(outputDir, 'assets', 'arena'), { recursive: true }),
   cp(join(projectRoot, 'assets', 'brand'), join(outputDir, 'assets', 'brand'), { recursive: true }),
@@ -73,8 +76,8 @@ await writeFile(join(outputDir, 'js', 'mobile-config.js'), mobileConfig, 'utf8')
 const release = await createReleaseMetadata(projectRoot)
 const sourceIndex = await readFile(join(projectRoot, 'index.html'), 'utf8')
 const releaseToken = `?v=${release.id}"`
-if (sourceIndex.split(releaseToken).length - 1 !== 4) {
-  throw new Error('The four public UI assets must use the release.json cache token.')
+if (sourceIndex.split(releaseToken).length - 1 !== 5) {
+  throw new Error('The five public UI assets must use the release.json cache token.')
 }
 // A normal reload must fetch the actual new JS/CSS even when a future edit
 // forgets to bump the human-readable release ID. The HTML itself revalidates.

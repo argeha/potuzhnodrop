@@ -26,8 +26,9 @@ AdSense та AdMob не публікують Android-гру в магазині.
 
 ## Підписаний файл гри — ще потрібна дія власника
 
-Package ID не змінювати: `com.argeha.potuzhnodrop`. Android versionCode: 42,
-versionName: 7.9.0. Новий APK міститиме поточний клієнт і нову іконку.
+Package ID не змінювати: `com.argeha.potuzhnodrop`. Android versionCode: 43,
+versionName: 7.9.0. Новий APK містить поточний клієнт, нову іконку та п’ять мов
+інтерфейсу: українську, англійську, польську, іспанську й німецьку.
 
 Під час підготовки `android/keystore.properties` був відсутній. Наявний старий
 `app-release.aab` не є підтвердженням готовності нового випуску — не завантажуйте

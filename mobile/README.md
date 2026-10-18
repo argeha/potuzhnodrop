@@ -58,7 +58,15 @@ AAB) now runs `preparePotuzhnoWebAssets` before `preBuild`. It builds styles and
 the shared client, runs local `cap copy android`, and checks every copied file
 against `dist/` plus the source release fingerprint. A failed preparation stops
 the build instead of silently shipping stale UI. The application ID, API origin
-and installed user data remain unchanged. Version: `7.9.0`, Android code `42`.
+and installed user data remain unchanged. Version: `7.9.0`, Android code `43`.
+
+Interface languages: Ukrainian, English, Polish, Spanish and German. Select
+one under Settings → Interface language or on the simulator notice. The web
+and Android clients share `js/i18n.js` and the bundled `js/locales/` catalogs;
+no translation service or network connection is needed for native language
+switching. Preference `potuzhno_language_v1` is device-local, independent of
+Steam progress. Switching does not reload or reset game/account data.
+Keep the existing skin names, player identity and numeric game values intact.
 
 The launcher now uses a blue-and-gold adaptive version of the existing P mark,
 with legacy round/square fallbacks and Android 13 themed-icon support. The

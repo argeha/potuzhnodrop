@@ -2427,8 +2427,9 @@ function getPageDisplayTitle(id) {
 // Search identity stays stable across hash routes and temporary event skins.
 // Keep the canonical in the static HTML; navigation never rewrites it.
 function getDocumentTitle(id) {
-  if (id === 'hub') return SITE_SEARCH_TITLE;
-  return `${getPageDisplayTitle(id)} · ${getActiveBrandName()} · Potuzhno Drop`;
+  if (id === 'hub') return globalThis.PotuzhnoI18n?.translate(SITE_SEARCH_TITLE) || SITE_SEARCH_TITLE;
+  const title = getPageDisplayTitle(id);
+  return `${globalThis.PotuzhnoI18n?.translate(title) || title} · ${getActiveBrandName()} · Potuzhno Drop`;
 }
 
 function getActiveBrandName() {
@@ -2442,19 +2443,19 @@ function setSeasonalText(element, seasonalText, active) {
   if (!element || !seasonalText) return;
   const textNode = [...element.childNodes].find(node => node.nodeType === 3 && node.textContent.trim());
   if (!textNode) return;
-  if (!Object.prototype.hasOwnProperty.call(element.dataset, 'normalText')) element.dataset.normalText = textNode.textContent.trim();
+  if (!Object.prototype.hasOwnProperty.call(element.dataset, 'normalText')) element.dataset.normalText = (globalThis.PotuzhnoI18n?.sourceText(textNode) ?? textNode.textContent).trim();
   textNode.textContent = ` ${active ? seasonalText : element.dataset.normalText}`;
 }
 
 function setSeasonalHtml(element, seasonalHtml, active) {
   if (!element || !seasonalHtml) return;
-  if (!Object.prototype.hasOwnProperty.call(element.dataset, 'normalHtml')) element.dataset.normalHtml = element.innerHTML;
+  if (!Object.prototype.hasOwnProperty.call(element.dataset, 'normalHtml')) element.dataset.normalHtml = globalThis.PotuzhnoI18n?.sourceHtml(element) ?? element.innerHTML;
   element.innerHTML = active ? seasonalHtml : element.dataset.normalHtml;
 }
 
 function setSeasonalParagraph(element, seasonalText, active) {
   if (!element || !seasonalText) return;
-  if (!Object.prototype.hasOwnProperty.call(element.dataset, 'normalText')) element.dataset.normalText = element.textContent;
+  if (!Object.prototype.hasOwnProperty.call(element.dataset, 'normalText')) element.dataset.normalText = globalThis.PotuzhnoI18n?.sourceText(element) ?? element.textContent;
   element.textContent = active ? seasonalText : element.dataset.normalText;
 }
 
@@ -2954,7 +2955,7 @@ function renderWinterEvent() {
   const chargePercent = Math.min(100, Math.round((reactor.charge / reactor.maxHealth) * 100));
   const source = (key, label) => `${label} ${state.dailySources[key]} / ${WINTER_EVENT.dailyCaps[key]}`;
   const recent = reactor.recent.length
-    ? reactor.recent.map(entry => `<span><i class="fa-solid fa-snowflake"></i>${escapeHtml(cleanText(entry?.name, 20) || 'Експедитор')} <b>+${clampNumber(entry?.damage, 0, 99, 0)}</b></span>`).join('')
+    ? reactor.recent.map(entry => `<span><i class="fa-solid fa-snowflake"></i><span data-i18n-ignore>${escapeHtml(cleanText(entry?.name, 20) || 'Експедитор')}</span> <b>+${clampNumber(entry?.damage, 0, 99, 0)}</b></span>`).join('')
     : '<span class="is-empty">Станція чекає на перший сигнал.</span>';
   const rewardTitle = state.cosmetics.titles.includes('icewire_survivor_2026') ? 'Титул «Той, хто пережив заметіль» у колекції' : `${state.shards} / 13 Frost Shards до постійного титулу`;
   const routeDisabled = status.preview || !status.scheduledActive || reactor.complete || runs >= ICEWIRE_ROUTE_MAX_RUNS;
@@ -3216,7 +3217,7 @@ function renderPulseCircuit() {
     return `<article class="nightfall-district nightfall-district-${step.district} ${status}"><div class="nightfall-district-icon"><i class="fa-solid ${completed ? 'fa-check' : step.icon}"></i></div><div class="nightfall-district-copy"><span>РАЙОН 0${index + 1}</span><h3>${escapeHtml(step.title)}</h3><p>${escapeHtml(copy)}</p></div><button type="button" data-nightfall-go="${step.id}" aria-label="${escapeHtml(step.action)}: ${escapeHtml(step.title)}"><i class="fa-solid ${active ? 'fa-location-arrow' : 'fa-arrow-up-right-from-square'}"></i>${escapeHtml(step.action)}</button></article>`;
   }).join('');
   const recent = community.recent.length
-    ? community.recent.map(entry => `<span><i class="fa-solid fa-bolt"></i>${escapeHtml(cleanText(entry?.name, 24) || 'Гравець')}</span>`).join('')
+    ? community.recent.map(entry => `<span><i class="fa-solid fa-bolt"></i><span data-i18n-ignore>${escapeHtml(cleanText(entry?.name, 24) || 'Гравець')}</span></span>`).join('')
     : '<span class="is-empty">Перший маршрут Нічного міста може бути твоїм.</span>';
   const percent = Math.round((community.phaseProgress / community.phaseSize) * 100);
   const status = doneToday
@@ -3259,7 +3260,7 @@ function renderMidnightRift() {
   const rift = getMidnightRiftCommunity();
   const healthPercent = Math.max(0, Math.round((rift.health / rift.maxHealth) * 100));
   const recent = rift.recent.length
-    ? rift.recent.map(entry => `<span><i class="fa-solid fa-burst"></i>${escapeHtml(cleanText(entry?.name, 20) || 'Гравець')} <b>−${clampNumber(entry?.damage, 0, 99, 0)}</b></span>`).join('')
+    ? rift.recent.map(entry => `<span><i class="fa-solid fa-burst"></i><span data-i18n-ignore>${escapeHtml(cleanText(entry?.name, 20) || 'Гравець')}</span> <b>−${clampNumber(entry?.damage, 0, 99, 0)}</b></span>`).join('')
     : '<span class="is-empty">Розлом ще не торкнувся жоден мисливець.</span>';
   const disabled = status.preview || !status.scheduledActive || rift.defeated || runs >= MIDNIGHT_RIFT_MAX_RUNS;
   const action = status.preview ? 'Лише перегляд' : rift.defeated ? 'Розлом закрито до завтра' : runs >= MIDNIGHT_RIFT_MAX_RUNS ? 'Твої удари на сьогодні вичерпано' : 'Увійти в Розлом';
@@ -4214,7 +4215,7 @@ function renderSteamAccountPanel() {
   if (!modal) return;
   let panel = document.getElementById('steamAccountPanel');
   if (!panel) {
-    const nickLabel = modal.querySelector('label');
+    const nickLabel = modal.querySelector('.settings-dialog-content > label') || modal.querySelector('label:not([for="languageSelect"])');
     if (!nickLabel) return;
     panel = document.createElement('div');
     panel.id = 'steamAccountPanel';
@@ -4724,7 +4725,8 @@ function renderProgressSaveStatus() {
   if (icon) icon.className = `fa-solid ${status.icon}`;
   const label = document.getElementById('profileSaveLabel');
   const details = document.getElementById('profileSaveDetails');
-  if (label && label.textContent !== status.label) label.textContent = status.label;
+  const translatedLabel = globalThis.PotuzhnoI18n?.translate(status.label) || status.label;
+  if (label && label.textContent !== translatedLabel) label.textContent = status.label;
   if (details) details.textContent = status.details;
 }
 
@@ -4788,7 +4790,8 @@ function renderAppReleaseUI() {
       : appUpdateCheckState === 'current' ? 'Ця вкладка використовує актуальну збірку сайту.'
       : appUpdateCheckState === 'error' ? 'Не вдалося перевірити версію. Це не означає, що оновлень немає.'
       : 'Перевір останню версію та переглянь зміни.';
-    if (status.textContent !== text) status.textContent = text;
+    const translatedText = globalThis.PotuzhnoI18n?.translate(text) || text;
+    if (status.textContent !== translatedText) status.textContent = text;
   }
   const check = document.getElementById('appUpdateCheckBtn');
   if (check) { check.disabled = native || appUpdateCheckInFlight || !APP_RELEASE; check.textContent = appUpdateCheckInFlight ? 'Перевіряємо…' : 'Перевірити оновлення'; }
@@ -5213,7 +5216,8 @@ async function deleteSteamAccount() {
     showToast('Спочатку увійди через Steam.', 'warn');
     return;
   }
-  const approved = window.confirm('Видалити Steam-акаунт, віртуальний інвентар, прогрес, публічний профіль і запис у рейтингу? Це неможливо скасувати.');
+  const deletionWarning = 'Видалити Steam-акаунт, віртуальний інвентар, прогрес, публічний профіль і запис у рейтингу? Це неможливо скасувати.';
+  const approved = window.confirm(globalThis.PotuzhnoI18n?.translate(deletionWarning) || deletionWarning);
   if (!approved) return;
   const deleteButton = document.getElementById('steamAccountDeleteBtn');
   if (deleteButton) {
@@ -7448,7 +7452,7 @@ async function copyLegendDossierLink() {
     await navigator.clipboard.writeText(url.href);
     showToast('Посилання на профіль скопійовано.', 'success');
   } catch {
-    window.prompt('Скопіюй посилання на профіль:', url.href);
+    window.prompt(globalThis.PotuzhnoI18n?.translate('Скопіюй посилання на профіль:') || 'Скопіюй посилання на профіль:', url.href);
   }
 }
 
@@ -7470,7 +7474,7 @@ async function shareLegendDossier() {
       showToast('Текст і посилання на паспорт скопійовано.', 'success');
       return;
     }
-    window.prompt('Скопіюй паспорт легенди:', `${text}\n${url.href}`);
+    window.prompt(globalThis.PotuzhnoI18n?.translate('Скопіюй паспорт легенди:') || 'Скопіюй паспорт легенди:', `${text}\n${url.href}`);
   } catch (error) {
     if (error?.name !== 'AbortError') showToast('Не вдалося відкрити поширення.', 'warn');
   }
@@ -7966,7 +7970,7 @@ async function shareLatestMoment() {
       showToast('Текст і посилання скопійовано.', 'success');
       return;
     }
-    window.prompt('Скопіюй момент:', `${text}\n${url.href}`);
+    window.prompt(globalThis.PotuzhnoI18n?.translate('Скопіюй момент:') || 'Скопіюй момент:', `${text}\n${url.href}`);
   } catch (error) {
     if (error?.name !== 'AbortError') showToast('Не вдалося відкрити поширення.', 'warn');
   }
@@ -8995,7 +8999,7 @@ async function topupShareSite() {
       return;
     }
     if (navigator.clipboard?.writeText) await navigator.clipboard.writeText(shareUrl.href);
-    else window.prompt('Скопіюй персональне посилання:', shareUrl.href);
+    else window.prompt(globalThis.PotuzhnoI18n?.translate('Скопіюй персональне посилання:') || 'Скопіюй персональне посилання:', shareUrl.href);
     showToast('Посилання скопійовано. Один Steam-акаунт може бути напарником лише раз.', 'success');
   } catch (error) {
     showToast(error?.message || 'Не вдалося підготувати посилання.', 'error');
@@ -9102,7 +9106,8 @@ function doPrestige() {
     showToast(`Потрібен LVL ${PRESTIGE_LEVEL_REQUIRED}+`, 'warn');
     return;
   }
-  if (!window.confirm('Скинути XP та рівень? Отримаєш +10% XP назавжди.')) return;
+  const prestigeWarning = 'Скинути XP та рівень? Отримаєш +10% XP назавжди.';
+  if (!window.confirm(globalThis.PotuzhnoI18n?.translate(prestigeWarning) || prestigeWarning)) return;
   // Freeze a legacy receipt under the old prestige before resetting levels,
   // so it cannot block new-level rewards in the next prestige.
   localStorage.setItem(STORAGE.topup, JSON.stringify(getLevelRewardReceipt().st));
@@ -13565,7 +13570,7 @@ function drawRoyaleWheel(rotationRad = 0) {
         ctx.shadowBlur = lightweight ? 0 : 6;
         ctx.fillStyle = '#f8fafc';
         ctx.font = `800 ${share < 0.11 ? 11 : 14}px Inter, sans-serif`;
-        ctx.fillText(entry.isYou ? 'ТИ' : entry.name.replace(/^AI_/, ''), 0, -8);
+        ctx.fillText(entry.isYou ? (globalThis.PotuzhnoI18n?.translate('ТИ') || 'ТИ') : entry.name.replace(/^AI_/, ''), 0, -8);
         ctx.fillStyle = 'rgba(255,255,255,.8)';
         ctx.font = `800 ${share < 0.11 ? 10 : 12}px Inter, sans-serif`;
         ctx.fillText(`${Math.round(share * 100)}%`, 0, 10);
@@ -13614,7 +13619,7 @@ function renderRoyaleParticipantList() {
     const image = entry.skins[0] ? getSkinImageSrc(entry.skins[0]) : '';
     return `<article class="royale-participant ${entry.isYou ? 'is-you' : ''}" style="--royale-color:${escapeHtml(entry.color)}">
       <div class="royale-participant-avatar">${image ? `<img src="${escapeHtml(image)}" alt="" onerror="handleSkinImageError(this)">` : `<i class="fa-solid ${entry.isYou ? 'fa-user-astronaut' : 'fa-robot'}"></i>`}</div>
-      <div class="royale-participant-copy"><b>${escapeHtml(entry.isYou ? 'Ти' : entry.name)}</b><span>${entry.skins.length ? `${entry.skins.length} ${entry.skins.length === 1 ? 'скін' : 'скіни'}` : 'Чекає твій вибір'}</span></div>
+      <div class="royale-participant-copy"><b ${entry.isYou ? '' : 'data-i18n-ignore'}>${escapeHtml(entry.isYou ? 'Ти' : entry.name)}</b><span>${entry.skins.length ? `${entry.skins.length} ${entry.skins.length === 1 ? 'скін' : 'скіни'}` : 'Чекає твій вибір'}</span></div>
       <div class="royale-participant-value"><b>${formatCredits(entry.value)}</b><span>${chance.toFixed(1)}%</span></div>
       <i class="royale-participant-line" style="width:${chance.toFixed(2)}%"></i>
     </article>`;
@@ -14882,6 +14887,9 @@ function renderShopGrid(skins) {
 }
 
 /* Initialization */
+window.addEventListener('potuzhno:languagechange', () => {
+  document.title = getDocumentTitle(currentPage || 'hub');
+});
 window.addEventListener('DOMContentLoaded', () => {
   initCanvas();
   loadState();

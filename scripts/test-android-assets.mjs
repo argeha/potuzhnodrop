@@ -27,6 +27,13 @@ try {
     'index.html': '<!doctype html><title>Current client</title>',
     'js/app.js': '/* current inventory, PASS and arena client */',
     'js/mobile.js': '/* native fetch bridge */',
+    'js/i18n.js': '/* shared language runtime */',
+    'locales/messages.mjs': 'export const messages = [];',
+    'js/locales/uk.json': '{}',
+    'js/locales/en.json': '{}',
+    'js/locales/pl.json': '{}',
+    'js/locales/es.json': '{}',
+    'js/locales/de.json': '{}',
     'css/style.css': '/* current gold checkboxes */',
     'css/tailwind.css': '/* generated styles */',
     'robots.txt': 'User-agent: *\nAllow: /\n',
@@ -65,7 +72,7 @@ try {
   await assert.rejects(verifyAndroidAssets(fixture), /Stale Android web bundle/,
     'An internally consistent but old bundle must not pass');
   await writeFile(join(fixture, 'css', 'style.css'), sources['css/style.css']);
-  for (const file of ['robots.txt', 'sitemap.xml', 'privacy.html', 'account-delete.html', '_headers']) {
+  for (const file of ['robots.txt', 'sitemap.xml', 'privacy.html', 'account-delete.html', '_headers', 'js/i18n.js', 'js/locales/de.json', 'locales/messages.mjs']) {
     await writeFile(join(fixture, file), `${sources[file]}\nchanged`);
     await assert.rejects(verifyAndroidAssets(fixture), /Stale Android web bundle/,
       `Public SEO/support asset changes must affect the release fingerprint: ${file}`);

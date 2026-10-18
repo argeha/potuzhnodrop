@@ -90,8 +90,10 @@ for (const brand of ['ПОТУЖНО DROP', 'NIGHTFALL DROP', 'ICEWIRE DROP']) {
   assert.equal(ctx.getDocumentTitle('hub'), homeTitle, 'Seasonal rendering must not overwrite the home search identity');
   assert.equal(ctx.getDocumentTitle('case'), `Кейси · ${brand} · Potuzhno Drop`);
 }
-assert.equal((app.match(/document\.title = getDocumentTitle\(/g) || []).length, 3,
-  'Navigation, event preview and daily event refresh share the title policy');
+assert.equal((app.match(/document\.title = getDocumentTitle\(/g) || []).length, 4,
+  'Navigation, event preview, language changes and daily refresh share the title policy');
+ctx.PotuzhnoI18n = { translate: text => text === 'Кейси' ? 'Cases' : text };
+assert.equal(ctx.getDocumentTitle('case'), 'Cases · ICEWIRE DROP · Potuzhno Drop');
 assert.ok(!/querySelector\([^\n]*canonical|setAttribute\(['"]rel['"],\s*['"]canonical/.test(app),
   'Hash navigation never rewrites the canonical');
 assert.match(read('wrangler.jsonc'), /"workers_dev":\s*true/);
