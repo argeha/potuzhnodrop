@@ -61,6 +61,27 @@ let runtimeContent = DEFAULT_RUNTIME_CONTENT;
 let runtimeContentLoaded = false;
 
 let currentPage = null;
+// Hidden pages keep their latest data, not a rebuilt DOM after every sync.
+// A Set coalesces repeated requests until the player actually opens the page.
+const deferredPageRenders = new Map();
+function deferHiddenPageRender(root, render) {
+  const page = root?.closest?.('[data-page]');
+  if (!page?.classList.contains('hidden')) {
+    if (page) deferredPageRenders.get(page.dataset.page)?.delete(render);
+    return false;
+  }
+  const id = page.dataset.page;
+  if (!deferredPageRenders.has(id)) deferredPageRenders.set(id, new Set());
+  deferredPageRenders.get(id).add(render);
+  return true;
+}
+
+function flushDeferredPageRenders(id) {
+  const renders = deferredPageRenders.get(id);
+  deferredPageRenders.delete(id);
+  renders?.forEach(render => render());
+}
+
 function showPage(id) {
   renderHalloweenSeasonShell();
   if (!PAGES.includes(id)) id = 'hub';
@@ -106,6 +127,7 @@ function showPage(id) {
     renderCaseCatalog();
   }
   if (id === 'tasks') renderGameHub();
+  if (id === 'contract') void prepareContractPage();
   if (id === 'profile') {
     renderProfileProgress();
     renderProfileInventory();
@@ -125,6 +147,7 @@ function showPage(id) {
     if (royaleMode === 'bots' && !royaleInProgress) resetRoyale();
     setTimeout(initRoyalePage, 30);
   }
+  flushDeferredPageRenders(id);
   syncBackgroundMusic();
 }
 
@@ -913,7 +936,10 @@ const CASE_MAX_RETURN_RATE = 0.90;
 const CASE_MIN_LOSS_PRICE_RATIO = 0.84;
 const UPGRADE_RETURN_RATE = 0.90;
 const CONTRACT_RETURN_MIN = 0.55;
-const CONTRACT_RETURN_MAX = 0.85;
+const CONTRACT_RETURN_MAX = 1.80;
+const CONTRACT_LOSS_MAX = 0.95;
+const CONTRACT_PROFIT_MIN = 1.05;
+const CONTRACT_PROFIT_CHANCE = 0.30;
 const DAILY_CALENDAR_REWARDS = Object.freeze([
   { day: 1, credits: 10, icon: 'fa-coins', title: '+10 PC' },
   { day: 2, credits: 11, icon: 'fa-coins', title: '+11 PC' },
@@ -2505,8 +2531,16 @@ function applyHalloweenSeasonCopy(active) {
   setSeasonalHtml(document.getElementById('brandFooterText'), footerHtml, Boolean(active));
 }
 
+let seasonalShellKey = '';
 function renderHalloweenSeasonShell() {
-  if (!isRuntimeFeatureEnabled('seasonalEvents')) {
+  const enabled = isRuntimeFeatureEnabled('seasonalEvents');
+  const season = enabled ? getActiveSeason() : null;
+  const phase = season?.kind === 'halloween' ? String(getPulseCircuitCommunity().phase)
+    : season?.kind === 'winter' ? String(getIcewireReactorCommunity().phase) : '';
+  const key = JSON.stringify([enabled, season?.kind, season?.status?.date, season?.status?.preview, phase, runtimeContent.revision]);
+  if (seasonalShellKey === key) return;
+  seasonalShellKey = key;
+  if (!enabled) {
     document.body.classList.remove('halloween-season', 'winter-season');
     document.body.dataset.nightfallPhase = '';
     document.body.dataset.icewirePhase = '';
@@ -2514,7 +2548,6 @@ function renderHalloweenSeasonShell() {
     applyHalloweenSeasonCopy(null);
     return;
   }
-  const season = getActiveSeason();
   const status = season?.status;
   document.body.classList.toggle('halloween-season', season?.kind === 'halloween');
   document.body.classList.toggle('winter-season', season?.kind === 'winter');
@@ -3072,6 +3105,7 @@ function finishIcewireRoute(run) {
 }
 
 function renderSeasonalEvent() {
+  if (deferHiddenPageRender(document.getElementById('halloweenEvent'), renderSeasonalEvent)) return;
   if (!isRuntimeFeatureEnabled('seasonalEvents')) {
     document.getElementById('halloweenEvent')?.replaceChildren();
     document.getElementById('winterEvent')?.replaceChildren();
@@ -3207,6 +3241,7 @@ function getPulseCircuitCommunity() {
 function renderPulseCircuit() {
   const root = document.getElementById('pulseCircuit');
   if (!root || !gameState) return;
+  if (deferHiddenPageRender(root, renderPulseCircuit)) return;
   const eventStatus = getHalloweenEventStatus();
   if (!eventStatus.active) {
     root.innerHTML = '';
@@ -3257,6 +3292,7 @@ function getMidnightRiftCommunity() {
 function renderMidnightRift() {
   const root = document.getElementById('midnightRift');
   if (!root || !gameState || midnightRiftRun?.active) return;
+  if (deferHiddenPageRender(root, renderMidnightRift)) return;
   const status = getHalloweenEventStatus();
   if (!status.active) {
     root.innerHTML = '';
@@ -7167,6 +7203,7 @@ function openCommunityProfile(player) {
 function renderLeaderboard() {
   const list = document.getElementById('leaderboardList');
   if (!list) return;
+  if (deferHiddenPageRender(list, renderLeaderboard)) return;
   const rows = Array.isArray(communitySnapshot?.leaderboard) ? communitySnapshot.leaderboard : [];
   const rankLabel = document.getElementById('myRankLabel');
   if (rankLabel) rankLabel.textContent = communitySnapshot?.rank ? `#${communitySnapshot.rank}` : '#—';
@@ -14247,44 +14284,132 @@ function initRoyalePage() {
 }
 
 /* ===== TRADE-UP CONTRACT ===== */
+let contractPickerLimit = 48;
+let contractPickerSearchTimer;
+let contractCatalogLoading = false;
+
+async function prepareContractPage() {
+  renderContractSlots();
+  if (completeSkinCatalogReady || contractCatalogLoading) return;
+  contractCatalogLoading = true;
+  renderContractSlots();
+  try {
+    // Load the compact game catalogue on entry, never the multi-megabyte
+    // public mirror or every full-catalogue page. No items are consumed here.
+    await loadCompleteSkinCatalog();
+  } finally {
+    contractCatalogLoading = false;
+    if (currentPage === 'contract') renderContractSlots();
+  }
+}
+
+function getContractResultPools(total) {
+  const lower = [], higher = [];
+  if (!(total > 0)) return { lower, higher };
+  const lowerMin = roundPc(total * CONTRACT_RETURN_MIN), lowerMax = roundPc(total * CONTRACT_LOSS_MAX);
+  const higherMin = roundPc(total * CONTRACT_PROFIT_MIN), higherMax = roundPc(total * CONTRACT_RETURN_MAX);
+  const seen = new Set();
+  for (const skin of CS2_SKINS) {
+    for (const variant of getCatalogWearVariants(skin)) {
+      const key = `${getSkinKey(variant)}:${getWear(variant).code}`;
+      if (seen.has(key)) continue;
+      seen.add(key);
+      const price = variant.price;
+      if (price >= lowerMin && price <= lowerMax && price < total) lower.push(variant);
+      if (price >= higherMin && price <= higherMax && price > total) higher.push(variant);
+    }
+  }
+  return { lower, higher };
+}
+
+function pickContractResult(pools, branchRoll = Math.random(), itemRoll = Math.random()) {
+  // Never silently turn a missing profitable branch into a guaranteed loss.
+  if (!pools.lower.length || !pools.higher.length) return null;
+  const branch = branchRoll < CONTRACT_PROFIT_CHANCE ? pools.higher : pools.lower;
+  const index = Math.min(branch.length - 1, Math.max(0, Math.floor(itemRoll * branch.length)));
+  return branch[index];
+}
+
 function pickContractSlot(idx) {
+  if (!Number.isInteger(idx) || idx < 0 || idx >= 5) return;
   if (!userInventory.length) {
     showToast('Інвентар порожній', 'warn');
     return;
   }
   contractActiveSlot = idx;
+  clearTimeout(contractPickerSearchTimer);
+  contractPickerLimit = 48;
+  const search = document.getElementById('contractPickSearch');
+  if (search) search.value = '';
+  renderContractPicker();
+  openModal('contractPickModal');
+}
+
+function filterContractPicker() {
+  clearTimeout(contractPickerSearchTimer);
+  contractPickerSearchTimer = setTimeout(() => {
+    contractPickerLimit = 48;
+    renderContractPicker();
+  }, 120);
+}
+
+function showMoreContractItems() {
+  contractPickerLimit += 48;
+  renderContractPicker();
+}
+
+function removeContractItem() {
+  if (contractActiveSlot < 0 || contractActiveSlot >= 5) return;
+  contractItems[contractActiveSlot] = null;
+  renderContractSlots();
+  closeModal('contractPickModal');
+}
+
+function renderContractPicker() {
   const g = document.getElementById('contractPickGrid');
   if (!g) return;
-  const used = new Set(contractItems.filter(Boolean).map(i => i.id));
-  const available = userInventory.filter(s => canUseInventoryItem(s) && !used.has(s.id) && verifiedInventoryMarketPrice(s));
+  const used = new Set(contractItems.filter((item, idx) => item && idx !== contractActiveSlot).map(item => String(item.id)));
+  const query = (document.getElementById('contractPickSearch')?.value || '').trim().toLowerCase();
+  // These are already the live owned records: avoid an O(n²) ownership lookup
+  // for every card when the inventory contains thousands of skins.
+  const available = userInventory.filter(s => s.accountBound !== true && s.inventoryProtected !== true && !used.has(String(s.id)) && verifiedInventoryMarketPrice(s)
+    && (!query || String(s.name).toLowerCase().includes(query)));
+  const shown = available.slice(0, contractPickerLimit);
+  const more = document.getElementById('contractPickMore');
+  if (more) more.classList.toggle('hidden', shown.length >= available.length);
+  const remove = document.getElementById('contractRemoveBtn');
+  if (remove) remove.classList.toggle('hidden', !contractItems[contractActiveSlot]);
+  const count = document.getElementById('contractPickCount');
+  if (count) count.textContent = `Показано ${shown.length} із ${available.length}`;
   if (!available.length) {
-    g.innerHTML = '<div class="col-span-full py-10 text-center text-sm text-gray-400">Немає доступних предметів. Перевір захист скінів і вже заповнені слоти.</div>';
+    g.innerHTML = `<div class="col-span-full py-10 text-center text-sm text-gray-400">${query ? 'Нічого не знайдено. Спробуй іншу назву.' : 'Немає доступних предметів. Перевір захист скінів і вже заповнені слоти.'}</div>`;
   } else {
-    g.innerHTML = available.map(s => {
+    g.innerHTML = shown.map(s => {
       const wear = getWear(s);
       return `<button type="button" data-contract-pick="${escapeHtml(String(s.id))}" class="bg-brand-card hover:bg-gray-800 border border-brand-border rounded-xl p-3 flex flex-col items-center transition">
         <span class="wear-badge wear-${wear.code} self-start">${wear.code}</span>
-        <img src="${escapeHtml(getSkinImageSrc(s))}" alt="" data-skin-name="${escapeHtml(s.name)}" class="h-16 object-contain mt-1" onerror="handleSkinImageError(this)">
+        <img src="${escapeHtml(getSkinImageSrc(s))}" alt="" data-skin-name="${escapeHtml(s.name)}" loading="lazy" decoding="async" class="h-16 object-contain mt-1" onerror="handleSkinImageError(this)">
         <p class="mt-1 text-xs font-bold text-white truncate w-full text-center">${escapeHtml(s.name)}</p>
         <p class="text-amber-400 text-xs font-extrabold">${formatCredits(verifiedInventoryMarketPrice(s))}</p>
       </button>`;
     }).join('');
     g.querySelectorAll('[data-contract-pick]').forEach(b => b.addEventListener('click', () => {
       const it = userInventory.find(x => String(x.id) === b.dataset.contractPick);
-      if (it && canUseInventoryItem(it)) {
+      if (it && canUseInventoryItem(it) && verifiedInventoryMarketPrice(it)
+        && !contractItems.some((entry, idx) => idx !== contractActiveSlot && String(entry?.id) === String(it.id))) {
         contractItems[contractActiveSlot] = it;
         renderContractSlots();
         closeModal('contractPickModal');
       }
     }));
   }
-  openModal('contractPickModal');
 }
 
 function renderContractSlots() {
   const slots = document.querySelectorAll('[data-contract-slot]');
   slots.forEach((el, i) => {
     const it = contractItems[i];
+    el.setAttribute('aria-label', it ? `Замінити предмет ${i + 1}: ${it.name}` : `Обрати предмет ${i + 1}`);
     if (it) {
       el.classList.add('filled');
       el.innerHTML = `<span class="wear-badge wear-${getWear(it).code} absolute top-1 left-1 z-10">${getWear(it).code}</span><img src="${escapeHtml(getSkinImageSrc(it))}" alt="" data-skin-name="${escapeHtml(it.name)}" onerror="handleSkinImageError(this)">`;
@@ -14294,6 +14419,18 @@ function renderContractSlots() {
     }
   });
   const total = contractItems.filter(Boolean).reduce((sum, item) => sum + verifiedInventoryMarketPrice(item), 0);
+  const count = contractItems.filter(Boolean).length;
+  const pools = count === 5 ? getContractResultPools(total) : null;
+  const ready = Boolean(pools?.lower.length && pools?.higher.length);
+  const progress = document.getElementById('contractProgress');
+  if (progress) progress.textContent = `Обрано ${count} із 5`;
+  const execute = document.getElementById('contractExecuteBtn');
+  if (execute) execute.disabled = !ready;
+  const hint = document.getElementById('contractHint');
+  if (hint) hint.textContent = ready ? 'Усі 5 предметів готові. Перевір внесок і шанс перед обміном.'
+    : count === 5 && contractCatalogLoading ? 'Оновлюємо каталог результатів. Предмети не витрачаються.'
+    : count === 5 ? 'Для цієї суми немає обох діапазонів результату. Зміни внесок — предмети не витрачено.'
+      : `Додай ще ${5 - count} предмет(и). Натисни на слот, щоб обрати або замінити скін.`;
   const tv = document.getElementById('contractTotalValue');
   if (tv) tv.textContent = formatCredits(total);
   const range = document.getElementById('contractRangeValue');
@@ -14313,22 +14450,28 @@ function clearContract() {
 }
 
 async function executeContract() {
-  if (pendingWager || isCaseOpening || isFreeCaseOpening || isRolling) {
+  if (isInventoryMutationBusy() || isCaseOpening || isFreeCaseOpening) {
     showToast('Спочатку дочекайся завершення поточного раунду', 'warn');
     return;
   }
-  const items = contractItems.filter(Boolean);
+  let items = contractItems.filter(Boolean);
   if (items.length !== 5) {
     showToast(`Потрібно 5 предметів (у тебе ${items.length})`, 'warn');
     return;
   }
-  const allExist = items.every(it => userInventory.some(u => u.id === it.id));
+  const ids = new Set(items.map(item => String(item.id)));
+  if (ids.size !== 5) {
+    showToast('Для контракту потрібні 5 різних предметів інвентарю.', 'warn');
+    return;
+  }
+  const allExist = items.every(it => userInventory.some(u => String(u.id) === String(it.id)));
   if (!allExist) {
     showToast('Деяких предметів уже немає в інвентарі! Оновлюємо...', 'warn');
     contractItems = contractItems.map(it => it && userInventory.some(u => u.id === it.id) ? it : null);
     renderContractSlots();
     return;
   }
+  items = items.map(item => userInventory.find(owned => String(owned.id) === String(item.id)));
   if (items.some(item => !canUseInventoryItem(item))) {
     showToast('Захищені або колекційні предмети не можуть бути в контракті.', 'warn');
     return;
@@ -14339,43 +14482,23 @@ async function executeContract() {
     return;
   }
   const total = items.reduce((sum, item) => sum + verifiedInventoryMarketPrice(item), 0);
-  const lo = total * CONTRACT_RETURN_MIN, hi = total * CONTRACT_RETURN_MAX;
-  const getVerifiedPool = () => CS2_SKINS
-    .flatMap(getCatalogWearVariants)
-    .filter(skin => skin.price >= lo && skin.price <= hi);
-  let pool = getVerifiedPool();
-  if (!pool.length) {
-    // Legacy catalogue values may only guide which names to ask Steam about;
-    // they are never used to choose or value the result.
-    const probe = [...CS2_SKINS.filter(isUsableSkin)]
-      .sort((left, right) => Math.abs(Number(left.price || 0) - total) - Math.abs(Number(right.price || 0) - total))
-      .slice(0, MARKET_PRICE_BATCH_SIZE);
-    if (probe.length) await syncStableCatalogPrices(probe);
-    pool = getVerifiedPool();
-  }
-  if (!pool.length) {
-    showToast('Немає стабільних цін у діапазоні контракту. Баланс не змінено.', 'warn');
+  const pools = getContractResultPools(total);
+  const pick = pickContractResult(pools);
+  if (!pick) {
+    showToast('Для цієї суми немає обох діапазонів результату. Зміни внесок — предмети не витрачено.', 'warn');
     return;
   }
-  // Catalogue warming above can await a request. Recheck the live inventory
-  // after it resolves so a newly protected/sold input cannot be consumed.
-  if (isInventoryMutationBusy() || !items.every(canUseInventoryItem)) {
-    showToast('Внесок змінився або захищений. Контракт не виконано.', 'warn');
-    return;
-  }
-  const pick = pool[Math.floor(Math.random() * pool.length)];
   const item = makeDemoItem(pick, '-contract');
-  const ids = new Set(items.map(i => i.id));
-  userInventory = userInventory.filter(i => !ids.has(i.id));
+  userInventory = userInventory.filter(i => !ids.has(String(i.id)));
   userInventory.push(item);
 
-  if (selectedInputSkin && ids.has(selectedInputSkin.id)) {
+  if (selectedInputSkin && ids.has(String(selectedInputSkin.id))) {
     selectedInputSkin = null;
     document.getElementById('inputSkinState')?.classList.add('hidden');
     document.getElementById('inputEmptyState')?.classList.remove('hidden');
     recalculateUpgrade();
   }
-  multiInputSkins = multiInputSkins.filter(x => !ids.has(x.id));
+  multiInputSkins = multiInputSkins.filter(x => !ids.has(String(x.id)));
   renderMultiSlots();
 
   ensureDailyState();
@@ -15082,6 +15205,9 @@ window.refreshBattleListings = refreshBattleListings;
 window.createBattleListing = createBattleListing;
 window.startBattle = startBattle;
 window.pickContractSlot = pickContractSlot;
+window.filterContractPicker = filterContractPicker;
+window.showMoreContractItems = showMoreContractItems;
+window.removeContractItem = removeContractItem;
 window.clearContract = clearContract;
 window.executeContract = executeContract;
 window.claimDailyTask = claimDailyTask;

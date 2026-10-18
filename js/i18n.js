@@ -254,7 +254,7 @@
     if (code === 'uk') return Object.create(null);
     if (!catalogs.has(code)) {
       const release = window.POTUZHNO_RELEASE || {};
-      const token = release.buildId || document.currentScript?.src?.split('?')[1] || '7.9.0-performance.2';
+      const token = release.buildId || document.currentScript?.src?.split('?')[1] || '7.9.0-contracts.3';
       const promise = fetch(`/js/locales/${code}.json?v=${encodeURIComponent(token)}`, { credentials: 'omit' })
         .then(response => { if (!response.ok) throw new Error('Language file unavailable'); return response.json(); })
         .then(data => {

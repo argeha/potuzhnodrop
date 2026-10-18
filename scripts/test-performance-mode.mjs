@@ -201,6 +201,10 @@ if (process.argv.includes('--serve')) {
   const profileStart = html.indexOf('<article id="profileOverview"');
   const profile = html.slice(profileStart, html.indexOf('</article>', profileStart) + 10);
   const modal = html.match(/<div id="accountModal"[^\n]+/)[0];
+  const contractMarkup = html.slice(html.indexOf('<!-- CONTRACT -->'), html.indexOf('<!-- TASKS -->')).replace('class="page-view hidden"', 'class="page-view"');
+  const contractModal = html.match(/<div id="contractPickModal"[^\n]+/)[0];
+  const contractUi = section('let contractPickerLimit', 'async function executeContract()');
+  const contractConstants = section('const CONTRACT_RETURN_MIN', 'const DAILY_CALENDAR_REWARDS');
   const feedMarkup = html.slice(html.indexOf('<!-- FEED -->'), html.indexOf('<main '));
   const feedRenderer = section('function renderCommunityFeed(', 'function applyCommunitySnapshot(');
   const modals = section('const modalReturnFocus =', 'function refreshInventoryModal()');
@@ -221,32 +225,43 @@ if (process.argv.includes('--serve')) {
     function updateAccountUI(){renderPerformancePanel();}
     function toggleMobileMenu(){const menu=document.getElementById('mobileMenu');menu.classList.toggle('hidden');}
     function showPage(){} function startSteamLogin(){} function handleSteamAvatarError(){}
+    let userInventory=Array.from({length:100},(_,id)=>({id:'qa-item-'+id,name:'QA Skin '+id,price:20}));
+    let contractItems=[null,null,null,null,null],contractActiveSlot=-1;
+    const CS2_SKINS=[{id:'qa-lower',price:75},{id:'qa-higher',price:140}];
+    function getCatalogWearVariants(skin){return [skin];} function getSkinKey(skin){return skin.id;}
+    function getWear(){return {code:'FT'};} function verifiedInventoryMarketPrice(skin){return skin.price;}
+    function canUseInventoryItem(){return true;} function getSkinImageSrc(){return '/assets/brand/potuzhno-mark.svg';}
+    function escapeHtml(text){return String(text).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));}
+    function roundPc(value){return Math.round(value*100)/100;} function formatCreditValue(value){return String(value);}
+    function formatCredits(value){return value+' PC';} function handleSkinImageError(){}
+    function executeContract(){showToast('QA: обмін вимкнений; це не справжній інвентар.');}
     /*QA_DEVICE*/
-    ${policy}${pageSize}${panel}${modals}${feedRenderer}
-    document.addEventListener('keydown',event=>{if(event.key==='Escape')closeModal('accountModal');});
-    applyPerformanceMode();renderPerformancePanel();renderCommunityFeed(communitySnapshot.events);
+    ${policy}${pageSize}${panel}${modals}${feedRenderer}${contractConstants}${contractUi}
+    document.addEventListener('keydown',event=>{if(event.key==='Escape'){closeModal('accountModal');closeModal('contractPickModal');}});
+    applyPerformanceMode();renderPerformancePanel();renderCommunityFeed(communitySnapshot.events);renderContractSlots();
   `;
   const page = `<!doctype html><html lang="uk"><head>${head}<script src="/js/i18n.js" defer></script><!--QA_LAYOUT--></head><body class="pd-rebrand">${header}${feedMarkup}
-    <main class="max-w-7xl mx-auto w-full p-4 sm:p-6"><p class="mb-4 text-xs text-cyan-200">Ізольована перевірка інтерфейсу — без справжнього профілю. Картки QA — лише тестові дані.</p><p id="qaFeedCount" class="text-xs text-cyan-200"></p>${profile}
+    <main class="qa-main max-w-7xl mx-auto w-full p-4 sm:p-6"><p class="mb-4 text-xs text-cyan-200">Ізольована перевірка інтерфейсу — без справжнього профілю. Картки QA — лише тестові дані.</p><p id="qaFeedCount" class="text-xs text-cyan-200"></p><!--QA_CONTENT-->
     <p id="qaMessage" role="status" class="text-xs text-cyan-200 my-4"></p>
     <div id="qaCard" class="case-catalog-card p-4 mb-4"><span class="case-hero-icon">◆</span> Перевірка звичайних карток</div>
     <div class="case-reel-track" id="qaReel" style="transition-property:transform!important;transition-duration:0.9s!important">Перевірка руху рулетки</div>
-    </main>${modal}<script>${setup}</script></body></html>`;
+    </main>${modal}${contractModal}<script>${setup}</script></body></html>`;
   createServer((request, response) => {
     const url = new URL(request.url, 'http://127.0.0.1');
     const path = decodeURIComponent(url.pathname);
     if (path === '/') {
       const device = url.searchParams.get('weak') === '1' ? "Object.defineProperty(navigator,'deviceMemory',{get:()=>4});Object.defineProperty(navigator,'hardwareConcurrency',{get:()=>2});" : '';
-      const layout = url.searchParams.get('narrow') === '1' ? '<style>.settings-dialog{max-width:340px}</style>' : '';
+      const layout = url.searchParams.get('narrow') === '1' ? '<style>.settings-dialog{max-width:340px}.qa-main{max-width:390px}.qa-main .mode-intro{flex-direction:column;align-items:stretch;padding:16px}.qa-main .mode-intro h1{font-size:35px!important}.qa-main .mode-intro p{max-width:100%}.contract-picker{max-width:360px}.contract-picker #contractPickGrid{grid-template-columns:repeat(2,minmax(0,1fr))}</style>' : '';
       response.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' });
-      response.end(page.replace('/*QA_DEVICE*/',device).replace('<!--QA_LAYOUT-->',layout)); return;
+      response.end(page.replace('/*QA_DEVICE*/',device).replace('<!--QA_LAYOUT-->',layout).replace('<!--QA_CONTENT-->',url.searchParams.has('contract') ? contractMarkup : profile)); return;
     }
     const file = resolve(root, '.' + path);
     if (!file.startsWith(root + '\\') && !file.startsWith(root + '/')) { response.writeHead(403).end(); return; }
     try {
       const types = { '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png', '.webp': 'image/webp', '.js': 'text/javascript', '.json': 'application/json' };
       if (!types[extname(file)]) throw new Error('Not a fixture asset');
-      response.writeHead(200, { 'Content-Type': types[extname(file)] }); response.end(readFileSync(file));
+      const bytes = readFileSync(file);
+      response.writeHead(200, { 'Content-Type': types[extname(file)] }); response.end(bytes);
     } catch { response.writeHead(404).end(); }
   }).listen(8793, '127.0.0.1', () => console.log('Isolated settings QA: http://127.0.0.1:8793'));
 }

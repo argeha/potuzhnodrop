@@ -58,7 +58,7 @@ AAB) now runs `preparePotuzhnoWebAssets` before `preBuild`. It builds styles and
 the shared client, runs local `cap copy android`, and checks every copied file
 against `dist/` plus the source release fingerprint. A failed preparation stops
 the build instead of silently shipping stale UI. The application ID, API origin
-and installed user data remain unchanged. Version: `7.9.0`, Android code `44`.
+and installed user data remain unchanged. Version: `7.9.0`, Android code `45`.
 
 Interface languages: Ukrainian, English, Polish, Spanish and German. Select
 one under Settings → Interface language or on the simulator notice. The web
@@ -89,6 +89,13 @@ automatic weak-device detection and restores up to 14 recent live-feed skins;
 Lite uses up to 6. Changing modes immediately reuses the available real feed
 history, never fabricated drops. The selected mode survives restart and save
 loading. Full may increase device load; odds and rewards remain unchanged.
+
+Contracts now have a disclosed 30% higher-value branch (1.05–1.80× the input)
+and a 70% lower-value branch (0.55–0.95×). These compare virtual skin value,
+not sale proceeds. All five distinct, unprotected inputs are consumed only
+when both result ranges exist. Search and 48-card batches reduce picker DOM
+size. Hidden community panels render on opening, and unchanged seasonal
+headings/navigation are reused instead of being rewritten on every sync.
 
 Steam login restores only the saved game inventory, never the real Steam
 inventory. Manual Steam refresh updates the name/avatar only; the deprecated
