@@ -9,9 +9,12 @@ const require = createRequire(import.meta.url);
 const sharp = require(process.argv[2] || 'sharp');
 const root = dirname(fileURLToPath(import.meta.url));
 const artwork = join(root, 'uk-UA');
+const androidGradle = await readFile(join(resolve(root, '..', '..'), 'android/app/build.gradle'), 'utf8');
+const androidVersionCode = Number(androidGradle.match(/\bversionCode\s+(\d+)/)?.[1]);
+if (!Number.isInteger(androidVersionCode) || androidVersionCode <= 0) throw new Error('Missing Android versionCode');
 const manifest = [];
 
-for (const variant of ['v1', 'v2']) {
+for (const variant of ['v1', 'v2', 'v3']) {
   const input = join(artwork, `feature-graphic-art-${variant}.png`);
   const output = join(artwork, `feature-graphic-1024x500-${variant}.png`);
   // Fit without cutting off Ukrainian copy or changing the artwork's geometry.
@@ -41,6 +44,12 @@ if (iconInfo.width !== 512 || iconInfo.height !== 512 || iconInfo.channels !== 4
     || (await stat(icon)).size > 1024 * 1024) throw new Error('Invalid Google Play app-icon export.');
 manifest.push({ file: 'app-icon-512.png', type: 'app-icon', width: 512, height: 512, channels: 4 });
 
+const activeIcon = join(artwork, 'app-icon-512-v2.png');
+const activeIconInfo = await sharp(activeIcon).metadata();
+if (activeIconInfo.width !== 512 || activeIconInfo.height !== 512 || activeIconInfo.channels !== 4
+    || (await stat(activeIcon)).size > 1024 * 1024) throw new Error('Invalid current Google Play icon. Run export-android-icons.mjs first.');
+manifest.push({ file: 'app-icon-512-v2.png', type: 'app-icon', width: 512, height: 512, channels: 4 });
+
 for (const file of ['01-cases-mobile.jpg', '02-upgrader-mobile.jpg', '03-collection-mobile.jpg']) {
   const info = await sharp(join(artwork, 'screenshots-web', file)).metadata();
   if (info.format !== 'jpeg' || Math.min(info.width, info.height) < 320
@@ -54,6 +63,9 @@ for (const file of ['01-cases-mobile.jpg', '02-upgrader-mobile.jpg', '03-collect
 await writeFile(join(artwork, 'asset-manifest.json'), JSON.stringify({
   locale: 'uk-UA', capturedClientRelease: '7.9.0-reliability.1',
   capturedBuildId: '3bd9909d9688ed1ed4dc5791dc3cfc87e6d5e0ada900790ecef931e3c6d31647',
+  selectedStoreIcon: 'app-icon-512-v2.png',
+  selectedFeatureGraphic: 'feature-graphic-1024x500-v3.png',
+  androidVersionCode,
   assets: manifest
 }, null, 2) + '\n');
 console.log(JSON.stringify(manifest, null, 2));

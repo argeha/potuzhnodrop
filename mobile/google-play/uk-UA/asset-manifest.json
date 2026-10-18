@@ -2,6 +2,9 @@
   "locale": "uk-UA",
   "capturedClientRelease": "7.9.0-reliability.1",
   "capturedBuildId": "3bd9909d9688ed1ed4dc5791dc3cfc87e6d5e0ada900790ecef931e3c6d31647",
+  "selectedStoreIcon": "app-icon-512-v2.png",
+  "selectedFeatureGraphic": "feature-graphic-1024x500-v3.png",
+  "androidVersionCode": 42,
   "assets": [
     {
       "file": "feature-graphic-1024x500-v1.png",
@@ -18,7 +21,21 @@
       "channels": 3
     },
     {
+      "file": "feature-graphic-1024x500-v3.png",
+      "type": "feature-graphic",
+      "width": 1024,
+      "height": 500,
+      "channels": 3
+    },
+    {
       "file": "app-icon-512.png",
+      "type": "app-icon",
+      "width": 512,
+      "height": 512,
+      "channels": 4
+    },
+    {
+      "file": "app-icon-512-v2.png",
       "type": "app-icon",
       "width": 512,
       "height": 512,

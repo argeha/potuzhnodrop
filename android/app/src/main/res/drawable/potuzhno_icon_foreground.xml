@@ -1,0 +1,17 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <!-- Original brand P, centered in Android's 66dp safe zone. -->
+    <group android:scaleX="1.1" android:scaleY="1.1"
+        android:translateX="16.05" android:translateY="18.8">
+        <path android:fillType="evenOdd"
+            android:pathData="M18 7a8 8 0 0 0-8 8v34a8 8 0 1 0 16 0V40h11c12.15 0 22-9.85 22-22S49.15 7 37 7H18Zm8 13h11a9 9 0 1 1 0 18H26V20Z">
+            <aapt:attr name="android:fillColor">
+                <gradient android:type="linear"
+                    android:startX="10" android:startY="7" android:endX="59" android:endY="57"
+                    android:startColor="#FFE58A" android:endColor="#EDA815" />
+            </aapt:attr>
+        </path>
+    </group>
+</vector>

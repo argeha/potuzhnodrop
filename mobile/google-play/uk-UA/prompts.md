@@ -4,6 +4,25 @@
 Інтерфейс гри та її логотип не змінюються. Скриншоти знімаються з реального
 клієнта; генератор не домальовує інтерфейс чи неіснуючі функції.
 
+## Поточна обкладинка v3 — фінальний промпт
+
+Вбудований image_gen. Edit target: `feature-graphic-1024x500-v2.png`.
+Збережений вихід генератора: `feature-graphic-art-v3.png`; фінальний експорт:
+`feature-graphic-1024x500-v3.png`. Іконка не генерувалася: це експорт наявного
+векторного знака P зі спільним синьо-золотим оформленням.
+
+Use case: ads-marketing / compositing.
+Asset type: a single finished Google Play feature graphic for the Ukrainian virtual collection parody game "ПОТУЖНО DROP". Landscape aspect ratio exactly 2.048:1, ideally 2048x1000 for a final 1024x500 export.
+Input image 1 is the current promotional cover, the EDIT TARGET and identity reference. Keep the same game's recognizable ornate blue/gold collectible case, blue/gold sniper collectible and smaller purple/gold knife case. This is promotional art, not a gameplay screenshot or new game UI.
+Primary request: refine this cover into a cleaner, more confident mobile-store campaign: far less smoke, no lightning, no laser diagonals, fewer competing highlights. Keep the established deep navy/cobalt and warm gold identity. One large blue/gold case and digital collectible in the right half, the purple case secondary and quieter, physically coherent product render with beautiful restrained studio rim lighting. Plain dark cobalt exhibition surface rather than glossy marble. Strong small-screen readability.
+Composition: title and headline grouped in the left half, hero art right. All essential text inside x=12%..88% and y=18%..82%; non-essential atmospheric backdrop extends to all four edges. No letterbox. Leave generous breathing room. No large app-icon P duplicated in the cover.
+Text verbatim, clean modern bold sans-serif, flat type:
+small gold brand line "ПОТУЖНО DROP"
+large off-white headline in two lines "ЗБЕРИ СВОЮ" / "КОЛЕКЦІЮ"
+smaller pale-blue subtitle "Кейси • Апгрейд • Ігрові режими"
+Do not include the tiny footer from the old cover. No additional text.
+Constraints: preserve Ukrainian Cyrillic spelling exactly; no Google Play badge, Steam/Valve/CS2 logos, ratings, rankings, awards, prices, install/play calls to action, money, coins, gambling claims, realistic gameplay, phone frames, people, watermark or fake features. Deliver only the polished full-bleed 2.048:1 cover.
+
 ## Обкладинка Google Play
 
 Use case: ads-marketing / compositing.

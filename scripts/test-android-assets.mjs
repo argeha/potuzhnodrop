@@ -5,6 +5,7 @@ import { tmpdir } from 'node:os';
 import { fileURLToPath } from 'node:url';
 import { createReleaseMetadata } from './release-metadata.mjs';
 import { verifyAndroidAssets } from './prepare-android-assets.mjs';
+import './test-android-branding.mjs';
 
 const projectRoot = fileURLToPath(new URL('../', import.meta.url));
 const gradle = await readFile(join(projectRoot, 'android', 'app', 'build.gradle'), 'utf8');

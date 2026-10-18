@@ -58,7 +58,13 @@ AAB) now runs `preparePotuzhnoWebAssets` before `preBuild`. It builds styles and
 the shared client, runs local `cap copy android`, and checks every copied file
 against `dist/` plus the source release fingerprint. A failed preparation stops
 the build instead of silently shipping stale UI. The application ID, API origin
-and installed user data remain unchanged. Version: `7.9.0`, Android code `41`.
+and installed user data remain unchanged. Version: `7.9.0`, Android code `42`.
+
+The launcher now uses a blue-and-gold adaptive version of the existing P mark,
+with legacy round/square fallbacks and Android 13 themed-icon support. The
+matching Google Play icon is `google-play/uk-UA/app-icon-512-v2.png`; the revised
+store cover is `google-play/uk-UA/feature-graphic-1024x500-v3.png`. Existing
+artwork is retained. See `google-play/PUBLISHING.md` for the upload checklist.
 
 AdSense is currently ownership verification only (a public HTML meta tag).
 No advertising scripts, ad requests, CMP scripts or ad slots are activated in
