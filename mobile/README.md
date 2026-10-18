@@ -58,7 +58,12 @@ AAB) now runs `preparePotuzhnoWebAssets` before `preBuild`. It builds styles and
 the shared client, runs local `cap copy android`, and checks every copied file
 against `dist/` plus the source release fingerprint. A failed preparation stops
 the build instead of silently shipping stale UI. The application ID, API origin
-and installed user data remain unchanged. Version: `7.9.0`, Android code `40`.
+and installed user data remain unchanged. Version: `7.9.0`, Android code `41`.
+
+AdSense is currently ownership verification only (a public HTML meta tag).
+No advertising scripts, ad requests, CMP scripts or ad slots are activated in
+the shared client. Native advertising requires a separate implementation;
+this web verification step does not enable Android or rewarded-video ads.
 
 The performance release removes off-screen auto-containment and full catalogue
 rebuilds on graphics changes. Lite/automatically detected low-power mode uses

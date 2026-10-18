@@ -21,6 +21,13 @@ function verifyPublicFiles(prefix = '') {
     const page = read(`${prefix}${file}`);
     const head = page.match(/<head>([\s\S]*?)<\/head>/i)?.[1];
     assert.ok(head, file);
+    const adsenseTags = [...head.matchAll(/<meta name="google-adsense-account" content="(ca-pub-\d{16})">/g)];
+    assert.equal(adsenseTags.length, 1, `${file} exposes the verification tag in the initial head`);
+    assert.equal(adsenseTags[0][1], 'ca-pub-5100179483730394', 'Use the public publisher ID supplied by the owner');
+    assert.doesNotMatch(page, /<script[^>]+src=["'][^"']*(?:adsbygoogle|googlesyndication|fundingchoices)/i,
+      'Ownership verification must not load advertising/CMP scripts before a separate activation');
+    assert.doesNotMatch(page, /\bdata-ad-(?:client|slot)\s*=/,
+      'No live ad slots until approval and consent setup');
     const canonicals = [...head.matchAll(/<link\s+rel="canonical"\s+href="([^"]+)"\s*>/g)];
     assert.equal(canonicals.length, 1, `${file} has one canonical in the initial HTML`);
     assert.equal(canonicals[0][1], url, file);
@@ -65,6 +72,7 @@ function verifyPublicFiles(prefix = '') {
   assert.ok(headers.includes('/sitemap.xml\n  Content-Type: application/xml; charset=utf-8'));
   assert.ok(!/X-Robots-Tag:\s*noindex/i.test(headers), 'Do not noindex all public assets');
   assert.match(read(`${prefix}admin.html`), /<meta name="robots" content="noindex, nofollow">/);
+  assert.ok(!read(`${prefix}admin.html`).includes('google-adsense-account'), 'Admin is not an ad placement');
 }
 
 verifyPublicFiles();
