@@ -8564,6 +8564,7 @@ function acceptRiskNotice() {
   const el = document.getElementById('riskNotice');
   el?.classList.add('hidden');
   el?.classList.remove('flex');
+  window.dispatchEvent(new Event('potuzhno:simulator-ready'));
   unlockGameMusic();
   // Steam-login suggestions appear only after the safety notice is acknowledged.
   setTimeout(() => {

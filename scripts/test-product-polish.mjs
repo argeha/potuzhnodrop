@@ -12,7 +12,7 @@ const release = await createReleaseMetadata(root);
 const secondBuild = await createReleaseMetadata(root);
 assert.equal(release.buildId, secondBuild.buildId, 'The same public sources have one deterministic build ID');
 assert.equal(release.id, JSON.parse(readFileSync(new URL('../release.json', import.meta.url))).id);
-for (const file of ['tailwind.css', 'style.css', 'release.js', 'i18n.js', 'app.js']) {
+for (const file of ['tailwind.css', 'style.css', 'release.js', 'i18n.js', 'app.js', 'ads.js']) {
   assert.ok(html.includes(`${file}?v=${release.id}`), `${file} must use the same release cache token`);
 }
 assert.ok(readFileSync(new URL('../_headers', import.meta.url), 'utf8').includes('/release.json\n  Cache-Control: no-store')

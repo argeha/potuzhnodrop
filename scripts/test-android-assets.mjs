@@ -26,6 +26,7 @@ try {
     'release.json': JSON.stringify({ id: '7.9.0-test', version: '7.9.0', releasedOn: '2026-10-12', changes: [] }),
     'index.html': '<!doctype html><title>Current client</title>',
     'js/app.js': '/* current inventory, PASS and arena client */',
+    'js/ads.js': '/* guarded website-only advertising */',
     'js/mobile.js': '/* native fetch bridge */',
     'js/i18n.js': '/* shared language runtime */',
     'locales/messages.mjs': 'export const messages = [];',
@@ -38,6 +39,7 @@ try {
     'css/tailwind.css': '/* generated styles */',
     'robots.txt': 'User-agent: *\nAllow: /\n',
     'sitemap.xml': '<?xml version="1.0"?><urlset/>',
+    'ads.txt': 'google.com, pub-5100179483730394, DIRECT, f08c47fec0942fa0',
     'privacy.html': '<title>Public privacy policy</title>',
     'account-delete.html': '<title>Public account deletion instructions</title>',
     '_headers': '/*\n  X-Content-Type-Options: nosniff\n'

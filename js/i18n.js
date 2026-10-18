@@ -7,7 +7,7 @@
   const LANGUAGES = Object.freeze({ uk: 'Українська', en: 'English', pl: 'Polski', es: 'Español', de: 'Deutsch' });
   const normalize = text => String(text).replace(/\s+/g, ' ').trim();
   const hasUkrainian = text => /[А-Яа-яІіЇїЄєҐґ]/.test(text);
-  const ignored = 'script,style,noscript,svg,canvas,code,pre,textarea,[data-i18n-ignore],'
+  const ignored = 'script,style,noscript,svg,canvas,code,pre,textarea,[data-i18n-ignore],.fc-consent-root,.fc-dialog-container,'
     + '[id$="Name"],[id$="Name2"],[id$="SkinName"],.skin-card-name,.inventory-skin-name,.community-player-name,'
     + '.public-profile-hero h3,.lb-row p.truncate,.inv-name,.sale-skin-name,.shop-finish';
   const attributes = ['title', 'aria-label', 'placeholder', 'alt'];

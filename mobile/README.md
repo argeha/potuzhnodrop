@@ -74,10 +74,11 @@ matching Google Play icon is `google-play/uk-UA/app-icon-512-v2.png`; the revise
 store cover is `google-play/uk-UA/feature-graphic-1024x500-v3.png`. Existing
 artwork is retained. See `google-play/PUBLISHING.md` for the upload checklist.
 
-AdSense is currently ownership verification only (a public HTML meta tag).
-No advertising scripts, ad requests, CMP scripts or ad slots are activated in
-the shared client. Native advertising requires a separate implementation;
-this web verification step does not enable Android or rewarded-video ads.
+AdSense side ads are website-only at the production custom domain on wide
+desktop screens. The shared ads runtime exits before any Google request in
+Capacitor, Android WebViews, localhost, previews and phone-sized layouts.
+The server activation flag is never included in the bundled Android HTML.
+Native AdMob/UMP and rewarded-video ads still require a separate implementation.
 
 The performance release removes off-screen auto-containment and full catalogue
 rebuilds on graphics changes. Lite/automatically detected low-power mode uses

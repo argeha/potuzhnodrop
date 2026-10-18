@@ -47,13 +47,29 @@
 <link rel="preconnect" href="https://community.akamai.steamstatic.com">
 <link rel="preconnect" href="https://avatars.steamstatic.com">
 <!-- Tailwind зібраний локально: інтерфейс не залежить від зовнішнього CDN. -->
-<link rel="stylesheet" href="/css/tailwind.css?v=7.9.0-contracts.3">
+<link rel="stylesheet" href="/css/tailwind.css?v=7.9.0-ads.1">
 <!-- Font Awesome -->
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 <!-- Google Fonts -->
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Teko:wght@600;700&display=swap" rel="stylesheet">
 <!-- Основні стилі гри (зовнішній файл) -->
-<link rel="stylesheet" href="/css/style.css?v=7.9.0-contracts.3">
+<link rel="stylesheet" href="/css/style.css?v=7.9.0-ads.1">
+<style>
+/* Non-sticky 160×600 rails, outside the unchanged 1280px game area. Google
+   responsive-unit sizing belongs in the page head, not an external sheet. */
+.web-ad-rail,.side-ad-unit{display:none}
+.web-ad-rail[hidden],#adPrivacyButton[hidden]{display:none!important}
+.web-ad-rail{position:absolute;top:176px;width:160px;font:500 10px/20px Manrope,system-ui,sans-serif;color:#8190a5;text-align:center}
+.web-ad-rail--left{left:calc((100% - 1280px)/4 - 80px)}
+.web-ad-rail--right{right:calc((100% - 1280px)/4 - 80px)}
+.web-ad-label{display:block;margin-bottom:6px}
+.ad-privacy-button{margin-top:12px;border:1px solid #263243;border-radius:8px;padding:7px 12px;color:#b7c7db;font-size:11px}
+.ad-privacy-button:focus-visible{outline:2px solid #67e8f9;outline-offset:3px}
+@media(min-width:1680px) and (min-height:800px) and (hover:hover) and (pointer:fine){
+  .web-ads-enabled .web-ad-rail{display:block}
+  .web-ads-enabled .side-ad-unit{display:block;width:160px;height:600px}
+}
+</style>
 </head>
 <body class="pd-rebrand min-h-screen flex flex-col justify-between selection:bg-amber-500 selection:text-black">
 
@@ -667,7 +683,12 @@
 <footer class="border-t border-brand-border py-5 px-4 text-center">
 <button type="button" class="footer-release-button" id="footerReleaseButton" onclick="openAppUpdates()">Версія та оновлення</button>
 <p id="brandFooterText" class="text-xs text-gray-500">ПОТУЖНО DROP 7.9.0 — цифрова CS2-колекція без реальних грошей, скінів або призів. PC — внутрішні кредити: їхня ціна визначається стабільним каталогом ПОТУЖНО, однакова в усіх режимах і не прив’язана до Steam чи реальних грошей. PC не можна вивести або обміняти. <a href="#about" onclick="showPage('about');return false" class="text-amber-400 hover:text-amber-300">Правила й безпека</a> · <a href="privacy.html" class="text-amber-400 hover:text-amber-300">Політика приватності</a> · <a href="account-delete.html" class="text-amber-400 hover:text-amber-300">Видалення акаунта</a></p>
+<button type="button" id="adPrivacyButton" class="ad-privacy-button" hidden>Налаштування реклами й приватності</button>
 </footer>
+
+<!-- No ad markup/request is initialised outside the production desktop site. -->
+<aside id="webAdLeft" class="web-ad-rail web-ad-rail--left" aria-label="Реклама" hidden><span class="web-ad-label">Реклама</span><div data-i18n-ignore id="webAdLeftContent"></div></aside>
+<aside id="webAdRight" class="web-ad-rail web-ad-rail--right" aria-label="Реклама" hidden><span class="web-ad-label">Реклама</span><div data-i18n-ignore id="webAdRightContent"></div></aside>
 
 <!-- MODALS -->
 <div id="steamModal" class="modal-backdrop fixed inset-0 z-50 bg-black/80 backdrop-blur-sm hidden items-center justify-center p-4"><div class="glass-panel rounded-3xl max-w-md w-full overflow-hidden border border-cyan-400/30 relative shadow-2xl shadow-cyan-950/30"><div class="h-1.5 bg-gradient-to-r from-cyan-400 via-blue-500 to-violet-500"></div><div class="p-6"><button onclick="closeModal('steamModal')" class="absolute top-4 right-4 text-gray-400 hover:text-white"><i class="fa-solid fa-xmark text-lg"></i></button><div class="mb-5 flex items-center gap-3"><div class="flex h-11 w-11 items-center justify-center rounded-2xl border border-cyan-300/30 bg-cyan-400/10 text-cyan-300"><i class="fa-brands fa-steam text-2xl"></i></div><div><p class="text-[10px] font-bold uppercase tracking-[0.22em] text-cyan-300">Основний акаунт · Steam OpenID</p><h3 class="font-heading text-2xl font-bold uppercase text-white">Увійти через Steam</h3></div></div><p class="mb-4 text-sm leading-6 text-gray-300">Steam ID — єдиний ключ до твого серверного прогресу. Увійди тим самим Steam на сайті або в Android — баланс, XP та інвентар саме цієї гри підтягнуться автоматично. Справжні предмети зі Steam не додаються.</p><div class="mb-5 grid grid-cols-3 gap-2 text-center text-[11px] text-gray-300"><div class="rounded-xl border border-white/10 bg-white/5 p-2"><i class="fa-solid fa-cloud-arrow-down mb-1 text-cyan-300"></i><br>Прогрес</div><div class="rounded-xl border border-white/10 bg-white/5 p-2"><i class="fa-solid fa-images mb-1 text-blue-300"></i><br>Скіни</div><div class="rounded-xl border border-white/10 bg-white/5 p-2"><i class="fa-solid fa-shield-halved mb-1 text-violet-300"></i><br>Безпечно</div></div><button id="steamLoginContinueBtn" onclick="continueSteamLogin()" class="w-full rounded-xl bg-gradient-to-r from-cyan-400 via-blue-500 to-violet-500 py-3.5 text-sm font-extrabold text-white shadow-lg shadow-blue-950/30 transition hover:brightness-110"><i class="fa-brands fa-steam mr-2"></i>Увійти через Steam</button><p id="steamLoginHint" class="mt-4 text-center text-[11px] leading-5 text-gray-500">Пароль, Steam Guard, API-ключі та Trade Offers не запитуються. Steam лише підтверджує твій ID.</p></div></div></div>
@@ -859,8 +880,9 @@
 
 <script src="/js/mobile-config.js" defer></script>
 <script src="/js/mobile.js?v=1" defer></script>
-<script src="/js/release.js?v=7.9.0-contracts.3" defer></script>
-<script src="/js/i18n.js?v=7.9.0-contracts.3" defer></script>
-<script src="/js/app.js?v=7.9.0-contracts.3" defer></script>
+<script src="/js/release.js?v=7.9.0-ads.1" defer></script>
+<script src="/js/i18n.js?v=7.9.0-ads.1" defer></script>
+<script src="/js/app.js?v=7.9.0-ads.1" defer></script>
+<script src="/js/ads.js?v=7.9.0-ads.1" defer></script>
 </body>
 </html>

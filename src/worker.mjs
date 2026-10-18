@@ -1,3 +1,5 @@
+import { isWebAdPage, enableWebAds } from './web-ads.mjs'
+
 const JSON_HEADERS = {
   'Content-Type': 'application/json; charset=utf-8',
   'Cache-Control': 'no-store',
@@ -4980,6 +4982,13 @@ export default {
     const path = url.pathname
     const origin = request.headers.get('Origin') || ''
     const nativeRequest = isMobileAppOrigin(origin)
+    if (isWebAdPage(request, env)) {
+      // Always fetch a complete HTML representation for the fresh CSP nonce.
+      const headers = new Headers(request.headers)
+      headers.delete('If-None-Match')
+      headers.delete('If-Modified-Since')
+      return enableWebAds(await env.ASSETS.fetch(new Request(request, { headers })))
+    }
     if (path === '/admin' || path === '/admin/') {
       if (request.method !== 'GET' && request.method !== 'HEAD') return json({ error: 'Method not allowed' }, 405)
       return env.ASSETS.fetch(new Request(new URL('/admin.html', url), {

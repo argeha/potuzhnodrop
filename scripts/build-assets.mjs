@@ -47,10 +47,12 @@ await Promise.all([
   copyFile(join(projectRoot, '_headers'), join(outputDir, '_headers')),
   copyFile(join(projectRoot, 'robots.txt'), join(outputDir, 'robots.txt')),
   copyFile(join(projectRoot, 'sitemap.xml'), join(outputDir, 'sitemap.xml')),
+  copyFile(join(projectRoot, 'ads.txt'), join(outputDir, 'ads.txt')),
   copyFile(join(projectRoot, 'css', 'style.css'), join(outputDir, 'css', 'style.css')),
   copyFile(join(projectRoot, 'css', 'admin.css'), join(outputDir, 'css', 'admin.css')),
   copyFile(join(projectRoot, 'css', 'tailwind.css'), join(outputDir, 'css', 'tailwind.css')),
   copyFile(join(projectRoot, 'js', 'app.js'), join(outputDir, 'js', 'app.js')),
+  copyFile(join(projectRoot, 'js', 'ads.js'), join(outputDir, 'js', 'ads.js')),
   copyFile(join(projectRoot, 'js', 'admin.js'), join(outputDir, 'js', 'admin.js')),
   copyFile(join(projectRoot, 'js', 'mobile.js'), join(outputDir, 'js', 'mobile.js')),
   copyFile(join(projectRoot, 'js', 'i18n.js'), join(outputDir, 'js', 'i18n.js')),
@@ -76,8 +78,8 @@ await writeFile(join(outputDir, 'js', 'mobile-config.js'), mobileConfig, 'utf8')
 const release = await createReleaseMetadata(projectRoot)
 const sourceIndex = await readFile(join(projectRoot, 'index.html'), 'utf8')
 const releaseToken = `?v=${release.id}"`
-if (sourceIndex.split(releaseToken).length - 1 !== 5) {
-  throw new Error('The five public UI assets must use the release.json cache token.')
+if (sourceIndex.split(releaseToken).length - 1 !== 6) {
+  throw new Error('The six public UI assets must use the release.json cache token.')
 }
 // A normal reload must fetch the actual new JS/CSS even when a future edit
 // forgets to bump the human-readable release ID. The HTML itself revalidates.
