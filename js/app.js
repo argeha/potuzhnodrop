@@ -12991,13 +12991,14 @@ const ROYALE_COLORS    = [
   '#ef4444', // bot 0   – red
   '#3b82f6', // bot 1   – blue
   '#a855f7', // bot 2   – violet
+  '#10b981', '#f472b6', '#06b6d4', '#a3e635',
 ];
 const ROYALE_BOT_NAMES = ['Bot_Voxxa', 'Bot_Fennec', 'Bot_Raven'];
 const ROYALE_MODE_CONFIG = Object.freeze({
-  live: { label: 'ВІДКРИТИЙ РАУНД', title: 'Чекаємо гравців сайту', bots: 0, countdown: 5, names: [] },
+  live: { label: 'КІМНАТИ ГРАВЦІВ', title: 'Обери або створи кімнату', bots: 0, countdown: 5, names: [] },
   bots: { label: 'ШВИДКИЙ VS БОТІВ', title: 'Збалансований спільний раунд', bots: 3, countdown: 5, names: ROYALE_BOT_NAMES },
 });
-let royaleMode = 'bots';
+let royaleMode = 'live';
 let royalePhase = 'collecting';
 let royaleCountdownTimer = null;
 let royaleCountdownEndsAt = 0;
@@ -13007,8 +13008,14 @@ let royaleLiveTicket = null;
 let royaleLivePollTimer = null;
 let royaleLivePollInFlight = false;
 let royaleLiveSpinRoundId = '';
-const ROYALE_LIVE_REFRESH_MS = 1_000;
+const ROYALE_LIVE_REFRESH_MS = 2_000;
 const ROYALE_LIVE_MAX_SKINS = 10;
+let royaleLiveRooms = [];
+let royaleSelectedRoomId = '';
+let royaleRoomsSignature = '';
+let royaleRoomListReady = false;
+let royaleLiveSubmitInFlight = false;
+let royaleLiveRevision = 0;
 
 // ── Canvas init ────────────────────────────────────────────────────────────
 function initRoyaleCanvas() {
@@ -13025,6 +13032,7 @@ function initRoyaleCanvas() {
 
 // ── Compute values ─────────────────────────────────────────────────────────
 function royaleGetValues() {
+  if (royaleMode === 'live' && !royaleLiveRound?.participants?.length) return { pv: 0, bv: [], total: 0 };
   if (royaleMode === 'live' && royaleLiveRound?.participants?.length) {
     const participants = royaleLiveRound.participants;
     const pv = Number(participants.find(entry => entry.isMine === true || entry.ticketId === royaleLiveTicket?.ticketId)?.total || 0);
@@ -13518,6 +13526,7 @@ function royaleParticipants() {
       isYou: player.isMine === true || player.ticketId === royaleLiveTicket?.ticketId,
     }));
   }
+  if (royaleMode === 'live') return [];
   const { pv, bv } = royaleGetValues();
   const config = royaleConfig();
   return [
@@ -13680,7 +13689,8 @@ function renderRoyaleParticipantList() {
   const count = document.getElementById('royaleParticipantCount');
   const participants = royaleParticipants();
   const total = participants.reduce((sum, entry) => sum + entry.value, 0);
-  if (count) count.textContent = String(participants.filter(entry => entry.value > 0 || entry.isYou).length);
+  const seated = participants.filter(entry => entry.value > 0 || entry.isYou).length;
+  if (count) count.textContent = royaleMode === 'live' && royaleLiveRound?.isRoom ? `${seated}/${royaleLiveRound.maxPlayers}` : String(seated);
   if (!list) return;
   list.innerHTML = participants.map((entry, index) => {
     const chance = total ? (entry.value / total) * 100 : 0;
@@ -13703,6 +13713,53 @@ function renderRoyaleHistory() {
     return;
   }
   list.innerHTML = entries.map(entry => `<div class="royale-history-row ${entry.win ? 'is-win' : ''}"><i class="fa-solid ${entry.win ? 'fa-crown' : 'fa-ghost'}"></i><div><b>${escapeHtml(entry.winner || 'Учасник')}</b><span>${escapeHtml(entry.mode || 'Раунд')} · ${new Date(entry.at).toLocaleTimeString('uk-UA', { hour: '2-digit', minute: '2-digit' })}</span></div><strong>${formatCredits(entry.total || 0)}</strong></div>`).join('');
+}
+
+function renderRoyaleRooms() {
+  const panel = document.getElementById('royaleRoomsPanel');
+  if (!panel) return;
+  panel.classList.toggle('hidden', royaleMode !== 'live');
+  if (royaleMode !== 'live') return;
+  const create = document.getElementById('royaleCreateRoomBtn');
+  const capacity = document.getElementById('royaleRoomCapacity');
+  if (create) create.disabled = Boolean(royaleLiveTicket) || royaleInProgress || royaleLiveSubmitInFlight;
+  if (capacity) capacity.disabled = Boolean(royaleLiveTicket) || royaleInProgress || royaleLiveSubmitInFlight;
+  const selection = document.getElementById('royaleRoomSelection');
+  if (selection) selection.textContent = royaleLiveTicket?.roomMode && !royaleLiveTicket.confirmed
+    ? 'Перевіряємо участь на сервері. Предмети залишаються зарезервованими.'
+    : royalePhase === 'settled' ? 'Раунд завершено. Створи або обери нову кімнату.'
+    : royaleLiveTicket ? (royalePhase === 'countdown' || royalePhase === 'spinning' ? 'Усі місця зайняті. Внесок зафіксовано — чекай результату.' : 'Ти в кімнаті. До заповнення всіх місць можна вийти й повернути внесок.')
+      : royaleSelectedRoomId ? 'Кімнату обрано. Додай скіни та натисни «Приєднатися до кімнати».'
+        : 'Для своєї кімнати обери кількість місць, додай скіни й натисни «Створити кімнату».';
+  const list = document.getElementById('royaleRoomList');
+  if (!list) return;
+  const signature = JSON.stringify([royaleLiveRooms, royaleSelectedRoomId, Boolean(royaleLiveTicket), royaleRoomListReady]);
+  if (signature === royaleRoomsSignature) return;
+  royaleRoomsSignature = signature;
+  if (!royaleLiveRooms.length) {
+    list.innerHTML = `<p class="royale-room-empty">${royaleRoomListReady ? 'Вільних кімнат поки немає. Створи першу.' : 'Завантажуємо кімнати…'}</p>`;
+    return;
+  }
+  list.innerHTML = royaleLiveRooms.map(room => {
+    const host = room.participants.find(player => player.ticketId === room.hostTicketId) || room.participants[0];
+    const selected = room.id === royaleSelectedRoomId || room.id === royaleLiveTicket?.roomId;
+    const available = room.canJoin && !royaleLiveTicket;
+    const total = room.participants.reduce((sum, player) => sum + Number(player.total || 0), 0);
+    return `<article class="royale-room-card ${selected ? 'is-selected' : ''}"><div class="royale-room-card-head"><b data-i18n-ignore>${escapeHtml(host?.name || 'Гравець')}</b><strong>${room.participants.length}/${room.maxPlayers}</strong></div><p>${room.status === 'open' ? 'Збір гравців' : 'Місця зайняті · раунд стартує'}</p><div class="royale-room-card-foot"><span>${formatCredits(total)}</span><button type="button" data-royale-room="${escapeHtml(room.id)}" aria-pressed="${selected}" ${available ? '' : 'disabled'}>${selected ? 'Обрано' : room.canJoin ? 'Обрати кімнату' : 'Заповнена'}</button></div></article>`;
+  }).join('');
+}
+
+function selectRoyaleRoom(roomId = '') {
+  if (royaleLiveTicket || royaleInProgress) return;
+  const room = royaleLiveRooms.find(entry => entry.id === roomId && entry.canJoin);
+  if (roomId && !room) return showToast('Кімната вже заповнена або закрита. Обери іншу.', 'info');
+  royaleSelectedRoomId = room?.id || '';
+  royaleLiveRevision++;
+  royaleLiveRound = room || null;
+  royalePhase = 'collecting';
+  document.getElementById('royaleWinBanner')?.classList.add('hidden');
+  renderRoyaleDeck();
+  if (!royalePlayerSkins.length) royaleAddSkin();
 }
 
 function updateRoyaleUI() {
@@ -13728,36 +13785,41 @@ function updateRoyaleUI() {
   const startButton = document.getElementById('royaleStartBtn');
   const liveMode = document.getElementById('royaleLiveMode');
   const botsMode = document.getElementById('royaleBotsMode');
-  if (playerTotal) playerTotal.textContent = formatCredits(pv);
+  if (playerTotal) playerTotal.textContent = formatCredits(royalePlayerSkins.reduce((sum, skin) => sum + Number(skin.price || 0), 0));
   if (potTotal) potTotal.textContent = formatCredits(total);
   if (playerCount) playerCount.textContent = String(royalePlayerSkins.length);
   if (playerLimit) playerLimit.textContent = `/${skinLimit}`;
   if (chanceEl) chanceEl.textContent = `${chance.toFixed(chance >= 10 ? 1 : 2)}%`;
   if (phasePill) phasePill.textContent = royalePhaseLabel();
   if (roundMode) roundMode.textContent = config.label;
-  if (roundTitle) roundTitle.textContent = royalePhase === 'collecting' ? config.title : royalePhase === 'countdown' ? `Вибір стартує за ${remaining} с` : royalePhase === 'spinning' ? 'Добірка в русі' : 'Результат зафіксовано';
+  if (roundTitle) roundTitle.textContent = royalePhase === 'collecting' && isLive && royaleLiveRound?.isRoom
+    ? `Зайнято ${royaleLiveRound.participants.length}/${royaleLiveRound.maxPlayers} місць`
+    : royalePhase === 'collecting' ? config.title : royalePhase === 'countdown' ? `Вибір стартує за ${remaining} с` : royalePhase === 'spinning' ? 'Добірка в русі' : 'Результат зафіксовано';
   if (wheelStatus) wheelStatus.textContent = royalePhase === 'countdown' ? 'СТАРТ ЗА' : royalePhase === 'spinning' ? 'ДОБІРКА В РУСІ' : 'ТВІЙ ШАНС';
   if (wheelSub) wheelSub.textContent = royalePhase === 'countdown' ? `${remaining} секунд` : royalePhase === 'spinning' ? 'серверний ритм' : royalePlayerSkins.length ? 'місце в раунді' : 'додай скін';
   if (hint) hint.textContent = isLive
-    ? (royaleLiveRound?.participants?.length ? 'Раунд синхронізовано сервером. AI у цьому режимі не бере участі.' : 'Відкрий раунд із 1–10 віртуальними скінами — інші гравці можуть приєднатися.')
+    ? (royaleLiveRound?.isRoom ? 'Відлік почнеться лише після заповнення всіх місць. Шанс залежить від вартості внеску.' : 'Створи кімнату на 2–8 гравців або обери наявну. Без ботів.')
     : royalePlayerSkins.length ? `Кожен бот додає по ${royalePlayerSkins.length} ${royalePlayerSkins.length === 1 ? 'скіну' : royalePlayerSkins.length < 5 ? 'скіни' : 'скінів'} з каталогу — ціни не змінюються.` : 'Додай перший скін — боти сформують стартову добірку зі скінів каталогу.';
   if (addButton) {
     const remainingSkins = Math.max(0, skinLimit - royalePlayerSkins.length);
-    addButton.disabled = royaleInProgress || liveLocked || !remainingSkins;
+    addButton.disabled = royaleInProgress || liveLocked || royaleLiveSubmitInFlight || !remainingSkins;
     addButton.innerHTML = remainingSkins
       ? `<i class="fa-solid fa-plus"></i> Додати скіни <span class="opacity-70">(${royalePlayerSkins.length}/${skinLimit})</span>`
       : `<i class="fa-solid fa-check"></i> Ліміт скінів набрано`;
   }
   if (startButton) {
-    startButton.disabled = royaleInProgress || (!liveLocked && !royalePlayerSkins.length);
+    startButton.disabled = royaleInProgress || royaleLiveSubmitInFlight || (royalePhase !== 'settled' && (!liveLocked && !royalePlayerSkins.length))
+      || (isLive && royalePhase !== 'settled' && !liveLocked && Boolean(royaleSelectedRoomId) && royaleLiveRound?.canJoin === false);
     startButton.innerHTML = royalePhase === 'countdown'
       ? `<i class="fa-solid fa-clock"></i><span>СТАРТ ЧЕРЕЗ ${remaining}</span><small>предмети вже додано</small>`
       : royalePhase === 'spinning'
         ? '<i class="fa-solid fa-spinner fa-spin"></i><span>ВИБІР У ПРОЦЕСІ</span><small>визначаємо переможця</small>'
+        : isLive && royalePhase === 'settled'
+          ? '<i class="fa-solid fa-rotate-right"></i><span>НОВА КІМНАТА</span><small>обери наступний раунд</small>'
         : isLive && liveLocked
-          ? '<i class="fa-solid fa-users"></i><span>ЧЕКАЄМО ГРАВЦЯ</span><small>натисни, щоб вийти з раунду</small>'
+          ? '<i class="fa-solid fa-users"></i><span>ВИЙТИ З КІМНАТИ</span><small>до старту внесок повернеться</small>'
           : isLive
-            ? '<i class="fa-solid fa-tower-broadcast"></i><span>ВІДКРИТИ РАУНД</span><small>для гравців сайту</small>'
+            ? (royaleSelectedRoomId ? '<i class="fa-solid fa-users"></i><span>ПРИЄДНАТИСЯ ДО КІМНАТИ</span><small>додати обрані скіни</small>' : '<i class="fa-solid fa-plus"></i><span>СТВОРИТИ КІМНАТУ</span><small>кількість місць обирається вище</small>')
         : '<i class="fa-solid fa-bolt"></i><span>ЗАПУСТИТИ РАУНД</span><small>автостарт через 5 с</small>';
   }
   liveMode?.classList.toggle('is-active', royaleMode === 'live');
@@ -13782,6 +13844,7 @@ function renderRoyalePlayerSlots() {
 function renderRoyaleDeck() {
   renderRoyalePlayerSlots();
   renderRoyaleHistory();
+  renderRoyaleRooms();
 }
 
 function bindRoyaleControls() {
@@ -13798,6 +13861,21 @@ function bindRoyaleControls() {
   bind('royaleQuickModeBtn', () => setRoyaleMode('bots'));
   bind('royaleHistoryRefresh', renderRoyaleHistory);
   bind('royaleResetBtn', resetRoyale);
+  bind('royaleCreateRoomBtn', () => {
+    if (royaleLiveTicket || royaleInProgress) return;
+    royaleSelectedRoomId = '';
+    royaleLiveRound = null;
+    if (!royalePlayerSkins.length) return selectRoyaleRoom();
+    void joinLiveRoyale();
+  });
+  const rooms = document.getElementById('royaleRoomList');
+  if (rooms && rooms.dataset.royaleBound !== '1') {
+    rooms.dataset.royaleBound = '1';
+    rooms.addEventListener('click', event => {
+      const button = event.target.closest('[data-royale-room]');
+      if (button && !button.disabled) selectRoyaleRoom(button.dataset.royaleRoom);
+    });
+  }
 
   const slots = document.getElementById('royalePlayerSlots');
   if (!slots || slots.dataset.royaleBound === '1') return;
@@ -13927,6 +14005,9 @@ function resetRoyale(force = false) {
   royalePlayerSkins = [];
   royaleBotPools = [];
   royaleWheelAngle = 0;
+  royaleSelectedRoomId = '';
+  royaleLiveRound = null;
+  royaleLiveRevision++;
   document.getElementById('royaleWinBanner')?.classList.add('hidden');
   if (royaleMode === 'bots') royaleGenerateBots();
   else {
@@ -13936,7 +14017,9 @@ function resetRoyale(force = false) {
   renderRoyaleDeck();
 }
 
-function royaleLiveRequest(action, ticketId, stakes = null) {
+function royaleLiveRequest(action, ticketId, stakes = null, extra = {}) {
+  const ticket = royaleLiveTicket;
+  if (ticket?.roomMode && action === 'leave') action = 'room-leave';
   return requestJson('/api/royale', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
@@ -13947,6 +14030,8 @@ function royaleLiveRequest(action, ticketId, stakes = null) {
       name: account?.nick || currentUser?.name || 'Гравець',
       profileId: account?.publicProfile?.enabled ? account.publicProfile.id : '',
       ...(Array.isArray(stakes) ? { stakes } : {}),
+      roomId: ticket?.roomId || royaleSelectedRoomId || '',
+      ...extra,
     }),
   }, 5_000);
 }
@@ -13962,7 +14047,7 @@ function activeRoyaleTicketId() {
 function startLiveRoyalePolling() {
   if (royaleLivePollTimer) return;
   royaleLivePollTimer = window.setInterval(() => {
-    if (royaleMode !== 'live' || currentPage !== 'royale') return;
+    if (royaleMode !== 'live' || currentPage !== 'royale' || document.hidden) return;
     void refreshLiveRoyale();
   }, ROYALE_LIVE_REFRESH_MS);
 }
@@ -13988,6 +14073,8 @@ function releaseLiveRoyaleReservation({ announce = false } = {}) {
   if (ticket.wagerId) completePendingWager(ticket.wagerId);
   royaleLiveTicket = null;
   royaleLiveRound = null;
+  royaleSelectedRoomId = '';
+  royaleLiveRevision++;
   royaleInProgress = false;
   royalePhase = 'collecting';
   persistRoyaleLiveTicket();
@@ -14034,9 +14121,16 @@ function hasLiveRoyaleReceipt(roundId) {
 }
 
 function applyLiveRoyaleState(round) {
+  if (royaleLiveTicket?.roomMode && !royaleLiveTicket.confirmed && (!round?.participants?.some(player => player.isMine || player.ticketId === royaleLiveTicket.ticketId))) {
+    // An aborted HTTP request may have committed. Keep the reservation until
+    // the server confirms participation or acknowledges explicit cancellation.
+    renderRoyaleDeck();
+    return;
+  }
   if (!round || round.status === 'idle') {
     if (royaleLiveTicket) releaseLiveRoyaleReservation({ announce: true });
     royaleLiveRound = null;
+    royaleSelectedRoomId = '';
     royalePhase = 'collecting';
     royaleInProgress = false;
     renderRoyaleDeck();
@@ -14044,6 +14138,14 @@ function applyLiveRoyaleState(round) {
   }
   royaleLiveRound = round;
   const amParticipant = Boolean(round.participants?.some(player => player.isMine === true || player.ticketId === royaleLiveTicket?.ticketId));
+  if (amParticipant && royaleLiveTicket?.roomMode && !royaleLiveTicket.confirmed) {
+    royaleLiveTicket.roomId = round.id;
+    royaleLiveTicket.confirmed = true;
+    royaleLiveRevision++;
+    royaleSelectedRoomId = round.id;
+    persistRoyaleLiveTicket();
+    saveState();
+  }
   if (royaleLiveTicket && !amParticipant && round.status !== 'settled') {
     releaseLiveRoyaleReservation({ announce: true });
     return;
@@ -14078,21 +14180,29 @@ function applyLiveRoyaleState(round) {
 async function refreshLiveRoyale() {
   if (royaleMode !== 'live' || royaleLivePollInFlight) return;
   royaleLivePollInFlight = true;
+  const revision = royaleLiveRevision;
   try {
-    const round = await royaleLiveRequest('status', activeRoyaleTicketId());
-    applyLiveRoyaleState(round);
+    const response = await royaleLiveRequest('rooms', activeRoyaleTicketId());
+    if (revision !== royaleLiveRevision) return;
+    royaleLiveRooms = Array.isArray(response.rooms) ? response.rooms : [];
+    royaleRoomListReady = true;
+    applyLiveRoyaleState(response.round);
+    renderRoyaleRooms();
   } catch (error) {
     // Background polling should not bury the player in repeated notices.
     if (currentPage === 'royale' && !royaleLiveRound) {
       const hint = document.getElementById('royaleRosterHint');
       if (hint) hint.textContent = 'Синхронізація раунду тимчасово недоступна. Повторюємо…';
     }
+    const roomList = document.getElementById('royaleRoomList');
+    if (!royaleRoomListReady && roomList) roomList.innerHTML = '<p class="royale-room-empty">Не вдалося завантажити кімнати. Повторюємо…</p>';
   } finally {
     royaleLivePollInFlight = false;
   }
 }
 
 async function joinLiveRoyale() {
+  if (royaleLiveSubmitInFlight) return;
   if (royaleLiveTicket) return leaveLiveRoyale();
   if (pendingWager || isCaseOpening || isFreeCaseOpening) return showToast('Спочатку дочекайся завершення поточного раунду.', 'warn');
   const skins = royalePlayerSkins.slice(0, ROYALE_LIVE_MAX_SKINS);
@@ -14103,28 +14213,40 @@ async function joinLiveRoyale() {
     return showToast('Потрібні стабільні ціни всіх обраних скінів.', 'warn');
   }
   const ticketId = makeUuid();
+  royaleLiveSubmitInFlight = true;
+  royaleLiveRevision++;
   const wagerId = beginPendingWager({ inventory: skins });
-  royaleLiveTicket = { ticketId, wagerId, skins: skins.map((skin, index) => normalizeStoredItem(skin, index)).filter(Boolean), createdAt: Date.now() };
+  royaleLiveTicket = { ticketId, wagerId, roomMode: true, confirmed: false, roomId: royaleSelectedRoomId,
+    skins: skins.map((skin, index) => normalizeStoredItem(skin, index)).filter(Boolean), createdAt: Date.now() };
   persistRoyaleLiveTicket();
   const skinIds = new Set(skins.map(skin => String(skin.id)));
   userInventory = userInventory.filter(item => !skinIds.has(String(item.id)));
   saveState();
   renderInventoryGrid(); renderProfileInventory(); updateAvatarBadge();
+  renderRoyaleDeck();
   try {
-    const round = await royaleLiveRequest('join', ticketId, skins);
+    const action = royaleSelectedRoomId ? 'room-join' : 'room-create';
+    const capacity = Number(document.getElementById('royaleRoomCapacity')?.value || 3);
+    const round = await royaleLiveRequest(action, ticketId, skins, { capacity });
     document.getElementById('royaleWinBanner')?.classList.add('hidden');
     startLiveRoyalePolling();
     applyLiveRoyaleState(round);
-    showToast(round.status === 'countdown' ? 'Гравець приєднався — сервер запускає вибір.' : `У раунді ${skins.length} ${skins.length === 1 ? 'скін' : 'скінів'}. Чекаємо ще одного гравця.`, 'success');
+    showToast(round.status === 'countdown' ? 'Усі місця зайняті — раунд стартує через 5 секунд.' : `У кімнаті ${round.participants.length}/${round.maxPlayers} гравців.`, 'success');
+    void refreshLiveRoyale();
   } catch (error) {
-    releaseLiveRoyaleReservation();
+    if (error?.code === 'royale_not_joined') releaseLiveRoyaleReservation();
+    else { startLiveRoyalePolling(); void refreshLiveRoyale(); }
     renderRoyaleDeck();
     showToast(error?.message || 'Не вдалося приєднатися до раунду.', 'error');
+  } finally {
+    royaleLiveSubmitInFlight = false;
+    renderRoyaleDeck();
   }
 }
 
 function startRoyale() {
   if (royaleMode === 'live') {
+    if (royalePhase === 'settled' && !royaleLiveTicket) { resetRoyale(); return; }
     void joinLiveRoyale();
     return;
   }
@@ -14255,6 +14377,7 @@ function royaleSettle(winnerIndex, wagerId, frozenParticipants = royaleParticipa
     const settled = Array.isArray(gameState.royaleLiveSettledRounds) ? gameState.royaleLiveSettledRounds : [];
     gameState.royaleLiveSettledRounds = [settledRoundId, ...settled.filter(id => id !== settledRoundId)].filter(Boolean).slice(0, 12);
     royaleLiveTicket = null;
+    royaleLiveRevision++;
     royalePlayerSkins = [];
     persistRoyaleLiveTicket();
   }
@@ -14273,6 +14396,8 @@ function initRoyalePage() {
   const savedTicket = gameState?.royaleLiveTicket;
   if (!royaleLiveTicket && savedTicket?.ticketId && savedTicket?.wagerId && (Array.isArray(savedTicket?.skins) || savedTicket?.skin)) {
     royaleLiveTicket = savedTicket;
+    royaleSelectedRoomId = savedTicket.roomId || '';
+    royalePlayerSkins = Array.isArray(savedTicket.skins) ? savedTicket.skins : savedTicket.skin ? [savedTicket.skin] : [];
     royaleMode = 'live';
   }
   if (royaleMode === 'live') {

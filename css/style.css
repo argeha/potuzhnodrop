@@ -1,4 +1,32 @@
 html{overflow-x:clip}body{font-family:'Inter',sans-serif;background:#080A0F;color:#F3F4F6;overflow-x:clip}
+/* Live Royale rooms share the established navy/gold game shell. */
+.royale-rooms-panel{border:1px solid rgba(148,163,184,.2);border-radius:18px;background:linear-gradient(130deg,#0b1523,#151024);padding:18px}
+.royale-rooms-toolbar{display:flex;align-items:center;justify-content:space-between;gap:20px}
+.royale-rooms-toolbar h2{font-family:Teko,sans-serif;font-size:27px;line-height:1;color:#f0f5fc}
+.royale-rooms-toolbar p,.royale-room-selection{font-size:11px;line-height:1.6;color:#9aaec4}
+.royale-rooms-toolbar p{margin-top:6px;max-width:480px}
+.royale-room-create{display:flex;align-items:center;gap:10px;flex-shrink:0}
+.royale-room-create label{max-width:95px;font-size:10px;line-height:1.4;color:#c0cde0}
+.royale-room-create select{min-height:44px;min-width:64px;padding:10px;border:1px solid #455269;border-radius:9px;color:#f3f5fa;background:#0b1220;font-weight:800}
+.royale-room-create button{min-height:44px;border:1px solid #e8b235;border-radius:10px;background:linear-gradient(130deg,#f6cc5d,#e9ab26);padding:10px 16px;color:#241b0b;font-size:11px;font-weight:900}
+.royale-room-create button:disabled,.royale-room-create select:disabled{opacity:.45;cursor:not-allowed}
+.royale-room-selection{margin-top:14px;border-top:1px solid rgba(148,163,184,.14);padding-top:12px;color:#b6c8dd}
+.royale-room-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:12px}
+.royale-room-card{min-width:0;border:1px solid #2b3549;border-radius:12px;background:#0b1220;padding:13px}
+.royale-room-card.is-selected{border-color:#d9ab40;background:linear-gradient(120deg,#292012,#0c1725)}
+.royale-room-card-head,.royale-room-card-foot{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.royale-room-card-head b{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px;color:#e5eef8}
+.royale-room-card-head strong{font-size:20px;line-height:1;color:#f4c64c;white-space:nowrap}
+.royale-room-card p{margin-top:6px;font-size:10px;color:#92a7bf}
+.royale-room-card-foot{margin-top:14px;font-size:11px;color:#f7cd58;font-weight:800}
+.royale-room-card-foot button{min-height:40px;border:1px solid #415069;border-radius:8px;background:#172237;padding:8px 12px;color:#dce9f6;font-size:10px}
+.royale-room-card-foot button[aria-pressed=true]{border-color:#e8b235;color:#f9dc88}
+.royale-room-card-foot button:disabled{opacity:.55;cursor:default}
+.royale-room-create :focus-visible,.royale-room-card button:focus-visible{outline:2px solid #67e8f9;outline-offset:3px}
+.royale-room-empty{grid-column:1/-1;padding:18px;text-align:center;font-size:12px;color:#92a7bf}
+#royaleParticipantCount{font-size:24px;white-space:nowrap}
+@media(max-width:1000px){.royale-rooms-toolbar{align-items:flex-start;flex-direction:column}.royale-room-list{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.royale-rooms-panel{padding:14px}.royale-room-list{grid-template-columns:1fr}.royale-room-create{width:100%;flex-wrap:wrap}.royale-room-create label{max-width:100px}.royale-room-create button{flex:1;min-width:150px}}
 .font-heading{font-family:'Teko',sans-serif;letter-spacing:1px}
 .glass-panel{background:linear-gradient(135deg,rgba(18,23,34,.85),rgba(13,17,25,.95));backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,.07)}
 ::-webkit-scrollbar{width:6px;height:6px}::-webkit-scrollbar-track{background:#080A0F}::-webkit-scrollbar-thumb{background:#1E2638;border-radius:3px}

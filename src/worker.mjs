@@ -49,8 +49,8 @@ const MATCH_TTL = 10 * 60_000
 const BATTLE_MATCH_START_DELAY = 5_000
 const BATTLE_LISTING_TTL = 10 * 60_000
 const BATTLE_LISTING_LIMIT = 60
-// Open Bank is one shared, server-owned Royale lobby.  The result is decided
-// by the Durable Object, never by an individual browser.
+// Server-owned Royale rooms; retain the former shared bank for in-flight
+// clients/results. The Durable Object, never a browser, decides the winner.
 const ROYALE_LIVE_MAX_PLAYERS = 8
 const ROYALE_LIVE_MAX_STAKES = 10
 const ROYALE_LIVE_LOBBY_TTL = 12 * 60_000
@@ -61,6 +61,7 @@ const ROYALE_LIVE_RESULT_TTL = 10 * 60_000
 const ROYALE_LIVE_RECEIPT_TTL = 24 * 60 * 60_000
 const ROYALE_LIVE_RECEIPT_LIMIT = 80
 const ROYALE_LIVE_START_DELAY = 5_000
+const ROYALE_ROOM_LIMIT = 60
 const PUBLIC_PROFILE_TTL = 90 * 24 * 60 * 60_000
 const PUBLIC_PROFILE_TITLES = new Set(['night_hunter_2026', 'midnight_keeper_2026', 'rift_breaker_2026', 'aurora_conductor_2026', 'icewire_survivor_2026', 'signal_pathfinder_2026'])
 const PUBLIC_PROFILE_FRAMES = new Set(['halloween_night_2026', 'aurora_frame_2026', 'signal_resonance_2026'])
@@ -217,6 +218,7 @@ const RATE_LIMITS = {
   publicProfile: { limit: 60, windowMs: 60_000 },
   fair: { limit: 80, windowMs: 60_000 },
   matchmaking: { limit: 140, windowMs: 60_000 },
+  royale: { limit: 360, windowMs: 60_000 },
   steamAuth: { limit: 8, windowMs: 10 * 60_000 },
   steamInventory: { limit: 16, windowMs: 60_000 },
   steam: { limit: 60, windowMs: 60_000 },
@@ -615,7 +617,8 @@ function rateLimitGroup(path) {
   if (path === '/api/rewards') return 'rewards'
   if (path === '/api/public-profile' || path === '/api/public-avatar') return 'publicProfile'
   if (path.startsWith('/api/fair/')) return 'fair'
-  if (path === '/api/matchmaking' || path === '/api/royale') return 'matchmaking'
+  if (path === '/api/royale') return 'royale'
+  if (path === '/api/matchmaking') return 'matchmaking'
   if (path === '/api/steam/auth') return 'steamAuth'
   if (path === '/api/steam/inventory') return 'steamInventory'
   if (path.startsWith('/api/steam/')) return 'steam'
@@ -665,6 +668,8 @@ function normalizeMatchState(value) {
     listings: Array.isArray(value?.listings) ? value.listings : [],
     royale: value?.royale && typeof value.royale === 'object' && !Array.isArray(value.royale) ? value.royale : null,
     royaleReceipts: Array.isArray(value?.royaleReceipts) ? value.royaleReceipts : [],
+    royaleRooms: Array.isArray(value?.royaleRooms) ? value.royaleRooms : [],
+    royaleClosedTickets: Array.isArray(value?.royaleClosedTickets) ? value.royaleClosedTickets : [],
   }
 }
 
@@ -1764,7 +1769,7 @@ function normalizeRoyaleRound(value, now) {
     .filter((entry, index, all) => all.findIndex(candidate => candidate.deviceId === entry.deviceId) === index)
     .slice(0, ROYALE_LIVE_MAX_PLAYERS)
   const status = ['open', 'countdown', 'settled'].includes(value.status) ? value.status : 'open'
-  const startAt = boundedInteger(value.startAt, createdAt, createdAt + ROYALE_LIVE_LOBBY_TTL, 0)
+  const startAt = status === 'open' ? 0 : boundedInteger(value.startAt, createdAt, createdAt + ROYALE_LIVE_LOBBY_TTL, 0)
   const winnerTicketId = cleanText(value.winnerTicketId, 64)
   const isSettled = status === 'settled' || (status === 'countdown' && now >= startAt)
   const settledAt = isSettled ? boundedInteger(value.settledAt, startAt, now, startAt) : 0
@@ -1803,11 +1808,11 @@ function normalizeRoyaleReceipt(value, now) {
     settledAt,
     winnerTicketId,
     participants,
+    ...(value.isRoom === true ? { isRoom: true, capacity: boundedInteger(value.capacity, 2, ROYALE_LIVE_MAX_PLAYERS, 3), hostTicketId: cleanText(value.hostTicketId, 64) } : {}),
   }
 }
 
-function archiveRoyaleSettlement(state, now) {
-  const round = state.royale
+function archiveRoyaleSettlement(state, now, round = state.royale) {
   if (!round || round.status !== 'settled') return
   const receipt = normalizeRoyaleReceipt(round, now)
   if (!receipt || state.royaleReceipts.some(entry => entry?.id === receipt.id)) return
@@ -1832,7 +1837,10 @@ function publicRoyaleRound(round, deviceId, ticketId, now) {
     // the draw, so the pre-spin wheel cannot reveal the outcome.
     winnerTicketId: isSettled ? round.winnerTicketId : '',
     canJoin: round.status === 'open' && round.participants.length < ROYALE_LIVE_MAX_PLAYERS,
-    maxPlayers: ROYALE_LIVE_MAX_PLAYERS,
+    maxPlayers: round.isRoom ? round.capacity : ROYALE_LIVE_MAX_PLAYERS,
+    isRoom: round.isRoom === true,
+    hostTicketId: round.hostTicketId || '',
+    expiresAt: round.createdAt + ROYALE_LIVE_LOBBY_TTL,
     participants: round.participants.map(player => ({
       ticketId: player.ticketId,
       name: player.name,
@@ -1855,6 +1863,20 @@ function pickRoyaleWinner(participants) {
   return participants[participants.length - 1].ticketId
 }
 
+function normalizeRoyaleRoom(value, now) {
+  if (value?.status === 'open' && now - Number(value.createdAt || 0) >= ROYALE_LIVE_LOBBY_TTL) return null
+  const round = normalizeRoyaleRound(value, now)
+  if (!round || !ID.test(round.id)) return null
+  const capacity = Number(value.capacity)
+  if (!Number.isInteger(capacity) || capacity < 2 || capacity > ROYALE_LIVE_MAX_PLAYERS || round.participants.length > capacity) return null
+  return { ...round, isRoom: true, capacity,
+    hostTicketId: round.participants.some(player => player.ticketId === value.hostTicketId) ? value.hostTicketId : round.participants[0].ticketId }
+}
+
+function royaleRoomForTicket(state, deviceId, ticketId) {
+  return state.royaleRooms.find(room => room.participants.some(player => player.deviceId === deviceId && player.ticketId === ticketId))
+}
+
 function cleanMatchState(state, now) {
   state.queue = state.queue.filter(entry => entry && ID.test(String(entry.deviceId || '')) && ID.test(String(entry.ticketId || '')) && now - Number(entry.joinedAt || 0) < WAIT_TTL)
   state.matches = state.matches.filter(match => match && now - Number(match.createdAt || 0) < MATCH_TTL).slice(0, 40)
@@ -1870,6 +1892,9 @@ function cleanMatchState(state, now) {
     .slice(0, ROYALE_LIVE_RECEIPT_LIMIT)
   state.royale = normalizeRoyaleRound(state.royale, now)
   archiveRoyaleSettlement(state, now)
+  state.royaleRooms = state.royaleRooms.map(room => normalizeRoyaleRoom(room, now)).filter(Boolean)
+  for (const room of state.royaleRooms) archiveRoyaleSettlement(state, now, room)
+  state.royaleClosedTickets = state.royaleClosedTickets.filter(entry => ID.test(entry?.deviceId || '') && ID.test(entry?.ticketId || '') && now - Number(entry.closedAt || 0) < ROYALE_LIVE_RECEIPT_TTL).slice(-2000)
 }
 
 function publicMatch(match, now) {
@@ -3559,6 +3584,9 @@ export class PotuzhnoState {
     const deviceId = cleanText(body?.deviceId, 64)
     const ticketId = cleanText(body?.ticketId, 64)
     if (!ID.test(deviceId) || !ID.test(ticketId)) return json({ error: 'Некоректний квиток Royale.' }, 400)
+    if (['rooms', 'room-create', 'room-join', 'room-status', 'room-leave'].includes(action)) {
+      return this.royaleRoomAction(body, action, deviceId, ticketId)
+    }
 
     if (action === 'status') {
       return json(await this.updateMatchState((state, now) => {
@@ -3593,6 +3621,9 @@ export class PotuzhnoState {
     if (profileId && !ID.test(profileId)) return json({ error: 'Некоректний профіль гравця.' }, 400)
 
     const joined = await this.updateMatchState((state, now) => {
+      if (state.royaleRooms.some(room => room.status !== 'settled' && room.participants.some(player => player.deviceId === deviceId))) {
+        return { error: 'Спочатку заверши участь у поточній кімнаті.', status: 409 }
+      }
       // A completed bank stays visible to its participants for a short time.
       // A new join starts the next round without requiring manual cleanup.
       if (!state.royale || state.royale.status === 'settled') {
@@ -3616,6 +3647,70 @@ export class PotuzhnoState {
     })
     if (joined?.error) return json({ error: joined.error }, joined.status || 400)
     return json(joined)
+  }
+
+  async royaleRoomAction(body, action, deviceId, ticketId) {
+    const roomId = cleanText(body?.roomId, 64)
+    if (roomId && !ID.test(roomId)) return json({ error: 'Некоректна кімната Royale.' }, 400)
+    const capacity = Number(body?.capacity)
+    const joining = action === 'room-create' || action === 'room-join'
+    const stakes = joining ? parseRoyaleStakes(body?.stakes) : null
+    if (joining && !stakes) return json({ error: 'Обери від 1 до 10 віртуальних скінів.', code: 'royale_not_joined' }, 400)
+    if (action === 'room-create' && (!Number.isInteger(capacity) || capacity < 2 || capacity > ROYALE_LIVE_MAX_PLAYERS)) {
+      return json({ error: 'Кімната має вміщувати від 2 до 8 гравців.', code: 'royale_not_joined' }, 400)
+    }
+    const result = await this.updateMatchState((state, now) => {
+      const mine = royaleRoomForTicket(state, deviceId, ticketId)
+      const receipt = royaleReceiptForTicket(state, ticketId)
+      if (action === 'rooms') {
+        const legacy = state.royale?.participants.some(player => player.deviceId === deviceId && player.ticketId === ticketId) ? state.royale : null
+        return { rooms: state.royaleRooms.filter(room => room.status !== 'settled')
+          .map(room => publicRoyaleRound(room, deviceId, ticketId, now)), maxPlayers: ROYALE_LIVE_MAX_PLAYERS,
+          round: { ...publicRoyaleRound(receipt || mine || state.royaleRooms.find(room => room.id === roomId) || legacy, deviceId, ticketId, now), isSettlementReceipt: Boolean(receipt) } }
+      }
+      if (action === 'room-status') return { ...publicRoyaleRound(receipt || mine || state.royaleRooms.find(room => room.id === roomId), deviceId, ticketId, now), isSettlementReceipt: Boolean(receipt) }
+      if (action === 'room-leave') {
+        if (receipt) return { ...publicRoyaleRound(receipt, deviceId, ticketId, now), isSettlementReceipt: true }
+        if (mine && mine.status !== 'open') return publicRoyaleRound(mine, deviceId, ticketId, now)
+        if (mine) {
+          mine.participants = mine.participants.filter(player => player.ticketId !== ticketId)
+          mine.hostTicketId = mine.participants[0]?.ticketId || ''
+          if (!mine.participants.length) state.royaleRooms = state.royaleRooms.filter(room => room.id !== mine.id)
+        }
+        // An acknowledged cancellation also blocks a delayed/retried join
+        // with this ticket after a timeout; never refund an ambiguous commit.
+        if (!state.royaleClosedTickets.some(entry => entry.deviceId === deviceId && entry.ticketId === ticketId)) {
+          state.royaleClosedTickets.push({ deviceId, ticketId, closedAt: now })
+        }
+        return { status: 'left', canJoin: true, maxPlayers: ROYALE_LIVE_MAX_PLAYERS }
+      }
+      // Idempotent retries return the original room/receipt, never add a seat.
+      if (mine || receipt) return publicRoyaleRound(receipt || mine, deviceId, ticketId, now)
+      const rejected = error => ({ error, status: 409, code: 'royale_not_joined' })
+      if (state.royaleClosedTickets.some(entry => entry.deviceId === deviceId && entry.ticketId === ticketId)) return rejected('Цю участь уже скасовано. Обери кімнату ще раз.')
+      if (state.royaleRooms.some(room => room.status !== 'settled' && room.participants.some(player => player.deviceId === deviceId))
+          || (state.royale?.status !== 'settled' && state.royale?.participants.some(player => player.deviceId === deviceId))) return rejected('Спочатку заверши участь у поточному раунді.')
+      let room
+      if (action === 'room-create') {
+        state.royaleRooms = state.royaleRooms.filter(room => room.status !== 'settled')
+        if (state.royaleRooms.length >= ROYALE_ROOM_LIMIT) return rejected('Усі кімнати зайняті. Приєднайся до наявної.')
+        room = { id: crypto.randomUUID(), isRoom: true, capacity, hostTicketId: ticketId, createdAt: now, status: 'open', startAt: 0, winnerTicketId: '', participants: [] }
+        state.royaleRooms.push(room)
+      } else {
+        room = state.royaleRooms.find(candidate => candidate.id === roomId)
+        if (!room || room.status !== 'open' || room.participants.length >= room.capacity) return rejected('Кімната вже заповнена або закрита. Обери іншу.')
+      }
+      room.participants.push({ deviceId, ticketId, name: cleanText(body?.name, 24) || 'Гравець',
+        profileId: ID.test(String(body?.profileId || '')) ? body.profileId : '', stakes,
+        total: stakes.reduce((sum, stake) => sum + stake.price, 0), joinedAt: now })
+      if (room.participants.length === room.capacity) {
+        room.status = 'countdown'
+        room.startAt = now + ROYALE_LIVE_START_DELAY
+        room.winnerTicketId = pickRoyaleWinner(room.participants)
+      }
+      return publicRoyaleRound(room, deviceId, ticketId, now)
+    })
+    return result?.error ? json({ error: result.error, code: result.code }, result.status) : json(result)
   }
 
   async presence(request) {

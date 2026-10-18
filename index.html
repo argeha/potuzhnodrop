@@ -47,13 +47,13 @@
 <link rel="preconnect" href="https://community.akamai.steamstatic.com">
 <link rel="preconnect" href="https://avatars.steamstatic.com">
 <!-- Tailwind зібраний локально: інтерфейс не залежить від зовнішнього CDN. -->
-<link rel="stylesheet" href="/css/tailwind.css?v=7.9.0-ads.1">
+<link rel="stylesheet" href="/css/tailwind.css?v=7.9.0-royale.1">
 <!-- Font Awesome -->
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 <!-- Google Fonts -->
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Teko:wght@600;700&display=swap" rel="stylesheet">
 <!-- Основні стилі гри (зовнішній файл) -->
-<link rel="stylesheet" href="/css/style.css?v=7.9.0-ads.1">
+<link rel="stylesheet" href="/css/style.css?v=7.9.0-royale.1">
 <style>
 /* Non-sticky 160×600 rails, outside the unchanged 1280px game area. Google
    responsive-unit sizing belongs in the page head, not an external sheet. */
@@ -434,10 +434,16 @@
   </div>
 
   <div class="royale-mode-switch" role="tablist" aria-label="Режим Battle Royale">
-    <button id="royaleLiveMode" type="button" role="tab"><i class="fa-solid fa-tower-broadcast"></i><span><b>Відкритий раунд</b><small>Гравці сайту · до 8 місць · без ботів</small></span></button>
+    <button id="royaleLiveMode" type="button" role="tab"><i class="fa-solid fa-tower-broadcast"></i><span><b>Кімнати гравців</b><small>2–8 місць · старт після заповнення · без ботів</small></span></button>
     <button id="royaleBotsMode" type="button" role="tab"><i class="fa-solid fa-robot"></i><span><b>Швидкий VS ботів</b><small>Збалансований раунд без очікування</small></span></button>
     <div class="royale-mode-signal"><i class="fa-solid fa-circle"></i><span id="royalePhasePill">ЗБІР УЧАСНИКІВ</span></div>
   </div>
+
+  <section id="royaleRoomsPanel" class="royale-rooms-panel hidden" aria-labelledby="royaleRoomsHeading">
+    <div class="royale-rooms-toolbar"><div><h2 id="royaleRoomsHeading">Кімнати гравців</h2><p>Обери кімнату або створи свою. Відлік почнеться, коли зайняті всі місця.</p></div><div class="royale-room-create"><label for="royaleRoomCapacity">Місць у твоїй кімнаті</label><select id="royaleRoomCapacity"><option value="2">2</option><option value="3" selected>3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option><option value="7">7</option><option value="8">8</option></select><button id="royaleCreateRoomBtn" type="button">Створити кімнату</button></div></div>
+    <p id="royaleRoomSelection" class="royale-room-selection">Спочатку обери скіни для свого внеску.</p>
+    <div id="royaleRoomList" class="royale-room-list"><p class="royale-room-empty">Завантажуємо кімнати…</p></div>
+  </section>
 
   <div class="royale-arena">
     <aside class="royale-loadout">
@@ -880,9 +886,9 @@
 
 <script src="/js/mobile-config.js" defer></script>
 <script src="/js/mobile.js?v=1" defer></script>
-<script src="/js/release.js?v=7.9.0-ads.1" defer></script>
-<script src="/js/i18n.js?v=7.9.0-ads.1" defer></script>
-<script src="/js/app.js?v=7.9.0-ads.1" defer></script>
-<script src="/js/ads.js?v=7.9.0-ads.1" defer></script>
+<script src="/js/release.js?v=7.9.0-royale.1" defer></script>
+<script src="/js/i18n.js?v=7.9.0-royale.1" defer></script>
+<script src="/js/app.js?v=7.9.0-royale.1" defer></script>
+<script src="/js/ads.js?v=7.9.0-royale.1" defer></script>
 </body>
 </html>

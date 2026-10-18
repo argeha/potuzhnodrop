@@ -67,7 +67,7 @@ const ctx = vm.createContext({
   updateBalanceUI: noop, checkAchievements: noop, soundSell: noop, requestInventoryMarketPrice: noop,
   setImageSource: noop, beep: noop, updateTargetPlaceholder: noop, warmVisibleShopMarketPrices: noop,
   isUsableSkin: item => !!item?.name, isFavorite: () => false, visibleSkinCount: 80, shopCatalogHasMore: false,
-  royaleMode: 'bots', royaleLiveTicket: null, royaleGenerateBots: noop, ROYALE_LIVE_MAX_SKINS: 10,
+  royaleMode: 'bots', royaleLiveTicket: null, royaleGenerateBots: noop, ROYALE_LIVE_MAX_SKINS: 10, royaleLiveSubmitInFlight: false,
   wagerCalls: 0, beginPendingWager: () => { ctx.wagerCalls++; throw new Error('Protected stake reached wagering'); },
   battleRoom: null, battleListingJoin: null,
 });
