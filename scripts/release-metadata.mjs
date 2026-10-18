@@ -11,7 +11,8 @@ export async function createReleaseMetadata(projectRoot) {
     throw new Error('Invalid public release metadata.');
   }
   const hash = createHash('sha256');
-  for (const path of ['release.json', 'index.html', 'js/app.js', 'js/mobile.js', 'css/style.css', 'css/tailwind.css']) {
+  for (const path of ['release.json', 'index.html', 'js/app.js', 'js/mobile.js', 'css/style.css', 'css/tailwind.css',
+    'robots.txt', 'sitemap.xml', 'privacy.html', 'account-delete.html', '_headers']) {
     hash.update(path).update('\0').update((await readFile(join(projectRoot, path), 'utf8')).replace(/\r\n/g, '\n'));
   }
   return { ...release, buildId: hash.digest('hex'), builtAt: new Date().toISOString() };

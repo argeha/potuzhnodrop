@@ -11,6 +11,14 @@
 /release.json
   Cache-Control: no-store
 
+/robots.txt
+  Content-Type: text/plain; charset=utf-8
+  Cache-Control: public, max-age=3600, must-revalidate
+
+/sitemap.xml
+  Content-Type: application/xml; charset=utf-8
+  Cache-Control: public, max-age=3600, must-revalidate
+
 /css/*
   Cache-Control: public, max-age=31536000, immutable
 

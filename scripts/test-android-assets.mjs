@@ -27,7 +27,12 @@ try {
     'js/app.js': '/* current inventory, PASS and arena client */',
     'js/mobile.js': '/* native fetch bridge */',
     'css/style.css': '/* current gold checkboxes */',
-    'css/tailwind.css': '/* generated styles */'
+    'css/tailwind.css': '/* generated styles */',
+    'robots.txt': 'User-agent: *\nAllow: /\n',
+    'sitemap.xml': '<?xml version="1.0"?><urlset/>',
+    'privacy.html': '<title>Public privacy policy</title>',
+    'account-delete.html': '<title>Public account deletion instructions</title>',
+    '_headers': '/*\n  X-Content-Type-Options: nosniff\n'
   };
   for (const [path, contents] of Object.entries(sources)) {
     await mkdir(dirname(join(fixture, path)), { recursive: true });
@@ -59,6 +64,12 @@ try {
   await assert.rejects(verifyAndroidAssets(fixture), /Stale Android web bundle/,
     'An internally consistent but old bundle must not pass');
   await writeFile(join(fixture, 'css', 'style.css'), sources['css/style.css']);
+  for (const file of ['robots.txt', 'sitemap.xml', 'privacy.html', 'account-delete.html', '_headers']) {
+    await writeFile(join(fixture, file), `${sources[file]}\nchanged`);
+    await assert.rejects(verifyAndroidAssets(fixture), /Stale Android web bundle/,
+      `Public SEO/support asset changes must affect the release fingerprint: ${file}`);
+    await writeFile(join(fixture, file), sources[file]);
+  }
   await rm(join(native, 'assets', 'brand', 'test.png'));
   await assert.rejects(verifyAndroidAssets(fixture), /ENOENT/, 'Art and audio are checked too');
   await cp(join(web, 'assets', 'brand', 'test.png'), join(native, 'assets', 'brand', 'test.png'));

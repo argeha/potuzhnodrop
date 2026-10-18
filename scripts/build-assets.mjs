@@ -44,6 +44,8 @@ await Promise.all([
   copyFile(join(projectRoot, 'privacy.html'), join(outputDir, 'privacy.html')),
   copyFile(join(projectRoot, 'account-delete.html'), join(outputDir, 'account-delete.html')),
   copyFile(join(projectRoot, '_headers'), join(outputDir, '_headers')),
+  copyFile(join(projectRoot, 'robots.txt'), join(outputDir, 'robots.txt')),
+  copyFile(join(projectRoot, 'sitemap.xml'), join(outputDir, 'sitemap.xml')),
   copyFile(join(projectRoot, 'css', 'style.css'), join(outputDir, 'css', 'style.css')),
   copyFile(join(projectRoot, 'css', 'admin.css'), join(outputDir, 'css', 'admin.css')),
   copyFile(join(projectRoot, 'css', 'tailwind.css'), join(outputDir, 'css', 'tailwind.css')),

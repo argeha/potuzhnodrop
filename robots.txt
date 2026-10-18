@@ -1,0 +1,6 @@
+# Public pages and their rendering resources remain crawlable.
+# This file is not access control; private game data stays behind server auth.
+User-agent: *
+Allow: /
+
+Sitemap: https://potuzhnodrop.com/sitemap.xml

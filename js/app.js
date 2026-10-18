@@ -30,6 +30,7 @@ const STORAGE = {
 };
 
 const PAGES = ['hub', 'upgrader', 'case', 'battle', 'royale', 'contract', 'tasks', 'profile', 'stats', 'about'];
+const SITE_SEARCH_TITLE = 'Потужно Дроп (Potuzhno Drop) — симулятор кейсів CS2';
 const RUNTIME_PAGE_FEATURES = Object.freeze({
   upgrader: 'upgrader',
   case: 'cases',
@@ -86,7 +87,7 @@ function showPage(id) {
     el.setAttribute('aria-current', active ? 'page' : 'false');
   });
 
-  document.title = `${getPageDisplayTitle(id)} · ${getActiveBrandName()}`;
+  document.title = getDocumentTitle(id);
 
   localStorage.setItem(STORAGE.page, id);
   if (location.hash.replace('#', '') !== id) {
@@ -2423,6 +2424,13 @@ function getPageDisplayTitle(id) {
   return season ? (season.copy[id]?.title || standard[id] || 'Гра') : (standard[id] || 'Гра');
 }
 
+// Search identity stays stable across hash routes and temporary event skins.
+// Keep the canonical in the static HTML; navigation never rewrites it.
+function getDocumentTitle(id) {
+  if (id === 'hub') return SITE_SEARCH_TITLE;
+  return `${getPageDisplayTitle(id)} · ${getActiveBrandName()} · Potuzhno Drop`;
+}
+
 function getActiveBrandName() {
   const season = getActiveSeason();
   if (season?.kind === 'winter') return 'ICEWIRE DROP';
@@ -2542,7 +2550,7 @@ async function enableHalloweenAdminPreview() {
     clearPreviewParameter();
     renderHalloweenSeasonShell();
     renderGameHub();
-    if (currentPage) document.title = `${getPageDisplayTitle(currentPage)} · ${getActiveBrandName()}`;
+    if (currentPage) document.title = getDocumentTitle(currentPage);
     showToast(winterAdminPreviewRequested ? 'ICEWIRE відкрито лише для твого приватного перегляду.' : 'Halloween відкрито лише для твого приватного перегляду.', 'info');
   } catch {
     // Do not leave a shareable preview URL behind if the protected check fails.
@@ -14968,7 +14976,7 @@ window.addEventListener('DOMContentLoaded', () => {
       halloweenEventDateKey = halloweenDate;
       renderGameHub();
       renderCaseCatalog();
-      if (currentPage) document.title = `${getPageDisplayTitle(currentPage)} · ${getActiveBrandName()}`;
+      if (currentPage) document.title = getDocumentTitle(currentPage);
     }
     const prevD = gameState.daily.date;
     const today = getTodayKey();
