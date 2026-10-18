@@ -789,11 +789,16 @@ function setProfileVisibility(value) {
   if (account) account.profileVisibility = profileVisibility;
 }
 
-// One render-only policy for explicit lite mode and automatic weak-device
-// detection. Never use it for chances, rewards, matchmaking or target timers.
+// Explicit Full/Lite choices override automatic weak-device detection.
+// Rendering only: never use this for chances, rewards, matchmaking or timers.
 let lightweightMotionQuery;
+function normalizePerformanceMode(mode) {
+  return mode === 'lite' || mode === 'full' ? mode : 'auto';
+}
+
 function prefersLightweightMotion() {
   if (gameState?.performanceMode === 'lite') return true;
+  if (gameState?.performanceMode === 'full') return false;
   if (lightweightMotionQuery === undefined) {
     lightweightMotionQuery = window.matchMedia?.('(prefers-reduced-motion: reduce)') || null;
   }
@@ -805,7 +810,7 @@ function prefersLightweightMotion() {
 }
 
 function getPerformanceMode() {
-  return gameState?.performanceMode === 'lite' ? 'lite' : 'auto';
+  return normalizePerformanceMode(gameState?.performanceMode);
 }
 
 function applyPerformanceMode() {
@@ -819,8 +824,8 @@ function applyPerformanceMode() {
 }
 
 function setPerformanceMode(mode) {
-  if (!gameState) return;
-  const nextMode = mode === 'lite' ? 'lite' : 'auto';
+  if (!gameState || !['auto', 'full', 'lite'].includes(mode)) return;
+  const nextMode = normalizePerformanceMode(mode);
   if (getPerformanceMode() === nextMode) return;
   gameState.performanceMode = nextMode;
   applyPerformanceMode();
@@ -836,7 +841,9 @@ function setPerformanceMode(mode) {
     communityFeedKey = null;
     renderCommunityFeed(communitySnapshot?.events || []);
   }
-  showToast(prefersLightweightMotion()
+  showToast(nextMode === 'full'
+    ? 'Повний режим увімкнено. Live-стрічка показує до 14 останніх скінів.'
+    : prefersLightweightMotion()
     ? 'Полегшення увімкнено: без декоративних анімацій, менше карток і легші колеса.'
     : 'Автоматичний режим продуктивності увімкнено.', 'success');
 }
@@ -2234,7 +2241,7 @@ function loadGameState() {
       allTime: { ...createDefaultAllTime(), ...(s.allTime || {}) },
       achievements: s.achievements || {},
       favorites: Array.isArray(s.favorites) ? s.favorites.map(String) : [],
-      performanceMode: s.performanceMode === 'lite' ? 'lite' : 'auto',
+      performanceMode: normalizePerformanceMode(s.performanceMode),
       showcase: normalizeShowcaseIds(s.showcase),
       dailyStreak: { ...d.dailyStreak, ...(s.dailyStreak || {}) },
       battlePass: { ...createDefaultBattlePass(), ...(s.battlePass || {}) },
@@ -4266,11 +4273,34 @@ function renderPerformancePanel() {
     else modal.querySelector('#accountNickInput')?.closest('label')?.after(panel);
   }
   const mode = getPerformanceMode();
-  const automaticSavings = mode === 'auto' && prefersLightweightMotion();
+  const isLite = prefersLightweightMotion();
+  const badge = mode === 'full' ? 'ПОВНИЙ' : mode === 'lite' ? 'ЛЕГКИЙ' : isLite ? 'АВТО · ЕКОНОМНО' : 'АВТО · ПОВНИЙ';
+  const explanation = mode === 'full'
+    ? 'Повний режим увімкнений вручну. Автовизначення його не вимикає; навантаження на пристрій може зрости.'
+    : mode === 'lite'
+      ? 'Менше ефектів і карток для слабких пристроїв. Повернути всі можливості можна кнопкою «Повний».'
+      : isLite
+        ? 'Авто обрало полегшення за параметрами пристрою або браузера. Щоб вимкнути його, обери «Повний».'
+        : 'Авто використовує повний режим. На слабшому пристрої воно може ввімкнути полегшення.';
+  const choices = [
+    { id: 'auto', title: 'Автоматично', detail: 'За пристроєм' },
+    { id: 'full', title: 'Повний', detail: 'До 14 скінів' },
+    { id: 'lite', title: 'Легкий', detail: 'До 6 скінів' }
+  ];
+  const dialog = modal.querySelector?.('.settings-dialog-content');
+  const dialogScroll = dialog?.scrollTop;
   const focusedMode = panel.contains(document.activeElement)
     ? document.activeElement?.getAttribute('data-performance-mode') : null;
-  panel.innerHTML = `<div class="flex items-start justify-between gap-3"><div><p class="text-[11px] font-extrabold text-violet-100"><i class="fa-solid fa-gauge-high mr-1.5 text-violet-300"></i>Швидкодія</p><p class="mt-1 text-[10px] leading-4 text-gray-400">Менше карток і деталізації коліс, без декоративних анімацій, розмиття та сяйва. Авто вмикає полегшення на слабких пристроях. Шанси, ціни й нагороди незмінні.</p></div><span class="shrink-0 rounded-md border ${mode === 'lite' ? 'border-emerald-400/35 bg-emerald-500/10 text-emerald-200' : 'border-gray-600/50 bg-black/20 text-gray-300'} px-2 py-1 text-[8px] font-extrabold">${mode === 'lite' ? 'ЛЕГКИЙ' : automaticSavings ? 'АВТО · ЕКОНОМНО' : 'АВТО'}</span></div><div class="mt-3 grid grid-cols-2 gap-2"><button type="button" data-performance-mode="auto" aria-pressed="${mode === 'auto'}" onclick="setPerformanceMode('auto')" class="rounded-lg border px-2 py-2 text-[10px] font-extrabold transition ${mode === 'auto' ? 'border-cyan-400/45 bg-cyan-400/10 text-cyan-100' : 'border-gray-700 bg-black/20 text-gray-400 hover:border-gray-500'}">Автоматично</button><button type="button" data-performance-mode="lite" aria-pressed="${mode === 'lite'}" onclick="setPerformanceMode('lite')" class="rounded-lg border px-2 py-2 text-[10px] font-extrabold transition ${mode === 'lite' ? 'border-emerald-400/45 bg-emerald-500/10 text-emerald-100' : 'border-gray-700 bg-black/20 text-gray-400 hover:border-gray-500'}">Легкий режим</button></div>`;
+  panel.innerHTML = `<div class="flex items-start justify-between gap-3"><div>
+      <p class="text-[11px] font-extrabold text-violet-100"><i class="fa-solid fa-gauge-high mr-1.5 text-violet-300" aria-hidden="true"></i>Швидкодія</p>
+      <p class="mt-1 text-[10px] leading-4 text-gray-400">Режим змінює лише графіку. Шанси, ціни й нагороди незмінні.</p>
+    </div><span class="performance-mode-badge">${badge}</span></div>
+    <div class="performance-mode-options" role="group" aria-label="Режим графіки">
+      ${choices.map(choice => `<button type="button" data-performance-mode="${choice.id}" aria-pressed="${mode === choice.id}" aria-describedby="performanceModeStatus" onclick="setPerformanceMode('${choice.id}')"><strong>${choice.title}</strong><small>${choice.detail}</small></button>`).join('')}
+    </div>
+    <div id="performanceModeStatus" class="performance-mode-note" role="status" aria-live="polite"><p>${explanation}</p><p><strong>Live-стрічка: до ${getLiveFeedRenderLimit()} останніх скінів.</strong> <span>Якщо реальних дропів менше, показуємо лише наявні.</span></p></div>`;
   if (focusedMode) panel.querySelector(`[data-performance-mode="${focusedMode}"]`)?.focus({ preventScroll: true });
+  if (dialog && Number.isFinite(dialogScroll)) dialog.scrollTop = dialogScroll;
 }
 
 function updateAccountUI() {
@@ -5511,7 +5541,7 @@ function applyPortableSave(data, { skipCloudAutoSync = false, skipSteamAutoSync 
     pulseCircuit: { ...createDefaultPulseCircuit(), ...(portable.gameState.pulseCircuit || {}) },
     targetArena: { ...createDefaultTargetArena(), ...(portable.gameState.targetArena || {}) },
     allTime: { ...createDefaultAllTime(), ...(portable.gameState.allTime || {}) },
-    performanceMode: portable.gameState.performanceMode === 'lite' ? 'lite' : 'auto',
+    performanceMode: normalizePerformanceMode(portable.gameState.performanceMode),
     collectionRewards: portable.gameState.collectionRewards || {},
     caseCollectionTrophies: portable.gameState.caseCollectionTrophies && typeof portable.gameState.caseCollectionTrophies === 'object' ? portable.gameState.caseCollectionTrophies : {}
   };

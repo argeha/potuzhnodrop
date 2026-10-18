@@ -1981,5 +1981,21 @@
   "{0}: Бракує {1}": "{0}: need {1} more",
   "{0}: Відкрити за {1}": "{0}: open for {1}",
   "П’ять мов для сайту й Android": "Five languages for web and Android",
-  "Вибір української, англійської, польської, іспанської та німецької в налаштуваннях і на початковому попередженні. Вибір зберігається на пристрої та працює без перезавантаження. Назви предметів, нікнейми, баланс, шанси й ігрові збереження не змінюються.": "Choose Ukrainian, English, Polish, Spanish or German in settings and on the initial notice. Your choice is saved on the device and applies without reloading. Item names, nicknames, balance, odds and game saves stay unchanged."
+  "Вибір української, англійської, польської, іспанської та німецької в налаштуваннях і на початковому попередженні. Вибір зберігається на пристрої та працює без перезавантаження. Назви предметів, нікнейми, баланс, шанси й ігрові збереження не змінюються.": "Choose Ukrainian, English, Polish, Spanish or German in settings and on the initial notice. Your choice is saved on the device and applies without reloading. Item names, nicknames, balance, odds and game saves stay unchanged.",
+  "Повний": "Full",
+  "Авто · повний": "Auto · full",
+  "За пристроєм": "By device",
+  "До 14 скінів": "Up to 14 skins",
+  "До 6 скінів": "Up to 6 skins",
+  "Режим графіки": "Graphics mode",
+  "Режим змінює лише графіку. Шанси, ціни й нагороди незмінні.": "This only changes graphics. Odds, prices and rewards stay the same.",
+  "Повний режим увімкнений вручну. Автовизначення його не вимикає; навантаження на пристрій може зрости.": "Full mode is enabled manually. Automatic detection will not turn it off; device workload may increase.",
+  "Менше ефектів і карток для слабких пристроїв. Повернути всі можливості можна кнопкою «Повний».": "Fewer effects and cards for low-power devices. Select “Full” to restore all features.",
+  "Авто обрало полегшення за параметрами пристрою або браузера. Щоб вимкнути його, обери «Повний».": "Auto selected lighter graphics based on your device or browser. Select “Full” to turn this off.",
+  "Авто використовує повний режим. На слабшому пристрої воно може ввімкнути полегшення.": "Auto is using full graphics. It may select lighter graphics on a less powerful device.",
+  "Live-стрічка: до {0} останніх скінів.": "Live feed: up to {0} latest skins.",
+  "Якщо реальних дропів менше, показуємо лише наявні.": "If there are fewer real drops, only available ones are shown.",
+  "Повний режим увімкнено. Live-стрічка показує до 14 останніх скінів.": "Full mode enabled. The live feed shows up to 14 latest skins.",
+  "Керування графікою та live-стрічкою": "Graphics and live feed controls",
+  "Додано ручний «Повний» режим, який не вимикається автоматичним полегшенням. «Легкий» показує до 6 останніх дропів, «Повний» — до 14; перемикання одразу відновлює картки з наявної стрічки. Вибір зберігається після перезапуску. Баланс, шанси й нагороди не змінені.": "Added manual Full mode that automatic savings cannot turn off. Lite shows up to 6 latest drops, Full up to 14; switching restores cards from the existing feed immediately. The choice survives restart. Balance, odds and rewards are unchanged."
 }

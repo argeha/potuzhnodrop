@@ -58,7 +58,7 @@ AAB) now runs `preparePotuzhnoWebAssets` before `preBuild`. It builds styles and
 the shared client, runs local `cap copy android`, and checks every copied file
 against `dist/` plus the source release fingerprint. A failed preparation stops
 the build instead of silently shipping stale UI. The application ID, API origin
-and installed user data remain unchanged. Version: `7.9.0`, Android code `43`.
+and installed user data remain unchanged. Version: `7.9.0`, Android code `44`.
 
 Interface languages: Ukrainian, English, Polish, Spanish and German. Select
 one under Settings → Interface language or on the simulator notice. The web
@@ -84,6 +84,11 @@ rebuilds on graphics changes. Lite/automatically detected low-power mode uses
 plain decoration, simpler canvas bitmaps and smaller visual batches, without
 an artificial animation FPS cap or changes to odds, inventory or rewards.
 Settings are reachable from the header, menu and a separate profile action.
+Settings → Performance now has Auto, Full and Lite. Manual Full overrides
+automatic weak-device detection and restores up to 14 recent live-feed skins;
+Lite uses up to 6. Changing modes immediately reuses the available real feed
+history, never fabricated drops. The selected mode survives restart and save
+loading. Full may increase device load; odds and rewards remain unchanged.
 
 Steam login restores only the saved game inventory, never the real Steam
 inventory. Manual Steam refresh updates the name/avatar only; the deprecated

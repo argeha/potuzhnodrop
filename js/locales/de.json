@@ -1981,5 +1981,21 @@
   "{0}: Бракує {1}": "{0}: es fehlen {1}",
   "{0}: Відкрити за {1}": "{0}: für {1} öffnen",
   "П’ять мов для сайту й Android": "Fünf Sprachen für Website und Android",
-  "Вибір української, англійської, польської, іспанської та німецької в налаштуваннях і на початковому попередженні. Вибір зберігається на пристрої та працює без перезавантаження. Назви предметів, нікнейми, баланс, шанси й ігрові збереження не змінюються.": "Wähle Ukrainisch, Englisch, Polnisch, Spanisch oder Deutsch in den Einstellungen und im ersten Hinweis. Die Wahl wird auf dem Gerät ohne Neuladen gespeichert. Gegenstandsnamen, Spitznamen, Guthaben, Chancen und Spielstände bleiben unverändert."
+  "Вибір української, англійської, польської, іспанської та німецької в налаштуваннях і на початковому попередженні. Вибір зберігається на пристрої та працює без перезавантаження. Назви предметів, нікнейми, баланс, шанси й ігрові збереження не змінюються.": "Wähle Ukrainisch, Englisch, Polnisch, Spanisch oder Deutsch in den Einstellungen und im ersten Hinweis. Die Wahl wird auf dem Gerät ohne Neuladen gespeichert. Gegenstandsnamen, Spitznamen, Guthaben, Chancen und Spielstände bleiben unverändert.",
+  "Повний": "Vollständig",
+  "Авто · повний": "Auto · voll",
+  "За пристроєм": "Nach Gerät",
+  "До 14 скінів": "Bis zu 14 Skins",
+  "До 6 скінів": "Bis zu 6 Skins",
+  "Режим графіки": "Grafikmodus",
+  "Режим змінює лише графіку. Шанси, ціни й нагороди незмінні.": "Der Modus ändert nur die Grafik. Chancen, Preise und Belohnungen bleiben unverändert.",
+  "Повний режим увімкнений вручну. Автовизначення його не вимикає; навантаження на пристрій може зрости.": "Vollmodus manuell aktiviert. Die automatische Erkennung schaltet ihn nicht ab; die Gerätebelastung kann steigen.",
+  "Менше ефектів і карток для слабких пристроїв. Повернути всі можливості можна кнопкою «Повний».": "Weniger Effekte und Karten für schwächere Geräte. Mit „Vollständig“ stellst du alle Funktionen wieder her.",
+  "Авто обрало полегшення за параметрами пристрою або браузера. Щоб вимкнути його, обери «Повний».": "Auto hat anhand des Geräts oder Browsers leichtere Grafik gewählt. Wähle „Vollständig“, um dies auszuschalten.",
+  "Авто використовує повний режим. На слабшому пристрої воно може ввімкнути полегшення.": "Auto verwendet volle Grafik. Auf einem schwächeren Gerät kann es leichtere Grafik aktivieren.",
+  "Live-стрічка: до {0} останніх скінів.": "Live-Feed: bis zu {0} neueste Skins.",
+  "Якщо реальних дропів менше, показуємо лише наявні.": "Bei weniger echten Drops werden nur die vorhandenen angezeigt.",
+  "Повний режим увімкнено. Live-стрічка показує до 14 останніх скінів.": "Vollmodus aktiviert. Der Live-Feed zeigt bis zu 14 neueste Skins.",
+  "Керування графікою та live-стрічкою": "Grafik- und Live-Feed-Steuerung",
+  "Додано ручний «Повний» режим, який не вимикається автоматичним полегшенням. «Легкий» показує до 6 останніх дропів, «Повний» — до 14; перемикання одразу відновлює картки з наявної стрічки. Вибір зберігається після перезапуску. Баланс, шанси й нагороди не змінені.": "Manueller Vollmodus ergänzt, der durch automatische Einsparungen nicht abgeschaltet wird. Leicht zeigt bis zu 6, Vollständig bis zu 14 neueste Drops; beim Wechsel werden vorhandene Karten sofort wiederhergestellt. Die Wahl bleibt nach Neustart erhalten. Guthaben, Chancen und Belohnungen unverändert."
 }

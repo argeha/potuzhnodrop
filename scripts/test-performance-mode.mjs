@@ -101,6 +101,19 @@ for (const condition of ['reduce-motion', 'save-data', 'low-memory', 'few-cores'
   assert.equal(ctx.getCaseReelConfig().cards, 12, condition);
   assert.equal(ctx.getCatalogRenderPageSize(), 24, condition);
   assert.equal(ctx.document.documentElement.dataset.performance, 'auto');
+  ctx.setPerformanceMode('full');
+  assert.equal(ctx.getPerformanceMode(), 'full', `Full overrides ${condition}`);
+  assert.equal(ctx.prefersLightweightMotion(), false, `Full ignores automatic ${condition}`);
+  assert.equal(ctx.getLiveFeedRenderLimit(), 14, condition);
+  assert.equal(ctx.getCatalogRenderPageSize(), 80, condition);
+  assert.equal(ctx.getCaseReelConfig().cards, 34, condition);
+  assert.equal(ctx.document.documentElement.dataset.renderQuality, 'full');
+  ctx.gameState = null; ctx.loadGameState(); ctx.applyPerformanceMode();
+  assert.equal(ctx.getPerformanceMode(), 'full', 'Full must survive the actual save loader');
+  assert.equal(ctx.getLiveFeedRenderLimit(), 14, 'Automatic savings cannot re-enable after reload');
+  ctx.setPerformanceMode('lite');
+  assert.equal(ctx.getLiveFeedRenderLimit(), 6);
+  ctx.setPerformanceMode('auto');
 }
 reduceMotion = false; ctx.navigator.connection.saveData = false;
 ctx.navigator.deviceMemory = undefined; ctx.navigator.hardwareConcurrency = undefined;
@@ -109,15 +122,28 @@ assert.ok(!classes.has('performance-lite'), 'Unknown hardware must not be mistak
 assert.equal(metrics.mediaQueries, 1, 'Reuse the media query rather than allocate one for every canvas frame');
 
 let focusedAgain = false;
-nodes.set('accountModal', {});
+const settingsScroll = { scrollTop: 123 };
+nodes.set('accountModal', { querySelector: selector => selector === '.settings-dialog-content' ? settingsScroll : null });
 nodes.set('performanceModePanel', {
   contains: () => true,
-  querySelector: selector => { assert.equal(selector, '[data-performance-mode="lite"]'); return { focus: options => { focusedAgain = options.preventScroll; } }; }
+  querySelector: selector => { assert.equal(selector, '[data-performance-mode="lite"]'); return { focus: options => { focusedAgain = options.preventScroll; settingsScroll.scrollTop = 0; } }; }
 });
 ctx.document.activeElement = { getAttribute: name => name === 'data-performance-mode' ? 'lite' : null };
 vm.runInContext(panel, ctx); ctx.renderPerformancePanel();
 assert.ok(focusedAgain, 'Changing graphics keeps keyboard focus without scrolling the dialog');
+assert.equal(settingsScroll.scrollTop, 123, 'Changing graphics preserves the settings scroll position');
 assert.ok(nodes.get('performanceModePanel').innerHTML.includes('aria-pressed="false"'));
+for (const mode of ['auto', 'full', 'lite']) {
+  assert.ok(nodes.get('performanceModePanel').innerHTML.includes(`data-performance-mode="${mode}"`));
+}
+ctx.setPerformanceMode('full'); ctx.renderPerformancePanel();
+assert.ok(nodes.get('performanceModePanel').innerHTML.includes('data-performance-mode="full" aria-pressed="true"'));
+assert.ok(nodes.get('performanceModePanel').innerHTML.includes('до 14 останніх скінів'));
+const savedFull = stored.get('isolated-performance-test');
+ctx.setPerformanceMode('invalid'); ctx.setPerformanceMode('full');
+assert.equal(stored.get('isolated-performance-test'), savedFull, 'Unknown and repeated choices must not rewrite saves');
+assert.match(source, /performanceMode: normalizePerformanceMode\(portable\.gameState\.performanceMode\)/, 'Portable saves retain Full instead of downgrading to Auto');
+assert.equal(ctx.normalizePerformanceMode('legacy'), 'auto');
 
 vm.runInContext(canvases + royaleInit + royaleDraw, ctx);
 function capture(mode) {
@@ -147,6 +173,17 @@ vm.runInContext(section('function renderCommunityFeed(', 'function applyCommunit
 const events = Array.from({ length: 100 }, (_, id) => ({ id, name: 'Test', skin: { name: 'Skin' } }));
 ctx.renderCommunityFeed(events); assert.equal(renderedEvents.length, 6); assert.equal(events.length, 100);
 ctx.gameState.performanceMode = 'auto'; ctx.renderCommunityFeed(events); assert.equal(renderedEvents.length, 14);
+// Mode switches must restore the full cached server feed immediately, without
+// waiting for another drop, fabricating events or truncating the snapshot.
+ctx.communitySnapshot = { events };
+ctx.navigator.deviceMemory = 4;
+ctx.setPerformanceMode('lite'); assert.equal(renderedEvents.length, 6);
+ctx.setPerformanceMode('full'); assert.equal(renderedEvents.length, 14);
+ctx.setPerformanceMode('auto'); assert.equal(renderedEvents.length, 6);
+ctx.setPerformanceMode('full'); assert.equal(renderedEvents.length, 14);
+assert.equal(ctx.communitySnapshot.events.length, 100);
+ctx.renderCommunityFeed(events.slice(0, 3)); assert.equal(renderedEvents.length, 3, 'Never invent drops to fill 14 slots');
+assert.equal(JSON.stringify([ctx.currentUser, ctx.userInventory, ctx.gameState.xp, ctx.gameState.daily]), before);
 assert.ok(!/content-visibility:\s*auto/.test(css), 'Remove the speculative off-screen layout optimization');
 assert.ok(css.includes('*:not(.case-reel-track):not(#battleCoin)'), 'Preserve transitionend-driven game visuals');
 for (const id of ['headerSettingsButton', 'profileSettingsButton', 'performanceModePanel', 'accountNickInput', 'steamProfileVisibilityPanel']) {
@@ -154,7 +191,7 @@ for (const id of ['headerSettingsButton', 'profileSettingsButton', 'performanceM
 }
 assert.match(html, /settings-dialog-content"><section id="performanceModePanel"/);
 assert.ok(!html.match(/profile-identity-actions[^\n]+profile-edit-button[^\n]+Налаштування<\/button>/));
-console.log(`Performance regression checks passed: no catalogue rebuild, saved mode, automatic policy, 12/24/6 card limits, canvas operations ${full.length}→${lite.length}, unchanged chance arc/participants and settings controls.`);
+console.log(`Performance regression checks passed: Auto/Full/Lite, Full overrides all four automatic signals, saved Full reload, immediate real-feed 6/14 restoration, no invented events or catalogue rebuild, canvas operations ${full.length}→${lite.length}, unchanged economy and chance geometry.`);
 
 // Optional isolated UI fixture: production markup/CSS/render functions, no game
 // boot, accounts, requests or real profile storage. Used for responsive QA.
@@ -164,32 +201,50 @@ if (process.argv.includes('--serve')) {
   const profileStart = html.indexOf('<article id="profileOverview"');
   const profile = html.slice(profileStart, html.indexOf('</article>', profileStart) + 10);
   const modal = html.match(/<div id="accountModal"[^\n]+/)[0];
+  const feedMarkup = html.slice(html.indexOf('<!-- FEED -->'), html.indexOf('<main '));
+  const feedRenderer = section('function renderCommunityFeed(', 'function applyCommunitySnapshot(');
   const modals = section('const modalReturnFocus =', 'function refreshInventoryModal()');
   const setup = `
     let gameState=JSON.parse(localStorage.getItem('isolated-performance-ui')||'{"performanceMode":"auto"}');
     let filteredSkins=[],visibleSkinCount=80;
+    let communityFeedKey=null;
+    const UUID_PATTERN=/^never$/;
+    const communitySnapshot={events:Array.from({length:18},(_,id)=>({id:'qa-'+id,name:'QA',skin:{name:'QA '+(id+1)}}))};
+    function buildCommunityProfile(){return {name:'QA'};}
+    function addActivityEvent(event){
+      const card=document.createElement('span');card.className='live-skin-card';card.textContent=event.skin.name;
+      document.getElementById('liveFeed').prepend(card);
+      document.getElementById('qaFeedCount').textContent='QA: '+document.getElementById('liveFeed').children.length+' карток';
+    }
     function saveState(){localStorage.setItem('isolated-performance-ui',JSON.stringify(gameState));}
     function renderShopGrid(){} function showToast(text){document.getElementById('qaMessage').textContent=text;}
     function updateAccountUI(){renderPerformancePanel();}
     function toggleMobileMenu(){const menu=document.getElementById('mobileMenu');menu.classList.toggle('hidden');}
     function showPage(){} function startSteamLogin(){} function handleSteamAvatarError(){}
-    ${policy}${pageSize}${panel}${modals}
+    /*QA_DEVICE*/
+    ${policy}${pageSize}${panel}${modals}${feedRenderer}
     document.addEventListener('keydown',event=>{if(event.key==='Escape')closeModal('accountModal');});
-    applyPerformanceMode();renderPerformancePanel();
+    applyPerformanceMode();renderPerformancePanel();renderCommunityFeed(communitySnapshot.events);
   `;
-  const page = `<!doctype html><html lang="uk"><head>${head}</head><body class="pd-rebrand">${header}
-    <main class="max-w-7xl mx-auto w-full p-4 sm:p-6"><p class="mb-4 text-xs text-cyan-200">Ізольована перевірка інтерфейсу — без справжнього профілю</p>${profile}
+  const page = `<!doctype html><html lang="uk"><head>${head}<script src="/js/i18n.js" defer></script><!--QA_LAYOUT--></head><body class="pd-rebrand">${header}${feedMarkup}
+    <main class="max-w-7xl mx-auto w-full p-4 sm:p-6"><p class="mb-4 text-xs text-cyan-200">Ізольована перевірка інтерфейсу — без справжнього профілю. Картки QA — лише тестові дані.</p><p id="qaFeedCount" class="text-xs text-cyan-200"></p>${profile}
     <p id="qaMessage" role="status" class="text-xs text-cyan-200 my-4"></p>
     <div id="qaCard" class="case-catalog-card p-4 mb-4"><span class="case-hero-icon">◆</span> Перевірка звичайних карток</div>
     <div class="case-reel-track" id="qaReel" style="transition-property:transform!important;transition-duration:0.9s!important">Перевірка руху рулетки</div>
     </main>${modal}<script>${setup}</script></body></html>`;
   createServer((request, response) => {
-    const path = decodeURIComponent(new URL(request.url, 'http://127.0.0.1').pathname);
-    if (path === '/') { response.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' }); response.end(page); return; }
+    const url = new URL(request.url, 'http://127.0.0.1');
+    const path = decodeURIComponent(url.pathname);
+    if (path === '/') {
+      const device = url.searchParams.get('weak') === '1' ? "Object.defineProperty(navigator,'deviceMemory',{get:()=>4});Object.defineProperty(navigator,'hardwareConcurrency',{get:()=>2});" : '';
+      const layout = url.searchParams.get('narrow') === '1' ? '<style>.settings-dialog{max-width:340px}</style>' : '';
+      response.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' });
+      response.end(page.replace('/*QA_DEVICE*/',device).replace('<!--QA_LAYOUT-->',layout)); return;
+    }
     const file = resolve(root, '.' + path);
     if (!file.startsWith(root + '\\') && !file.startsWith(root + '/')) { response.writeHead(403).end(); return; }
     try {
-      const types = { '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png', '.webp': 'image/webp' };
+      const types = { '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png', '.webp': 'image/webp', '.js': 'text/javascript', '.json': 'application/json' };
       if (!types[extname(file)]) throw new Error('Not a fixture asset');
       response.writeHead(200, { 'Content-Type': types[extname(file)] }); response.end(readFileSync(file));
     } catch { response.writeHead(404).end(); }
