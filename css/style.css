@@ -1830,3 +1830,131 @@ body.performance-lite :focus-visible{outline:2px solid #f6c64a!important;outline
 .language-quick{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:10px;margin-bottom:16px;color:#94a3b8;font:600 12px Manrope,Arial,sans-serif}
 .language-quick select{width:auto;min-width:160px}
 #riskNotice>.w-full{max-height:calc(100vh - 32px);max-height:calc(100dvh - 32px);overflow-y:auto;overscroll-behavior:contain}
+
+/* Fit the full navigation AND framed avatar inside the viewport, not just the
+   nominal header container. Narrow desktops retain every route in the menu. */
+#siteHeader>.max-w-7xl{width:100%;max-width:1840px;min-width:0;padding-inline:clamp(12px,1.5vw,28px)}
+#siteHeader .header-actions{min-width:0;flex-shrink:0}
+#siteHeader .header-actions>button,#siteHeader #userBalanceBox{flex-shrink:0}
+#siteHeader .desktop-nav{min-width:0}
+@media(max-width:1099px){
+  #siteHeader .header-brand{flex:1 1 auto;min-width:0}
+  #siteHeader .brand-wordmark{display:block;min-width:0}
+  #siteHeader #brandName{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  #siteHeader #brandRelease{display:none}
+  /* Sound and music are also available in the open menu at these widths. */
+  #siteHeader #soundToggle,#siteHeader #musicToggle{display:none!important}
+}
+@media(min-width:761px) and (max-width:1099px){
+  body.pd-rebrand #siteHeader .brand-wordmark{font-size:23px!important}
+}
+@media(min-width:1024px){
+  body.pd-rebrand #siteHeader>.max-w-7xl{height:68px;gap:16px}
+  #siteHeader .header-brand{gap:10px}
+  body.pd-rebrand #siteHeader .brand-wordmark{font-size:25px!important}
+}
+@media(min-width:1601px) and (max-width:1799px){
+  #siteHeader .desktop-nav{display:none!important}
+  #siteHeader .mobile-menu-btn{display:flex}
+  #mobileMenu:not(.hidden){display:block!important}
+  #mobileMenu:not(.hidden)>div{grid-template-columns:repeat(3,minmax(0,1fr))}
+  #mobileMenu:not(.hidden) .mobile-nav-link.col-span-2{grid-column:span 3/span 3}
+}
+@media(min-width:1800px){
+  body.pd-rebrand #siteHeader .nav-link{padding:8px;font-size:11px;white-space:nowrap}
+  #siteHeader .desktop-nav{gap:0}
+  #siteHeader .header-actions{gap:6px}
+}
+@media(min-width:1024px) and (max-width:2199px){
+  #siteHeader .header-steam-copy{display:none!important}
+  #siteHeader #userAvatarBox:not(.hidden){width:48px;max-width:48px;padding:3px;gap:0}
+}
+
+/* Royale: preserve the three-column deck and all controls, remove spacer-driven
+   height. Only presentation changes; wheel coordinates and odds are unchanged. */
+.page-view[data-page="royale"]>:not([hidden])~:not([hidden]){margin-top:14px}
+.page-view[data-page="royale"] .mode-intro-royale{min-height:82px;padding:12px 20px;align-items:center;gap:24px}
+.page-view[data-page="royale"] .mode-intro-royale>div{min-width:0}
+.page-view[data-page="royale"] .mode-intro-royale>div>span{display:block;font-size:10px;line-height:1.3}
+.page-view[data-page="royale"] .mode-intro-royale h1{font-size:clamp(30px,2.2vw,38px);line-height:1;overflow-wrap:anywhere}
+.page-view[data-page="royale"] .mode-intro-royale>p{flex:0 1 390px;max-width:390px;margin:0;padding:0;font-size:11px;line-height:1.6}
+.royale-mode-switch{border-radius:14px}
+.royale-mode-switch>button{min-height:44px;padding:8px 12px}
+.royale-rooms-panel{padding:14px 17px;border-radius:16px}
+.royale-rooms-toolbar{gap:16px}
+.royale-rooms-toolbar>div:first-child{min-width:0}
+.royale-rooms-toolbar h2{font-size:25px;line-height:1.1}
+.royale-rooms-toolbar p{margin-top:4px}
+.royale-room-selection{margin-top:10px;padding-top:8px}
+.royale-room-list{margin-top:8px;max-height:240px;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-gutter:stable}
+.royale-room-empty{padding:8px 12px;font-size:11px;line-height:1.6}
+@media(min-width:1100px){
+  #royaleRoomsPanel:not(.hidden):has(.royale-room-empty){display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:18px}
+  #royaleRoomsPanel:has(.royale-room-empty) .royale-rooms-toolbar{grid-column:1/-1}
+  #royaleRoomsPanel:has(.royale-room-empty) .royale-room-list{align-self:end}
+  #royaleRoomsPanel:has(.royale-room-empty) .royale-room-empty{padding:0 0 0 12px;text-align:right}
+}
+.royale-room-card{padding:11px 12px}
+.royale-room-card-foot{margin-top:8px}
+.royale-arena{align-items:start;grid-template-columns:minmax(240px,.85fr) minmax(370px,1.5fr) minmax(260px,1fr);gap:14px}
+.royale-loadout,.royale-roster,.royale-wheel-deck{border-radius:17px}
+.royale-panel-head{gap:12px;padding-bottom:12px;align-items:center}
+.royale-panel-head>div{min-width:0}
+.royale-panel-head b{font-size:24px;line-height:1.05;letter-spacing:.025em}
+.royale-panel-head>strong{flex-shrink:0;font-size:26px;line-height:1;white-space:nowrap;letter-spacing:.02em}
+.royale-player-slots{min-height:132px;max-height:334px;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-gutter:stable;padding:12px 0}
+.royale-add-skin{min-height:44px;font-size:11px}
+.royale-stake-card:focus-within .royale-stake-remove{opacity:1}
+.royale-loadout-foot,.royale-roster-foot{font-size:10px;line-height:1.55}
+.royale-wheel-deck{padding:16px}
+.royale-deck-top{align-items:center;gap:16px}
+.royale-deck-top>div:first-child{min-width:0}
+.royale-deck-top>div:last-child{flex-shrink:0;max-width:42%}
+.royale-deck-top b{font-size:26px;line-height:1.05;letter-spacing:.025em;overflow-wrap:anywhere}
+.royale-deck-top strong{font-size:28px;line-height:1.1;letter-spacing:.02em;overflow-wrap:anywhere}
+.royale-wheel-stage{flex-shrink:0;width:min(100%,clamp(280px,36vh,360px));margin:14px 0 2px}
+.royale-wheel-pointer{width:38px;height:38px;border-radius:12px;font-size:23px}
+.royale-wheel-center{width:116px;height:116px}
+.royale-wheel-center strong{font-size:36px}
+.royale-start-btn{min-height:48px;margin-top:10px;padding:10px 13px}
+.royale-start-btn small{font-size:10px}
+.royale-deck-note{font-size:10px;line-height:1.5}
+.royale-participant-list{max-height:420px;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}
+.royale-participant{gap:7px}
+.royale-participant-copy b{font-size:11px}
+.royale-participant-copy span,.royale-participant-value b,.royale-participant-value span{font-size:10px}
+.royale-bottom-grid{grid-template-columns:minmax(0,.85fr) minmax(0,1fr);align-items:start}
+.royale-integration-card{grid-template-columns:38px minmax(0,1fr);padding:16px;gap:12px}
+.royale-integration-icon{width:38px;height:38px}
+.royale-integration-card h2,.royale-history-head h2{font-size:24px;line-height:1.1;letter-spacing:.025em}
+.royale-integration-card p{font-size:11px;line-height:1.7}
+.royale-integration-card button{grid-column:2;justify-self:start;min-height:40px;font-size:10px}
+.royale-history-head button{width:40px;height:40px;font-size:12px}
+.royale-history-row{padding:9px}
+.royale-history-row b,.royale-history-row strong{font-size:11px}
+.royale-history-row span,.royale-history-empty{font-size:10px}
+@media(min-width:701px) and (max-width:1040px){
+  .royale-arena{grid-template-columns:minmax(230px,.8fr) minmax(0,1.2fr)}
+}
+@media(max-width:700px){
+  .page-view[data-page="royale"]>:not([hidden])~:not([hidden]){margin-top:12px}
+  .page-view[data-page="royale"] .mode-intro-royale{min-height:0;padding:14px;gap:8px;align-items:flex-start;flex-direction:column}
+  .page-view[data-page="royale"] .mode-intro-royale>p{flex:auto;max-width:100%}
+  .royale-arena{grid-template-columns:minmax(0,1fr);gap:12px}
+  .royale-rooms-toolbar{gap:12px}
+  .royale-room-create{gap:8px}
+  .royale-room-create label{flex:1;max-width:none}
+  .royale-room-create button{flex:0 1 auto;min-width:0}
+  .royale-room-list{grid-template-columns:minmax(0,1fr)}
+  .royale-player-slots{min-height:0;grid-template-columns:repeat(3,minmax(0,1fr));max-height:280px}
+  .royale-stake-card,.royale-stake-empty{min-height:96px}
+  .royale-stake-remove{width:28px;height:28px;opacity:1}
+  .royale-wheel-stage{width:min(100%,330px)}
+  .royale-wheel-deck{padding:14px}
+  .royale-wheel-center{width:108px;height:108px}
+  .royale-deck-top b{font-size:23px}
+  .royale-deck-top strong{font-size:25px}
+  .royale-participant-list{max-height:none}
+  .royale-bottom-grid{grid-template-columns:minmax(0,1fr)}
+  .royale-integration-card button{grid-column:1/-1;justify-self:stretch}
+}

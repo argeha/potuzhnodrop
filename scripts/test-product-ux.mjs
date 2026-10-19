@@ -270,4 +270,15 @@ assert.ok(hub.includes('renderSignalSeasonHub();'));
 assert.ok(extract('function renderCaseCatalog()', 'function renderCaseButtons()').includes('case-catalog-badge'));
 assert.ok(css.includes('height:596px!important'), 'Preserve original upgrader deck proportions');
 assert.ok(css.includes('.upg-wheel-box{width:230px;height:230px;'), 'Preserve original desktop wheel');
+// Layout polish must keep all game controls and cannot turn .hidden panels on.
+for (const id of ['headerSettingsButton', 'userAvatarBox', 'mobileMenu', 'royaleRoomsPanel',
+  'royaleRoomCapacity', 'royaleCreateRoomBtn', 'royaleAddBtn', 'royaleStartBtn', 'royaleRecentRounds']) {
+  assert.equal(html.split(`id="${id}"`).length - 1, 1, `Keep layout control: ${id}`);
+}
+assert.ok(css.includes('max-width:1840px;min-width:0;padding-inline:clamp(12px,1.5vw,28px)'), 'Keep avatar clearance within the viewport');
+assert.ok(css.includes('#royaleRoomsPanel:not(.hidden):has(.royale-room-empty)'), 'Compact empty rooms must not override a hidden live panel');
+assert.ok(css.includes('.page-view[data-page="royale"]>:not([hidden])~:not([hidden])'), 'Scope spacing to the page section, not body[data-page]');
+assert.ok(!css.includes('[data-page="royale"]>*+*'), 'Never add page spacing to body children');
+assert.ok(css.includes('clamp(280px,36vh,360px)'), 'Keep the wheel bounded by screen height');
+assert.ok(css.includes('.royale-player-slots{min-height:132px;max-height:334px;overflow-y:auto;'), 'Keep ten skins reachable without stretching the entire arena');
 console.log('Concept-preserving regressions passed: saved tasks, balances, ticket flow, catalogue loading, multiplier state, inventory footers and original layout.');
