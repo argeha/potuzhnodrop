@@ -10,6 +10,14 @@ function section(from, to) {
   return source.slice(start, end);
 }
 const context = vm.createContext({});
+vm.runInContext(section('  function resolveReelMotion(', '  const reducedMotion'), context);
+for (const weak of [false, true]) {
+  assert.equal(context.resolveReelMotion('auto', 'full', weak), true, 'Explicit Full cannot be disabled by OS reduced motion, memory, cores or data saving');
+  assert.equal(context.resolveReelMotion('on', 'lite', weak), true, 'Arena opt-in works even with system reduction and Lite');
+  assert.equal(context.resolveReelMotion('off', 'full', weak), false, 'An explicit static preference is always respected');
+  assert.equal(context.resolveReelMotion('auto', 'auto', weak), !weak, 'Auto respects system accessibility and weak-device defaults');
+}
+assert.equal(context.resolveReelMotion('auto', 'lite', true), false);
 vm.runInContext(section('  function presentationPlan(', '  function cancelPresentation('), context);
 const room = { id: 'room-a', cases: Array.from({ length: 50 }, () => ({})), revealed: 0 };
 const view = { roomId: room.id, shown: 0, target: 0, phase: 'idle' };
@@ -58,14 +66,28 @@ assert.ok(!/Math\.random|caseBattleRoll|winnerSeatId|completePendingWager|saveSt
 assert.ok(landing.includes('reducedMotion()'), 'Native transform effects respect low-power and reduced-motion modes');
 assert.ok(landing.indexOf('if (reducedMotion())') < landing.indexOf("if (!node.querySelector('.cb-reel-belt'))"), 'Reduced-motion landing does not build a hidden full reel');
 assert.ok(section('  function reelMarkup(', '  function resultMarkup(').includes('if (reducedMotion()) return'), 'Old phones do not render dozens of invisible filler cards');
+const reel = section('  function reelMarkup(', '  function resultMarkup(');
+assert.ok(reel.includes('prefersLightweightMotion() ? 6 : 8'), 'Explicit opt-in on weak devices still uses fewer cards');
+assert.ok(landing.includes('belt.children.length / 2 + 2'), 'Landing finds the real target in both full and compact reels');
+assert.ok(landing.includes('if (canAnimate()) belt.animate'), 'Older WebViews keep CSS rolling without requiring Web Animations');
+assert.ok(!section('  const reducedMotion', '  const roundDuration').includes('matchMedia'), 'Do not apply a second hidden system veto after the Full/arena preference');
 const arena = section('  function renderArena()', '  function updateCountdown()');
 assert.ok(!arena.includes('root.innerHTML'), 'Polling updates persistent arena nodes, not the whole arena DOM');
 assert.ok(arena.includes("root.dataset.roomId !== room.id"), 'Mount the arena only for a different room');
 assert.ok(arena.includes('p.drops.slice(0, motion.shown)'), 'Totals and history wait for the presented confirmed result');
 assert.ok(arena.includes('list.scrollTop = scroll'), 'Player drop-history scroll is retained');
+assert.ok(arena.includes("root.dataset.reelMotion = rolling ? 'on' : 'off'"));
+assert.ok(arena.includes('aria-describedby="cbMotionStatus"'), 'The static state explains its visible opt-in control');
+const toggle = section("    if (action === 'toggle-motion')", "    if (action === 'current-case')");
+assert.ok(toggle.includes('localStorage.setItem(MOTION_KEY, motionChoice)'), 'Opt-in and opt-out persist on the device');
+assert.ok(toggle.includes('renderArena()'), 'Motion choice takes effect during a battle');
+assert.ok(!/api\(|saveState|adopt\(|releaseHold/.test(toggle), 'Animation preferences cannot touch server results, wagers or balances');
 assert.ok(source.includes('state.basketSignature === signature'), 'Polling cannot rebuild an unchanged basket');
 assert.ok(source.includes("setInterval(() => { if (inView() && !state.lobby) updateCountdown(); }, 500)"), 'The fast presentation clock must not poll the API');
 assert.ok(css.includes('animation-play-state:paused'), 'Hidden arena reels can pause');
 assert.ok(css.includes('body.performance-lite .cb-opening-case{display:none}'));
 assert.ok(css.includes('@media(prefers-reduced-motion:reduce){.cb-reel-belt.is-rolling'));
-console.log('Case Battle presentation passed: server-only stops, stable queue/scroll/basket, per-seat reels, reconnect catch-up, delayed totals, no API cadence increase and reduced-motion safety.');
+const cssOptIn = css.slice(css.indexOf('#cbArenaContent[data-reel-motion="on"] .cb-reel-belt.is-rolling'));
+assert.ok(cssOptIn.includes('animation-duration:2.4s!important;animation-iteration-count:infinite!important'), 'A visible opt-in must override the global .01ms reduced-motion reset in the real stylesheet');
+assert.ok(cssOptIn.includes('[data-motion-paused="true"] .cb-reel-belt{animation-play-state:paused!important}'), 'Explicit opt-in still pauses on hidden tabs');
+console.log('Case Battle presentation passed: Full/arena motion choices, static accessibility defaults, compact reels, old-WebView fallback, server-only stops, stable scrolling, reconnect catch-up and no API cadence increase.');

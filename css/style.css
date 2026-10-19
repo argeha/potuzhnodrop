@@ -1878,13 +1878,27 @@ body.performance-lite :focus-visible{outline:2px solid #f6c64a!important;outline
 .cb-drop.is-landing .cb-opening-case{display:none}.cb-wait-case{max-width:150px}
 .cb-drop.has-drop{animation:cb-drop-arrive .3s ease-out}
 #cbArenaContent[data-motion-paused="true"] .cb-reel-belt{animation-play-state:paused}
-@keyframes cb-reel-loop{from{transform:translate3d(0,0,0)}to{transform:translate3d(calc(-8 * var(--cb-reel-cell)),0,0)}}
+@keyframes cb-reel-loop{from{transform:translate3d(0,0,0)}to{transform:translate3d(var(--cb-reel-travel,calc(-8 * var(--cb-reel-cell))),0,0)}}
 @keyframes cb-case-open{0%,18%{opacity:1;transform:perspective(600px) rotateY(-20deg) rotate(-7deg) scale(.9)}48%{opacity:1;transform:perspective(600px) rotateY(18deg) rotate(5deg) scale(1.08)}100%{opacity:0;transform:translateY(-22px) scale(1.22)}}
 @keyframes cb-drop-arrive{from{opacity:.3;transform:translateY(5px) scale(.97)}to{opacity:1;transform:none}}
 @media(max-width:760px){.cb-current-case{min-height:92px;padding:12px;gap:12px}.cb-current-case>img{width:66px;height:58px}.cb-current-case h3{font-size:16px;padding-right:62px}.cb-current-case span{right:12px;font-size:26px}.cb-current-case small{padding-right:54px;font-size:8px}.cb-drop.is-spinning,.cb-drop.is-landing{--cb-reel-cell:112px}.cb-reel-viewport{height:140px}.cb-reel-cell{height:116px;padding:8px}.cb-reel-cell img{height:75px}.cb-reel-caption{padding:11px 7px}.cb-reel-caption b{font-size:10px}.cb-reel-caption small{font-size:8px}.cb-queue-head>span{font-size:9px}}
 body.performance-lite .cb-reel-belt.is-rolling{animation:none!important;will-change:auto}
 body.performance-lite .cb-opening-case{display:none}
 @media(prefers-reduced-motion:reduce){.cb-reel-belt.is-rolling,.cb-opening-case,.cb-drop.has-drop{animation:none!important;will-change:auto}.cb-opening-case{display:none}.cb-case-progress i{transition:none}}
+/* Only explicit Full / arena opt-in overrides static accessibility defaults.
+   Keep other reduced-motion effects off, including the case-opening overlay. */
+#cbArenaContent[data-reel-motion="on"] .cb-reel-belt.is-rolling{animation:cb-reel-loop 2.4s linear infinite!important;animation-duration:2.4s!important;animation-iteration-count:infinite!important;will-change:transform}
+#cbArenaContent[data-reel-motion="on"][data-motion-paused="true"] .cb-reel-belt{animation-play-state:paused!important}
+.cb-motion-control{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:-5px 0 16px;padding:9px 12px;border:1px solid #293749;border-radius:10px;background:#0b1421}
+.cb-motion-control p{color:#9aafc7;font-size:10px;line-height:1.5}
+.cb-motion-control button{display:flex;align-items:center;gap:9px;flex-shrink:0;min-height:40px;padding:8px 10px;border:1px solid #52617a;border-radius:8px;color:#c1cede;font-size:11px;font-weight:800}
+.cb-motion-control button i{position:relative;display:block;width:29px;height:17px;border-radius:12px;background:#3b495c}
+.cb-motion-control button i::after{position:absolute;top:3px;left:3px;width:11px;height:11px;border-radius:50%;background:#a6b3c6;content:''}
+.cb-motion-control button[aria-pressed="true"]{border-color:#9d7e38;color:#f3d187;background:#eec6570b}
+.cb-motion-control button[aria-pressed="true"] i{background:#b08a38}
+.cb-motion-control button[aria-pressed="true"] i::after{left:15px;background:#ffe5a3}
+.cb-motion-control button:focus-visible{outline:2px solid #7cdce8;outline-offset:3px}
+@media(max-width:520px){.cb-motion-control{align-items:flex-start;flex-direction:column;gap:7px}.cb-motion-control button{min-height:40px}.cb-motion-control p{font-size:10px}}
 
 /* Fit the full navigation AND framed avatar inside the viewport, not just the
    nominal header container. Narrow desktops retain every route in the menu. */

@@ -7,6 +7,9 @@
   const state = { catalog: [], basket: [], rooms: [], room: null, busy: false, polling: false, timer: null, signature: '', catalogSignature: '', clockOffset: 0, pending,
     request: 0, initialized: false, error: '', identityKey: '', lobby: true, basketSignature: '' };
   const motion = { roomId: '', shown: 0, target: 0, phase: 'idle', timer: null, resume: false, skipTrack: false };
+  const MOTION_KEY = 'potuzhno_case_battle_motion_v1';
+  let motionChoice = 'auto';
+  try { const saved = localStorage.getItem(MOTION_KEY); if (['on', 'off'].includes(saved)) motionChoice = saved; } catch {}
   const previewPools = new Map();
   const el = id => document.getElementById(id);
   const esc = value => escapeHtml(String(value ?? ''));
@@ -131,7 +134,16 @@
     const root = el('cbRooms'); if (!root) return;
     root.innerHTML = state.rooms.length ? state.rooms.map(room => `<article class="cb-room-card"><div class="cb-room-head"><b data-i18n-ignore>${esc(room.players[0]?.name || 'Case Battle')}</b><span data-i18n-ignore>${room.players.length}/${room.capacity}</span></div><div class="cb-room-cases">${roomStrip(room)}</div><div class="cb-room-meta"><span>${room.cases.length} · ${t('кейсів')}</span><strong>${credits(room.cost)}</strong></div><button type="button" data-cb-action="view-room" data-room="${esc(room.id)}" class="cb-secondary">${room.canJoin ? 'Переглянути кімнату' : 'Дивитися бій'}</button></article>`).join('') : '<p class="cb-empty">Відкритих кімнат поки немає. Збери набір і створи першу.</p>';
   }
-  const reducedMotion = () => prefersLightweightMotion() || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches || typeof Element.prototype.animate !== 'function';
+  // Full is an explicit choice, not an automatic hint. Auto still respects
+  // system reduced motion/weak devices, with an in-arena opt-in either way.
+  // Missing Web Animations only skips landing effects, not the CSS reel.
+  function resolveReelMotion(choice, performance, lightweight) {
+    if (choice === 'on') return true;
+    if (choice === 'off') return false;
+    return performance === 'full' || !lightweight;
+  }
+  const reducedMotion = () => !resolveReelMotion(motionChoice, getPerformanceMode(), prefersLightweightMotion());
+  const canAnimate = () => !reducedMotion() && typeof Element.prototype.animate === 'function';
   const roundDuration = room => Math.max(1000, (room.finishAt - room.startAt) / room.cases.length || 4000);
   const clock = () => Date.now() + state.clockOffset;
   const inView = () => currentPage === 'casebattle' && !document.hidden;
@@ -164,7 +176,7 @@
           if (state.room?.id !== roomId) return;
           motion.phase = 'idle'; renderArena();
         }, reducedMotion() ? 200 : 650);
-      }, reducedMotion() ? 120 : 950);
+      }, canAnimate() ? 950 : 120);
     }
   }
   function poolFor(caseId) {
@@ -187,8 +199,9 @@
   function reelMarkup(room, seat, index) {
     const c = room.cases[index];
     if (reducedMotion()) return `<img class="cb-wait-case" src="${esc(c.image)}" alt="${esc(c.name)}"><p>${t('Відкриваємо кейс')}</p>`;
-    const pool = poolFor(c.id), items = Array.from({ length: 8 }, (_, n) => pool[(n * 7 + seat * 3 + index * 5) % (pool.length || 1)]);
-    return `<div class="cb-reel-viewport" aria-hidden="true"><div class="cb-reel-marker"></div><div class="cb-reel-belt is-rolling">${[...items, ...items].map(s => reelCard(s, c)).join('')}</div></div><div class="cb-opening-case" aria-hidden="true"><img src="${esc(c.image)}" alt=""><i></i></div><div class="cb-reel-caption"><span>${t('Відкриваємо кейс')}</span><b data-i18n-ignore>${esc(c.name)}</b><small>${t('Результат підтверджує сервер')}</small></div>`;
+    const count = prefersLightweightMotion() ? 6 : 8;
+    const pool = poolFor(c.id), items = Array.from({ length: count }, (_, n) => pool[(n * 7 + seat * 3 + index * 5) % (pool.length || 1)]);
+    return `<div class="cb-reel-viewport" aria-hidden="true"><div class="cb-reel-marker"></div><div class="cb-reel-belt is-rolling" style="--cb-reel-travel:calc(-${count} * var(--cb-reel-cell))">${[...items, ...items].map(s => reelCard(s, c)).join('')}</div></div><div class="cb-opening-case" aria-hidden="true"><img src="${esc(c.image)}" alt=""><i></i></div><div class="cb-reel-caption"><span>${t('Відкриваємо кейс')}</span><b data-i18n-ignore>${esc(c.name)}</b><small>${t('Результат підтверджує сервер')}</small></div>`;
   }
   function resultMarkup(skin) {
     return `<img src="${esc(getSkinImageSrc(skin))}" alt="${esc(skin.name)}" data-skin-name="${esc(skin.name)}" onerror="handleSkinImageError(this)"><span class="cb-wear" data-i18n-ignore>${esc(skin.wear.code)}</span><h3 data-i18n-ignore>${esc(skin.name)}</h3><strong>${credits(skin.price)}</strong>`;
@@ -204,11 +217,12 @@
       const belt = node.querySelector('.cb-reel-belt'), viewport = node.querySelector('.cb-reel-viewport');
       const from = getComputedStyle(belt).transform;
       belt.classList.remove('is-rolling');
-      const target = belt.children[10]; target.outerHTML = reelCard(skin, room.cases[index], true);
+      const targetIndex = belt.children.length / 2 + 2;
+      const target = belt.children[targetIndex]; target.outerHTML = reelCard(skin, room.cases[index], true);
       const cellWidth = belt.firstElementChild.getBoundingClientRect().width;
-      const to = `translate3d(${viewport.clientWidth / 2 - 10.5 * cellWidth}px,0,0)`;
+      const to = `translate3d(${viewport.clientWidth / 2 - (targetIndex + .5) * cellWidth}px,0,0)`;
       belt.style.transform = to;
-      if (!reducedMotion()) belt.animate([{ transform: from === 'none' ? 'translate3d(0,0,0)' : from }, { transform: to }], { duration: 900, easing: 'cubic-bezier(.12,.76,.18,1)', fill: 'forwards' });
+      if (canAnimate()) belt.animate([{ transform: from === 'none' ? 'translate3d(0,0,0)' : from }, { transform: to }], { duration: 900, easing: 'cubic-bezier(.12,.76,.18,1)', fill: 'forwards' });
       node.querySelector('.cb-reel-caption>span').textContent = t('Результат підтверджено');
     });
   }
@@ -217,7 +231,7 @@
     const removed = [...row.children].filter(node => Number(node.dataset.cbRound) < done);
     if (!removed.length) return;
     const scroll = track.scrollLeft, first = removed[0], step = first.getBoundingClientRect().width + 8;
-    if (animate && scroll < 4 && !reducedMotion()) {
+    if (animate && scroll < 4 && canAnimate()) {
       const rect = first.getBoundingClientRect(), bounds = track.getBoundingClientRect();
       const ghost = first.cloneNode(true); ghost.removeAttribute('data-cb-round'); ghost.classList.add('cb-case-exit');
       ghost.style.left = `${rect.left - bounds.left}px`; el('cbTrackGhosts').append(ghost);
@@ -241,6 +255,17 @@
     el('cbLobby').classList.toggle('hidden', Boolean(room && !state.lobby));
     if (!room || state.lobby) { cancelPresentation(); motion.roomId = ''; return; }
     if (root.dataset.roomId !== room.id || !el('cbRoundTrack')) mountArena(room);
+    const rolling = !reducedMotion(), compact = prefersLightweightMotion();
+    root.dataset.reelMotion = rolling ? 'on' : 'off';
+    let motionControl = el('cbMotionControl');
+    if (!motionControl) {
+      motionControl = document.createElement('div'); motionControl.id = 'cbMotionControl'; motionControl.className = 'cb-motion-control';
+      motionControl.innerHTML = '<p id="cbMotionStatus"></p><button id="cbMotionToggle" type="button" data-cb-action="toggle-motion" aria-describedby="cbMotionStatus"><i aria-hidden="true"></i><span></span></button>';
+      root.querySelector('.cb-current-case').after(motionControl);
+    }
+    el('cbMotionStatus').textContent = t(!rolling ? 'Прокрутку вимкнено. Можна увімкнути кнопкою праворуч.' : compact ? 'Полегшена прокрутка: менше карток, без зайвих ефектів.' : 'Прокрутку скінів увімкнено.');
+    el('cbMotionToggle').setAttribute('aria-pressed', String(rolling));
+    el('cbMotionToggle').querySelector('span').textContent = t('Прокрутка скінів');
     syncPresentation(room);
     const holdingResult = motion.phase === 'result', landing = motion.phase === 'landing';
     const done = Math.max(0, motion.shown - (holdingResult ? 1 : 0)), index = Math.min(room.cases.length - 1, done);
@@ -273,7 +298,7 @@
       const drops = p.drops.slice(0, motion.shown), skin = drops.at(-1), drop = node.querySelector('.cb-drop');
       if (!landing) {
         const spinning = running && !holdingResult, pool = previewPools.get(c.id)?.items.length ? 'ready' : 'waiting';
-        const key = spinning ? `roll:${index}:${pool}` : skin ? `result:${skin.id}` : `wait:${index}`;
+        const key = spinning ? `roll:${index}:${pool}:${rolling}:${compact}` : skin ? `result:${skin.id}` : `wait:${index}`;
         if (drop.dataset.visualKey !== key) {
           (drop.getAnimations?.() || []).forEach(a => a.cancel());
           drop.dataset.visualKey = key; drop.className = `cb-drop${spinning ? ' is-spinning' : skin ? ' has-drop' : ''}`;
@@ -374,6 +399,11 @@
     if (action === 'create' || action === 'join') return enter(action);
     if (action === 'leave') return leave();
     if (action === 'refresh') return refresh();
+    if (action === 'toggle-motion') {
+      motionChoice = reducedMotion() ? 'on' : 'off';
+      try { localStorage.setItem(MOTION_KEY, motionChoice); } catch {}
+      cancelPresentation(); motion.resume = true; renderArena(); return;
+    }
     if (action === 'current-case') { const track = el('cbRoundTrack'); if (track) track.scrollLeft = 0; return; }
     if (action === 'reload-catalog') return loadCatalog();
     if (action === 'odds') return odds(button.dataset.case);
