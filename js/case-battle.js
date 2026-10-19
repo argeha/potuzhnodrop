@@ -5,8 +5,9 @@
   let pending = null;
   try { pending = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch {}
   const state = { catalog: [], basket: [], rooms: [], room: null, busy: false, polling: false, timer: null, signature: '', catalogSignature: '', clockOffset: 0, pending,
-    request: 0, initialized: false, error: '', identityKey: '', lobby: true, basketSignature: '' };
+    request: 0, initialized: false, error: '', identityKey: '', lobby: true, basketSignature: '', finalLimit: 6 };
   const motion = { roomId: '', shown: 0, target: 0, phase: 'idle', timer: null, resume: false, skipTrack: false };
+  const roundAudio = { key: '', tickAt: 0 };
   const MOTION_KEY = 'potuzhno_case_battle_motion_v1';
   let motionChoice = 'auto';
   try { const saved = localStorage.getItem(MOTION_KEY); if (['on', 'off'].includes(saved)) motionChoice = saved; } catch {}
@@ -132,7 +133,9 @@
   }
   function renderRooms() {
     const root = el('cbRooms'); if (!root) return;
-    root.innerHTML = state.rooms.length ? state.rooms.map(room => `<article class="cb-room-card"><div class="cb-room-head"><b data-i18n-ignore>${esc(room.players[0]?.name || 'Case Battle')}</b><span data-i18n-ignore>${room.players.length}/${room.capacity}</span></div><div class="cb-room-cases">${roomStrip(room)}</div><div class="cb-room-meta"><span>${room.cases.length} · ${t('кейсів')}</span><strong>${credits(room.cost)}</strong></div><button type="button" data-cb-action="view-room" data-room="${esc(room.id)}" class="cb-secondary">${room.canJoin ? 'Переглянути кімнату' : 'Дивитися бій'}</button></article>`).join('') : '<p class="cb-empty">Відкритих кімнат поки немає. Збери набір і створи першу.</p>';
+    const scrolls = new Map([...root.querySelectorAll('[data-room-card]')].map(node => [node.dataset.roomCard, node.querySelector('.cb-room-cases').scrollLeft]));
+    setMarkup(root, state.rooms.length ? state.rooms.map(room => `<article class="cb-room-card" data-room-card="${esc(room.id)}"><div class="cb-room-head"><b data-i18n-ignore>${esc(room.players[0]?.name || 'Case Battle')}</b><span class="cb-room-state ${room.canJoin ? 'is-open' : ''}">${t(room.canJoin ? 'Очікуємо гравців' : room.status === 'countdown' ? 'Стартуємо' : room.status === 'settled' ? 'Завершено' : 'Бій триває')}</span></div><div class="cb-room-cases">${roomStrip(room)}</div><div class="cb-room-slots" aria-label="${esc(t('Гравців у кімнаті'))}: ${room.players.length}/${room.capacity}">${Array.from({ length: room.capacity }, (_, seat) => `<i class="${room.players[seat] ? 'is-filled' : ''}" title="${esc(room.players[seat]?.name || t('Вільне місце'))}" aria-hidden="true" data-i18n-ignore>${room.players[seat] ? esc(initials(room.players[seat].name)) : '+'}</i>`).join('')}<span data-i18n-ignore>${room.players.length} / ${room.capacity}</span><small data-i18n-ignore>${t('Раунди')}: ${room.cases.length}</small></div><div class="cb-room-meta"><span>${t('Участь для кожного')}</span><strong>${credits(room.cost)}</strong></div><button type="button" data-cb-action="view-room" data-room="${esc(room.id)}" class="cb-secondary">${t(room.canJoin ? 'Переглянути кімнату' : 'Дивитися бій')}</button></article>`).join('') : '<p class="cb-empty">Відкритих кімнат поки немає. Збери набір і створи першу.</p>');
+    root.querySelectorAll('[data-room-card]').forEach(node => { node.querySelector('.cb-room-cases').scrollLeft = scrolls.get(node.dataset.roomCard) || 0; });
   }
   // Full is an explicit choice, not an automatic hint. Auto still respects
   // system reduced motion/weak devices, with an in-arena opt-in either way.
@@ -147,6 +150,87 @@
   const roundDuration = room => Math.max(1000, (room.finishAt - room.startAt) / room.cases.length || 4000);
   const clock = () => Date.now() + state.clockOffset;
   const inView = () => currentPage === 'casebattle' && !document.hidden;
+  const seatColors = ['#79ced8', '#b7a0ee', '#e9b786', '#89c5a7'];
+  const initials = name => Array.from(String(name || '?').trim()).slice(0, 2).join('').toUpperCase();
+  // Presentation data is derived only from already presented SERVER drops.
+  // A lead (including shared leads) never chooses or predicts the winner.
+  function battleView(room, shown) {
+    const limit = Math.min(room.cases.length, Math.max(0, Number(shown) || 0));
+    const rows = room.players.map((p, seat) => {
+      const drops = p.drops.slice(0, limit);
+      const cents = drops.reduce((sum, s) => sum + Math.round(Number(s.price) * 100), 0);
+      return { ...p, seat, drops, cents, total: cents / 100, last: drops.at(-1) || null };
+    });
+    const max = Math.max(0, ...rows.map(p => p.cents));
+    rows.forEach(p => { p.leader = limit > 0 && p.cents === max; p.rank = 1 + rows.filter(v => v.cents > p.cents).length; });
+    const loot = rows.flatMap(p => p.drops.map((skin, index) => ({ skin, index, seatId: p.seatId, name: p.name })));
+    const best = loot.reduce((top, item) => !top || item.skin.price > top.skin.price ? item : top, null);
+    return { rows, loot, best, max, total: rows.reduce((sum, p) => sum + p.cents, 0) / 100, leaders: rows.filter(p => p.leader).length };
+  }
+  function copyLineup(room, catalog) {
+    if (!room || !room.cases.length || room.cases.length > MAX || room.cases.some(c => !catalog.some(v => v.id === c.id))) return null;
+    return { basket: room.cases.map(c => c.id), capacity: room.capacity };
+  }
+  function lootCard(item, featured = false) {
+    const s = item.skin, rarity = getItemRarity(s);
+    return `<button type="button" class="cb-loot-card${featured ? ' is-featured' : ''}" style="--cb-rarity:${esc(cleanColor(rarity.color))}" data-cb-action="inspect-drop" data-seat="${esc(item.seatId)}" data-drop="${item.index}" aria-label="${esc(t('Роздивитися скін'))}: ${esc(s.name)} · ${esc(s.wear.code)} · ${credits(s.price)}"><span class="cb-loot-meta"><small data-i18n-ignore>#${item.index + 1}</small><small data-i18n-ignore>${esc(s.wear.code)}</small></span><img src="${esc(getSkinImageSrc(s))}" alt="" loading="lazy" decoding="async" data-skin-name="${esc(s.name)}" onerror="handleSkinImageError(this)"><b data-i18n-ignore>${esc(s.name)}</b><strong>${credits(s.price)}</strong></button>`;
+  }
+  function animateScore(node, amount) {
+    const old = node.dataset.cents;
+    node.dataset.cents = String(Math.round(amount * 100)); node.textContent = credits(amount);
+    if (old !== undefined && old !== node.dataset.cents && canAnimate() && !prefersLightweightMotion() && inView()) {
+      (node.getAnimations?.() || []).forEach(a => a.cancel());
+      node.animate([{ opacity: .45, transform: 'translateY(4px)' }, { opacity: 1, transform: 'translateY(0)' }], { duration: 260, easing: 'ease-out' });
+    }
+  }
+  function renderLootHistory(list, drops, seatId) {
+    drops.forEach((skin, index) => {
+      let item = list.children[index];
+      if (!item) { item = document.createElement('li'); list.append(item); }
+      const key = `${skin.id}:${document.documentElement.lang}`;
+      if (item.dataset.lootKey !== key) {
+        item.dataset.lootKey = key;
+        item.innerHTML = lootCard({ skin, seatId, index });
+      }
+    });
+    while (list.children.length > drops.length) list.lastElementChild.remove();
+  }
+  function renderScores(room, view, settled) {
+    const root = el('cbScoreboard');
+    for (let seat = 0; seat < room.capacity; seat++) {
+      const p = view.rows[seat]; let card = root.children[seat];
+      if (!card) { card = document.createElement('article'); root.append(card); }
+      if (!p) { card.className = 'cb-score is-empty'; setMarkup(card, `<span>${t('Вільне місце')}</span><b>—</b>`); continue; }
+      if (card.dataset.seat !== p.seatId) {
+        card.dataset.seat = p.seatId;
+        card._cbMarkup = null;
+        card.innerHTML = '<div class="cb-score-identity"><i class="cb-avatar" aria-hidden="true"></i><b data-i18n-ignore></b><span class="cb-lead-badge"></span></div><div class="cb-score-value"><strong></strong><small></small></div><div class="cb-score-track" aria-hidden="true"><i></i></div>';
+      }
+      const won = settled && p.seatId === room.winnerSeatId;
+      card.className = `cb-score${p.isMine ? ' is-you' : ''}${p.leader && !settled ? ' is-leading' : ''}${won ? ' is-winner' : ''}`;
+      card.style.setProperty('--cb-seat-color', seatColors[seat]);
+      card.querySelector('.cb-avatar').textContent = initials(p.name);
+      card.querySelector('.cb-score-identity>b').textContent = p.name;
+      card.querySelector('.cb-lead-badge').textContent = won ? t('Переможець') : p.leader && !settled ? t(view.leaders > 1 ? 'Спільний лідер' : 'Лідер') : p.isMine ? t('Ти') : '';
+      animateScore(card.querySelector('strong'), p.total);
+      card.querySelector('.cb-score-value>small').textContent = p.last ? `+${credits(p.last.price)} · ${t('раунд')} ${p.drops.length}` : t('Чекаємо відкриття');
+      card.querySelector('.cb-score-track>i').style.transform = `scaleX(${view.max ? p.cents / view.max : 0})`;
+    }
+  }
+  function finaleMarkup(room, view) {
+    const winner = view.rows.find(p => p.seatId === room.winnerSeatId);
+    if (!winner) return '';
+    const ranked = [...view.rows].sort((a, b) => b.cents - a.cents || Number(b.seatId === winner.seatId) - Number(a.seatId === winner.seatId) || a.seat - b.seat);
+    return `<section class="cb-finale"><header><div class="cb-finale-trophy" aria-hidden="true"><i class="fa-solid fa-trophy"></i></div><div><p class="cb-eyebrow">${t('ПІДСУМОК БОЮ')}</p><h2 data-i18n-ignore>${esc(winner.name)}</h2><p>${t(winner.isMine ? 'ТВОЯ ПЕРЕМОГА' : 'Переможець отримує всі дропи.')}</p></div><div class="cb-finale-prize"><small>${t('Вартість усіх дропів')}</small><strong>${credits(view.total)}</strong><span data-i18n-ignore>${view.loot.length} · ${t('скінів')}</span></div></header><div class="cb-finale-overview"><ol class="cb-final-table">${ranked.map(p => `<li class="${p.seatId === winner.seatId ? 'is-winner' : ''}"><span class="cb-final-place" data-i18n-ignore>${p.rank}</span><b data-i18n-ignore>${esc(p.name)}${p.isMine ? ` <small>· ${t('Ти')}</small>` : ''}</b><strong>${credits(p.total)}</strong></li>`).join('')}</ol>${view.best ? `<div class="cb-best-drop"><p class="cb-eyebrow">${t('НАЙЦІННІШИЙ ДРОП')}</p>${lootCard(view.best, true)}<small data-i18n-ignore>${esc(view.best.name)} · ${t('раунд')} ${view.best.index + 1}</small></div>` : ''}</div>${room.tieSeatIds?.length > 1 ? `<p class="cb-finale-note">${t('Однакова сума: жереб проведено лише між лідерами.')}</p>` : ''}<p class="cb-finale-note">${t(winner.isMine && !active() ? 'Усі скіни бою вже додано до твого інвентарю.' : 'Предмети отримує переможець. Нижче — всі дропи цього бою.')}</p><div class="cb-finale-loot-heading"><h3>${t('УСІ ДРОПИ БОЮ')}</h3><span data-i18n-ignore>${Math.min(state.finalLimit, view.loot.length)} / ${view.loot.length}</span></div><div class="cb-finale-loot">${view.loot.slice(0, state.finalLimit).map(item => lootCard(item)).join('')}</div>${view.loot.length > state.finalLimit ? `<button type="button" class="cb-secondary cb-more-loot" data-cb-action="more-loot">${t('Показати ще')}</button>` : ''}</section>`;
+  }
+  function inspectDrop(seatId, index) {
+    const p = state.room?.players.find(v => v.seatId === seatId);
+    if (!p || !Number.isInteger(index) || index < 0 || index >= motion.shown) return;
+    const s = p.drops[index]; if (!s) return;
+    const rarity = getItemRarity(s);
+    el('cbOddsContent').innerHTML = `<div class="cb-drop-inspect" style="--cb-rarity:${esc(cleanColor(rarity.color))}"><p class="cb-eyebrow">${t('ДРОП CASE BATTLE')}</p><img src="${esc(getSkinImageSrc(s))}" alt="${esc(s.name)}" data-skin-name="${esc(s.name)}" onerror="handleSkinImageError(this)"><h2 data-i18n-ignore>${esc(s.name)}</h2><p data-i18n-ignore>${esc(s.wear.code)} · ${esc(t(rarity.name))}${s.phase ? ` · ${esc(s.phase)}` : ''}</p><strong>${credits(s.price)}</strong><small data-i18n-ignore>${esc(p.name)} · ${t('раунд')} ${index + 1}</small><p>${t('Перегляд нічого не продає й не змінює результат бою.')}</p></div>`;
+    openModal('cbOddsModal');
+  }
   function presentationPlan(room, view, animate) {
     const revealed = Math.min(room.cases.length, Math.max(0, Number(room.revealed) || 0));
     if (view.roomId !== room.id) return { kind: 'mount', revealed };
@@ -171,6 +255,7 @@
       motion.timer = setTimeout(() => {
         if (state.room?.id !== roomId) return;
         motion.shown = motion.target; motion.phase = 'result';
+        if (inView()) beep(780, .07, 'triangle');
         renderArena();
         motion.timer = setTimeout(() => {
           if (state.room?.id !== roomId) return;
@@ -204,7 +289,8 @@
     return `<div class="cb-reel-viewport" aria-hidden="true"><div class="cb-reel-marker"></div><div class="cb-reel-belt is-rolling" style="--cb-reel-travel:calc(-${count} * var(--cb-reel-cell))">${[...items, ...items].map(s => reelCard(s, c)).join('')}</div></div><div class="cb-opening-case" aria-hidden="true"><img src="${esc(c.image)}" alt=""><i></i></div><div class="cb-reel-caption"><span>${t('Відкриваємо кейс')}</span><b data-i18n-ignore>${esc(c.name)}</b><small>${t('Результат підтверджує сервер')}</small></div>`;
   }
   function resultMarkup(skin) {
-    return `<img src="${esc(getSkinImageSrc(skin))}" alt="${esc(skin.name)}" data-skin-name="${esc(skin.name)}" onerror="handleSkinImageError(this)"><span class="cb-wear" data-i18n-ignore>${esc(skin.wear.code)}</span><h3 data-i18n-ignore>${esc(skin.name)}</h3><strong>${credits(skin.price)}</strong>`;
+    const rarity = getItemRarity(skin);
+    return `<img src="${esc(getSkinImageSrc(skin))}" alt="${esc(skin.name)}" data-skin-name="${esc(skin.name)}" onerror="handleSkinImageError(this)"><span class="cb-wear" data-i18n-ignore>${esc(skin.wear.code)}</span><h3 data-i18n-ignore>${esc(skin.name)}</h3><strong>${credits(skin.price)}</strong><small class="cb-drop-rarity">${esc(t(rarity.name))}</small>`;
   }
   function playerNode(seatId) { return [...(el('cbPlayers')?.children || [])].find(node => node.dataset.cbSeat === seatId); }
   function landReels(room, index) {
@@ -247,6 +333,13 @@
     const root = el('cbArenaContent');
     root.innerHTML = `<div class="cb-arena-header"><div><p id="cbArenaHeading" class="cb-eyebrow"></p><h2 id="cbArenaSubtitle" data-i18n-ignore></h2></div><div class="cb-arena-price"><small>Участь для кожного</small><strong>${credits(room.cost)}</strong></div></div><div class="cb-current-case"><img id="cbCurrentImage" alt=""><div><small id="cbCurrentLabel"></small><h3 id="cbCurrentName" data-i18n-ignore></h3><span id="cbCurrentRound" data-i18n-ignore></span></div><div class="cb-case-progress"><i id="cbCaseProgress"></i></div></div><div class="cb-queue-head"><span>Стрічка кейсів</span><button type="button" data-cb-action="current-case">До поточного кейса <i class="fa-solid fa-arrow-left" aria-hidden="true"></i></button></div><div class="cb-track-shell"><div id="cbRoundTrack" class="cb-round-track" tabindex="0" role="region" aria-label="Стрічка кейсів"><div id="cbRoundTrackInner" class="cb-round-track-inner">${room.cases.map((c, i) => `<span class="cb-queue-case" data-cb-round="${i}" title="${esc(c.name)}"><img src="${esc(c.image)}" alt="${esc(c.name)}" loading="lazy"><b data-i18n-ignore>${i + 1}</b></span>`).join('')}</div></div><div id="cbTrackGhosts" class="cb-track-ghosts" aria-hidden="true"></div></div><p id="cbCountdown" class="cb-countdown" aria-live="off"></p><div id="cbPlayers" class="cb-players" style="--cb-players:${room.capacity}"></div><div id="cbArenaResult" aria-live="polite"></div><div id="cbArenaActions" class="cb-arena-actions"></div><details class="cb-proof"><summary>Серверна перевірка результату</summary><p>SHA-256 seed до старту</p><code>${esc(room.seedHash)}</code><div id="cbProofSeed"></div><code>${esc(room.id)}</code></details>`;
     root.dataset.roomId = room.id;
+    state.finalLimit = 6;
+    const scores = document.createElement('section'); scores.className = 'cb-score-section';
+    scores.innerHTML = `<h3 class="cb-eyebrow">${t('РАХУНОК БОЮ')}</h3><div id="cbScoreboard" class="cb-score-grid" style="--cb-players:${room.capacity}"></div>`;
+    el('cbPlayers').before(scores);
+    el('cbPlayers').before(el('cbArenaResult'));
+    const invite = document.createElement('div'); invite.id = 'cbArenaInvitation';
+    root.querySelector('.cb-arena-header').after(invite);
   }
   function setMarkup(node, markup) { if (node && node._cbMarkup !== markup) { node.innerHTML = markup; node._cbMarkup = markup; } }
   function renderArena() {
@@ -270,9 +363,11 @@
     const holdingResult = motion.phase === 'result', landing = motion.phase === 'landing';
     const done = Math.max(0, motion.shown - (holdingResult ? 1 : 0)), index = Math.min(room.cases.length - 1, done);
     const complete = done >= room.cases.length, settled = complete && room.status === 'settled';
+    const view = battleView(room, motion.shown);
     const running = !complete && ['running', 'countdown'].includes(room.status) && clock() >= room.startAt;
     root.dataset.roundRolling = String(running && !holdingResult);
     const mine = room.players.find(p => p.isMine), winner = room.players.find(p => p.seatId === room.winnerSeatId), c = room.cases[index];
+    setMarkup(el('cbArenaInvitation'), room.status === 'open' ? `<div class="cb-invite"><div><b>${t('Запроси друзів до бою')}</b><span data-i18n-ignore>${room.players.length} / ${room.capacity} · ${t('Старт лише після заповнення')}</span></div><button type="button" class="cb-primary" data-cb-action="share">${t('Запросити друга')}</button></div>` : '');
     el('cbArenaHeading').textContent = settled ? t(winner?.isMine ? 'ТВОЯ ПЕРЕМОГА' : 'БІЙ ЗАВЕРШЕНО') : t(room.status === 'open' ? 'ЗБИРАЄМО ГРАВЦІВ' : running ? 'ВІДКРИВАЄМО КЕЙСИ' : 'УСІ НА МІСЦІ');
     el('cbArenaSubtitle').textContent = settled ? `${t('Переможець')}: ${winner?.name || '—'} · ${credits(room.players.reduce((sum, p) => sum + p.total, 0))}` : room.status === 'open' ? `${room.players.length}/${room.capacity} · ${t('Старт лише після заповнення')}` : `${Math.min(room.cases.length, index + 1)} / ${room.cases.length}`;
     el('cbCurrentLabel').textContent = t(complete ? 'Усі кейси відкрито' : holdingResult ? 'Результат підтверджено' : running ? 'Зараз відкриваємо' : 'Перший кейс');
@@ -290,12 +385,16 @@
       const p = room.players[seat]; let node = players.children[seat];
       if (!node) { node = document.createElement('article'); players.append(node); }
       if (!p) { node.className = 'cb-player is-empty'; setMarkup(node, '<i class="fa-solid fa-user-plus" aria-hidden="true"></i><p>Вільне місце</p>'); continue; }
-      if (node.dataset.cbSeat !== p.seatId) { node.dataset.cbSeat = p.seatId; node.innerHTML = '<header><b data-i18n-ignore></b><span></span></header><div class="cb-drop"></div><div class="cb-player-total"><span>Сума дропів</span><b></b></div><ol class="cb-drop-list"></ol>'; }
+      if (node.dataset.cbSeat !== p.seatId) { node.dataset.cbSeat = p.seatId; node._cbMarkup = null; node.innerHTML = '<header><i class="cb-avatar" aria-hidden="true"></i><b data-i18n-ignore></b><span></span></header><div class="cb-drop"></div><div class="cb-player-total"><span>Сума дропів</span><b></b></div><ol class="cb-drop-list cb-loot-grid"></ol>'; }
       const won = settled && p.seatId === room.winnerSeatId;
       node.className = `cb-player${p.isMine ? ' is-you' : ''}${won ? ' is-winner' : ''}`;
+      node.style.setProperty('--cb-seat-color', seatColors[seat]);
+      node.querySelector('header>.cb-avatar').textContent = initials(p.name);
       node.querySelector('header>b').textContent = p.name;
       node.querySelector('header>span').textContent = p.isMine ? t('Ти') : won ? t('Переможець') : '';
       const drops = p.drops.slice(0, motion.shown), skin = drops.at(-1), drop = node.querySelector('.cb-drop');
+      drop.style.setProperty('--cb-rarity', cleanColor(getItemRarity(skin).color));
+      node.classList.toggle('has-rare-drop', Boolean(skin && ['covert', 'contraband', 'extraordinary'].includes(getItemRarity(skin).tier)));
       if (!landing) {
         const spinning = running && !holdingResult, pool = previewPools.get(c.id)?.items.length ? 'ready' : 'waiting';
         const key = spinning ? `roll:${index}:${pool}:${rolling}:${compact}` : skin ? `result:${skin.id}` : `wait:${index}`;
@@ -305,13 +404,16 @@
           drop.innerHTML = spinning ? reelMarkup(room, seat, index) : skin ? resultMarkup(skin) : `<img class="cb-wait-case" src="${esc(c.image)}" alt="${esc(c.name)}"><p>Чекаємо відкриття</p>`;
         }
       }
-      node.querySelector('.cb-player-total>b').textContent = credits(drops.reduce((sum, s) => sum + Number(s.price), 0));
+      animateScore(node.querySelector('.cb-player-total>b'), view.rows[seat].total);
       const list = node.querySelector('.cb-drop-list'), scroll = list.scrollTop;
-      setMarkup(list, drops.map((s, j) => `<li><span data-i18n-ignore>${j + 1}. ${esc(s.name)} · ${esc(s.wear.code)}</span><b>${credits(s.price)}</b></li>`).join(''));
+      renderLootHistory(list, drops, p.seatId);
       list.scrollTop = scroll;
     }
-    setMarkup(el('cbArenaResult'), settled ? `<div class="cb-result-note">${winner?.isMine ? t('Усі скіни бою вже додано до твого інвентарю.') : mine ? t('Переможець отримує всі дропи. Внесок списано один раз.') : t('Переможець отримує всі дропи.')}${room.tieSeatIds?.length > 1 ? `<p>${t('Однакова сума: жереб проведено лише між лідерами.')}</p>` : ''}</div>` : '');
-    setMarkup(el('cbArenaActions'), `${active() ? `<button type="button" class="cb-secondary" data-cb-action="leave" ${state.busy || ['running', 'countdown'].includes(room.status) ? 'disabled' : ''}>Вийти й повернути внесок</button>` : room.canJoin && !mine ? `<button type="button" class="cb-primary" data-cb-action="join" ${state.busy ? 'disabled' : ''}>${t('Приєднатися за')} ${credits(room.cost)}</button>` : '<button type="button" class="cb-primary" data-cb-action="lobby">Зібрати новий бій</button>'}<button type="button" class="cb-secondary" data-cb-action="share">Посилання на кімнату</button>`);
+    renderScores(room, view, settled);
+    setMarkup(el('cbArenaResult'), settled ? finaleMarkup(room, view) : '');
+    setMarkup(el('cbArenaActions'), `${active() ? `<button type="button" class="cb-secondary" data-cb-action="leave" ${state.busy || ['running', 'countdown'].includes(room.status) ? 'disabled' : ''}>Вийти й повернути внесок</button>` : settled ? `<button type="button" class="cb-primary" data-cb-action="repeat">${t('Повторити набір')}</button><button type="button" class="cb-secondary" data-cb-action="edit-lineup">${t('Змінити кейси')}</button><button type="button" class="cb-secondary" data-cb-action="rooms">${t('До кімнат')}</button>` : room.canJoin && !mine ? `<button type="button" class="cb-primary" data-cb-action="join" ${state.busy ? 'disabled' : ''}>${t('Приєднатися за')} ${credits(room.cost)}</button>` : '<button type="button" class="cb-primary" data-cb-action="lobby">Зібрати новий бій</button>'}<button type="button" class="cb-secondary" data-cb-action="share">Посилання на кімнату</button>`);
+    el('cbArenaActions').classList.toggle('is-final', settled);
+    if (settled && el('cbArenaResult').nextElementSibling !== el('cbArenaActions')) el('cbArenaResult').after(el('cbArenaActions'));
     setMarkup(el('cbProofSeed'), settled ? `<p>Seed після завершення</p><code>${esc(room.seed)}</code><p>HMAC-SHA256: roomId:seatId:round:skin / wear. Жереб: roomId:tie. Перші 32 біти / 2³².</p>` : '<p>Seed буде розкрито після останнього раунду.</p>');
     updateCountdown();
   }
@@ -325,6 +427,14 @@
     // Only begin the cosmetic opening at the already published start time.
     // A local clock can never advance revealed drops, sums, winner or payout.
     if (inView() && !state.lobby && room.status === 'countdown' && now >= room.startAt && el('cbArenaContent')?.dataset.roundRolling !== 'true') renderArena();
+    // One quiet shared cue, not one sound per player. Reuse the existing
+    // presentation clock and sound preference; never create an API/timer loop.
+    const audible = soundEnabled && inView() && !state.lobby && !reducedMotion() && motion.phase === 'idle' && ['running', 'countdown'].includes(room.status) && now >= room.startAt && motion.shown < room.cases.length;
+    if (audible) {
+      const key = `${room.id}:${motion.shown}`;
+      if (roundAudio.key !== key) { roundAudio.key = key; roundAudio.tickAt = now; beep(620, .045, 'triangle'); }
+      else if (now - roundAudio.tickAt >= 480) { roundAudio.tickAt = now; beep(380, .015, 'triangle'); }
+    } else roundAudio.key = '';
   }
   function renderHistory() {
     const root = el('cbHistory'); if (!root) return;
@@ -396,6 +506,8 @@
   async function handle(event) {
     const button = event.target.closest('[data-cb-action]'); if (!button || button.disabled) return;
     const action = button.dataset.cbAction;
+    if (action === 'inspect-drop') return inspectDrop(button.dataset.seat, Number(button.dataset.drop));
+    if (action === 'more-loot') { state.finalLimit = Math.min(200, state.finalLimit + 24); renderArena(); return; }
     if (action === 'create' || action === 'join') return enter(action);
     if (action === 'leave') return leave();
     if (action === 'refresh') return refresh();
@@ -417,6 +529,24 @@
       return;
     }
     if (state.busy || active()) return;
+    if (action === 'repeat' || action === 'edit-lineup') {
+      const previous = state.room;
+      if (!state.catalog.length) await loadCatalog();
+      const copied = copyLineup(previous, state.catalog);
+      if (!copied) return showToast('Деякі кейси вже недоступні. Обери новий набір.', 'warn');
+      state.basket = copied.basket; el('cbCapacity').value = String(copied.capacity);
+      state.room = null; state.lobby = true; state.signature = '';
+      const url = new URL(location.href); url.searchParams.delete('casebattle'); history.replaceState(null, '', url);
+      render();
+      showToast('Набір перенесено в кошик. Перевір ціну й підтвердь створення.', 'info');
+      (action === 'repeat' ? el('cbCreate') : el('cbCatalog')).scrollIntoView({ block: 'center', behavior: 'instant' });
+      return;
+    }
+    if (action === 'rooms') {
+      state.room = null; state.lobby = true; state.signature = '';
+      const url = new URL(location.href); url.searchParams.delete('casebattle'); history.replaceState(null, '', url);
+      render(); el('cbRooms').scrollIntoView({ block: 'center', behavior: 'instant' }); return;
+    }
     if (action === 'add-case' && state.basket.length < MAX && state.catalog.some(c => c.id === button.dataset.case)) state.basket.push(button.dataset.case);
     if (action === 'remove-case') { const i = state.basket.lastIndexOf(button.dataset.case); if (i >= 0) state.basket.splice(i, 1); }
     if (action === 'remove-index') state.basket.splice(Number(button.dataset.index), 1);
