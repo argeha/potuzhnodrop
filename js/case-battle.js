@@ -5,7 +5,9 @@
   let pending = null;
   try { pending = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch {}
   const state = { catalog: [], basket: [], rooms: [], room: null, busy: false, polling: false, timer: null, signature: '', catalogSignature: '', clockOffset: 0, pending,
-    request: 0, initialized: false, error: '', identityKey: '', lobby: true };
+    request: 0, initialized: false, error: '', identityKey: '', lobby: true, basketSignature: '' };
+  const motion = { roomId: '', shown: 0, target: 0, phase: 'idle', timer: null, resume: false, skipTrack: false };
+  const previewPools = new Map();
   const el = id => document.getElementById(id);
   const esc = value => escapeHtml(String(value ?? ''));
   const t = value => window.PotuzhnoI18n?.translate(value) || value;
@@ -62,7 +64,7 @@
     state.clockOffset = Number(data.serverNow || Date.now()) - Date.now();
     if (data.profile) adopt(data.profile);
     if (data.rooms) state.rooms = data.rooms;
-    if (data.room) state.room = data.room;
+    if (data.room && (data.room.id !== state.room?.id || Number(data.room.revealed) >= Number(state.room?.revealed || 0) || data.room.status === 'cancelled')) state.room = data.room;
     if (data.lock) {
       savePending({ ...state.pending, ...data.lock, confirmed: true });
       ensureHold(); state.lobby = false;
@@ -108,6 +110,10 @@
     root.innerHTML = state.catalog.length ? state.catalog.map(c => `<article class="cb-case-card"><img src="${esc(c.image)}" alt="${esc(c.name)}" loading="lazy"><h3 data-i18n-ignore>${esc(c.name)}</h3><strong>${credits(c.cost)}</strong><div class="cb-quantity"><button type="button" data-cb-action="remove-case" data-case="${esc(c.id)}" aria-label="${esc(t('Прибрати кейс'))} ${esc(c.name)}" ${!counts(c.id) || active() || state.busy ? 'disabled' : ''}>−</button><span data-i18n-ignore>${counts(c.id)}</span><button type="button" data-cb-action="add-case" data-case="${esc(c.id)}" aria-label="${esc(t('Додати кейс'))} ${esc(c.name)}" ${state.basket.length >= MAX || active() || state.busy ? 'disabled' : ''}>+</button></div><button type="button" class="cb-text-button" data-cb-action="odds" data-case="${esc(c.id)}">Склад і шанси</button></article>`).join('') : '<p>Кейси зараз недоступні. Спробуй оновити пізніше.</p>';
   }
   function renderBasket() {
+    const signature = JSON.stringify([state.basket, state.catalog, active(), state.busy, document.documentElement.lang]);
+    if (state.basketSignature === signature) return;
+    state.basketSignature = signature;
+    const scrollTop = el('cbBasket')?.scrollTop || 0;
     const root = el('cbBasket'); if (!root) return;
     root.innerHTML = state.basket.length ? state.basket.map((id, i) => { const c = state.catalog.find(c => c.id === id); return `<div class="cb-basket-row"><span>${i + 1}</span><img src="${esc(c?.image)}" alt=""><b data-i18n-ignore>${esc(c?.name || id)}</b><strong>${credits(c?.cost)}</strong><button type="button" data-cb-action="remove-index" data-index="${i}" aria-label="${esc(t('Прибрати раунд'))} ${i + 1}" ${state.busy || active() ? 'disabled' : ''}>×</button></div>`; }).join('') : '<p>Додай перший кейс ліворуч.</p>';
     el('cbQuote').textContent = credits(basketCost());
@@ -115,6 +121,7 @@
     el('cbBasketCount').textContent = `${state.basket.length} / ${MAX} · ${t('Це порядок раундів бою')}`;
     el('cbCreate').disabled = !state.basket.length || active() || state.busy;
     el('cbCapacity').disabled = active() || state.busy;
+    el('cbBasket').scrollTop = scrollTop;
   }
   function roomStrip(room) {
     const counts = new Map(); room.cases.forEach(c => counts.set(c.id, (counts.get(c.id) || 0) + 1));
@@ -124,20 +131,163 @@
     const root = el('cbRooms'); if (!root) return;
     root.innerHTML = state.rooms.length ? state.rooms.map(room => `<article class="cb-room-card"><div class="cb-room-head"><b data-i18n-ignore>${esc(room.players[0]?.name || 'Case Battle')}</b><span data-i18n-ignore>${room.players.length}/${room.capacity}</span></div><div class="cb-room-cases">${roomStrip(room)}</div><div class="cb-room-meta"><span>${room.cases.length} · ${t('кейсів')}</span><strong>${credits(room.cost)}</strong></div><button type="button" data-cb-action="view-room" data-room="${esc(room.id)}" class="cb-secondary">${room.canJoin ? 'Переглянути кімнату' : 'Дивитися бій'}</button></article>`).join('') : '<p class="cb-empty">Відкритих кімнат поки немає. Збери набір і створи першу.</p>';
   }
+  const reducedMotion = () => prefersLightweightMotion() || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches || typeof Element.prototype.animate !== 'function';
+  const roundDuration = room => Math.max(1000, (room.finishAt - room.startAt) / room.cases.length || 4000);
+  const clock = () => Date.now() + state.clockOffset;
+  const inView = () => currentPage === 'casebattle' && !document.hidden;
+  function presentationPlan(room, view, animate) {
+    const revealed = Math.min(room.cases.length, Math.max(0, Number(room.revealed) || 0));
+    if (view.roomId !== room.id) return { kind: 'mount', revealed };
+    if (revealed < view.shown) return { kind: 'hold', revealed: view.shown };
+    if (!animate || revealed - view.shown > 1) return { kind: 'catchup', revealed };
+    if (['landing', 'result'].includes(view.phase)) return { kind: 'hold', revealed };
+    return { kind: revealed > view.shown ? 'land' : 'hold', revealed };
+  }
+  function cancelPresentation() {
+    clearTimeout(motion.timer); motion.timer = null;
+    el('cbArenaContent')?.querySelectorAll('.cb-reel-belt').forEach(belt => (belt.getAnimations?.() || []).forEach(a => a.cancel()));
+  }
+  function syncPresentation(room) {
+    const plan = presentationPlan(room, motion, inView() && !motion.resume);
+    if (plan.kind === 'mount' || plan.kind === 'catchup') {
+      cancelPresentation();
+      Object.assign(motion, { roomId: room.id, shown: plan.revealed, target: plan.revealed, phase: 'idle', resume: false, skipTrack: true });
+    } else if (plan.kind === 'land') {
+      motion.phase = 'landing'; motion.target = plan.revealed;
+      landReels(room, plan.revealed - 1);
+      const roomId = room.id;
+      motion.timer = setTimeout(() => {
+        if (state.room?.id !== roomId) return;
+        motion.shown = motion.target; motion.phase = 'result';
+        renderArena();
+        motion.timer = setTimeout(() => {
+          if (state.room?.id !== roomId) return;
+          motion.phase = 'idle'; renderArena();
+        }, reducedMotion() ? 200 : 650);
+      }, reducedMotion() ? 120 : 950);
+    }
+  }
+  function poolFor(caseId) {
+    if (!caseId) return [];
+    let entry = previewPools.get(caseId);
+    if (!entry) {
+      entry = { items: [] }; previewPools.set(caseId, entry);
+      // Only public case contents are used as decorative passing cards. No
+      // future player drop or client-side winner is ever generated here.
+      entry.promise = api('case', { caseId }).then(data => {
+        entry.items = (data.items || []).slice(0, 180);
+        if (inView() && motion.phase !== 'landing') renderArena();
+      }).catch(() => {});
+    }
+    return entry.items;
+  }
+  function reelCard(skin, caseInfo, result = false) {
+    return `<div class="cb-reel-cell${result ? ' is-target' : ''}" aria-hidden="true"><img src="${esc(skin ? getSkinImageSrc(skin) : caseInfo.image)}" alt="" decoding="async" ${skin ? `data-skin-name="${esc(skin.name)}" onerror="handleSkinImageError(this)"` : ''}><b data-i18n-ignore>${esc(skin?.name || caseInfo.name)}</b></div>`;
+  }
+  function reelMarkup(room, seat, index) {
+    const c = room.cases[index];
+    if (reducedMotion()) return `<img class="cb-wait-case" src="${esc(c.image)}" alt="${esc(c.name)}"><p>${t('Відкриваємо кейс')}</p>`;
+    const pool = poolFor(c.id), items = Array.from({ length: 8 }, (_, n) => pool[(n * 7 + seat * 3 + index * 5) % (pool.length || 1)]);
+    return `<div class="cb-reel-viewport" aria-hidden="true"><div class="cb-reel-marker"></div><div class="cb-reel-belt is-rolling">${[...items, ...items].map(s => reelCard(s, c)).join('')}</div></div><div class="cb-opening-case" aria-hidden="true"><img src="${esc(c.image)}" alt=""><i></i></div><div class="cb-reel-caption"><span>${t('Відкриваємо кейс')}</span><b data-i18n-ignore>${esc(c.name)}</b><small>${t('Результат підтверджує сервер')}</small></div>`;
+  }
+  function resultMarkup(skin) {
+    return `<img src="${esc(getSkinImageSrc(skin))}" alt="${esc(skin.name)}" data-skin-name="${esc(skin.name)}" onerror="handleSkinImageError(this)"><span class="cb-wear" data-i18n-ignore>${esc(skin.wear.code)}</span><h3 data-i18n-ignore>${esc(skin.name)}</h3><strong>${credits(skin.price)}</strong>`;
+  }
+  function playerNode(seatId) { return [...(el('cbPlayers')?.children || [])].find(node => node.dataset.cbSeat === seatId); }
+  function landReels(room, index) {
+    room.players.forEach((player, seat) => {
+      const node = playerNode(player.seatId)?.querySelector('.cb-drop'), skin = player.drops[index];
+      if (!node || !skin) return;
+      if (reducedMotion()) { node.innerHTML = resultMarkup(skin); node.className = 'cb-drop has-drop'; node.dataset.visualKey = `result:${skin.id}`; return; }
+      if (!node.querySelector('.cb-reel-belt')) node.innerHTML = reelMarkup(room, seat, index);
+      node.className = 'cb-drop is-landing';
+      const belt = node.querySelector('.cb-reel-belt'), viewport = node.querySelector('.cb-reel-viewport');
+      const from = getComputedStyle(belt).transform;
+      belt.classList.remove('is-rolling');
+      const target = belt.children[10]; target.outerHTML = reelCard(skin, room.cases[index], true);
+      const cellWidth = belt.firstElementChild.getBoundingClientRect().width;
+      const to = `translate3d(${viewport.clientWidth / 2 - 10.5 * cellWidth}px,0,0)`;
+      belt.style.transform = to;
+      if (!reducedMotion()) belt.animate([{ transform: from === 'none' ? 'translate3d(0,0,0)' : from }, { transform: to }], { duration: 900, easing: 'cubic-bezier(.12,.76,.18,1)', fill: 'forwards' });
+      node.querySelector('.cb-reel-caption>span').textContent = t('Результат підтверджено');
+    });
+  }
+  function pruneRoundTrack(done, animate) {
+    const track = el('cbRoundTrack'), row = el('cbRoundTrackInner'); if (!track || !row) return;
+    const removed = [...row.children].filter(node => Number(node.dataset.cbRound) < done);
+    if (!removed.length) return;
+    const scroll = track.scrollLeft, first = removed[0], step = first.getBoundingClientRect().width + 8;
+    if (animate && scroll < 4 && !reducedMotion()) {
+      const rect = first.getBoundingClientRect(), bounds = track.getBoundingClientRect();
+      const ghost = first.cloneNode(true); ghost.removeAttribute('data-cb-round'); ghost.classList.add('cb-case-exit');
+      ghost.style.left = `${rect.left - bounds.left}px`; el('cbTrackGhosts').append(ghost);
+      ghost.animate([{ transform: 'translateX(0)', opacity: 1 }, { transform: 'translateX(100px) scale(.85)', opacity: 0 }], { duration: 380, easing: 'ease-in', fill: 'forwards' }).onfinish = () => ghost.remove();
+      row.animate([{ transform: `translateX(${step}px)` }, { transform: 'translateX(0)' }], { duration: 420, easing: 'cubic-bezier(.2,.8,.2,1)' });
+    }
+    removed.forEach(node => node.remove());
+    // Preserve the same future cases under the user's scrollbar. The queue
+    // never scrolls back to its active item unless the user explicitly asks.
+    track.scrollLeft = Math.max(0, scroll - removed.length * step);
+  }
+  function mountArena(room) {
+    const root = el('cbArenaContent');
+    root.innerHTML = `<div class="cb-arena-header"><div><p id="cbArenaHeading" class="cb-eyebrow"></p><h2 id="cbArenaSubtitle" data-i18n-ignore></h2></div><div class="cb-arena-price"><small>Участь для кожного</small><strong>${credits(room.cost)}</strong></div></div><div class="cb-current-case"><img id="cbCurrentImage" alt=""><div><small id="cbCurrentLabel"></small><h3 id="cbCurrentName" data-i18n-ignore></h3><span id="cbCurrentRound" data-i18n-ignore></span></div><div class="cb-case-progress"><i id="cbCaseProgress"></i></div></div><div class="cb-queue-head"><span>Стрічка кейсів</span><button type="button" data-cb-action="current-case">До поточного кейса <i class="fa-solid fa-arrow-left" aria-hidden="true"></i></button></div><div class="cb-track-shell"><div id="cbRoundTrack" class="cb-round-track" tabindex="0" role="region" aria-label="Стрічка кейсів"><div id="cbRoundTrackInner" class="cb-round-track-inner">${room.cases.map((c, i) => `<span class="cb-queue-case" data-cb-round="${i}" title="${esc(c.name)}"><img src="${esc(c.image)}" alt="${esc(c.name)}" loading="lazy"><b data-i18n-ignore>${i + 1}</b></span>`).join('')}</div></div><div id="cbTrackGhosts" class="cb-track-ghosts" aria-hidden="true"></div></div><p id="cbCountdown" class="cb-countdown" aria-live="off"></p><div id="cbPlayers" class="cb-players" style="--cb-players:${room.capacity}"></div><div id="cbArenaResult" aria-live="polite"></div><div id="cbArenaActions" class="cb-arena-actions"></div><details class="cb-proof"><summary>Серверна перевірка результату</summary><p>SHA-256 seed до старту</p><code>${esc(room.seedHash)}</code><div id="cbProofSeed"></div><code>${esc(room.id)}</code></details>`;
+    root.dataset.roomId = room.id;
+  }
+  function setMarkup(node, markup) { if (node && node._cbMarkup !== markup) { node.innerHTML = markup; node._cbMarkup = markup; } }
   function renderArena() {
     const room = state.room, root = el('cbArenaContent'); if (!root) return;
-    root.dataset.roomId = room?.id || '';
     el('cbArena').classList.toggle('hidden', !room || state.lobby);
     el('cbLobby').classList.toggle('hidden', Boolean(room && !state.lobby));
-    if (!room || state.lobby) return;
-    const mine = room.players.find(p => p.isMine), winner = room.players.find(p => p.seatId === room.winnerSeatId);
-    const heading = room.status === 'settled' ? winner?.isMine ? 'ТВОЯ ПЕРЕМОГА' : 'БІЙ ЗАВЕРШЕНО' : room.status === 'open' ? 'ЗБИРАЄМО ГРАВЦІВ' : room.status === 'countdown' ? 'УСІ НА МІСЦІ' : 'ВІДКРИВАЄМО КЕЙСИ';
-    const subtitle = room.status === 'settled' ? `${t('Переможець')}: ${winner?.name || '—'} · ${credits(room.players.reduce((sum, p) => sum + p.total, 0))}` : room.status === 'open' ? `${room.players.length}/${room.capacity} · ${t('Старт лише після заповнення')}` : `${Math.min(room.cases.length, room.revealed + 1)} / ${room.cases.length}`;
-    root.innerHTML = `<div class="cb-arena-header"><div><p class="cb-eyebrow">${heading}</p><h2 data-i18n-ignore>${esc(subtitle)}</h2></div><div class="cb-arena-price"><small>Участь для кожного</small><strong>${credits(room.cost)}</strong></div></div><div class="cb-round-track">${room.cases.map((c, i) => `<span class="${i < room.revealed ? 'is-done' : i === room.revealed ? 'is-current' : ''}" title="${esc(c.name)}"><img src="${esc(c.image)}" alt="${esc(c.name)}" loading="lazy"><b data-i18n-ignore>${i + 1}</b></span>`).join('')}</div><p id="cbCountdown" class="cb-countdown" aria-live="off"></p><div class="cb-players" style="--cb-players:${room.capacity}">${Array.from({ length: room.capacity }, (_, i) => {
-      const p = room.players[i]; if (!p) return '<article class="cb-player is-empty"><i class="fa-solid fa-user-plus" aria-hidden="true"></i><p>Вільне місце</p></article>';
-      const skin = p.drops.at(-1), won = p.seatId === room.winnerSeatId;
-      return `<article class="cb-player ${p.isMine ? 'is-you' : ''} ${won ? 'is-winner' : ''}"><header><b data-i18n-ignore>${esc(p.name)}</b><span>${p.isMine ? t('Ти') : won ? t('Переможець') : ''}</span></header><div class="cb-drop ${skin ? 'has-drop' : ''}">${skin ? `<img src="${esc(getSkinImageSrc(skin))}" alt="${esc(skin.name)}" data-skin-name="${esc(skin.name)}" onerror="handleSkinImageError(this)"><span class="cb-wear" data-i18n-ignore>${esc(skin.wear.code)}</span><h3 data-i18n-ignore>${esc(skin.name)}</h3><strong>${credits(skin.price)}</strong>` : '<i class="fa-solid fa-box-open" aria-hidden="true"></i><p>Чекаємо відкриття</p>'}</div><div class="cb-player-total"><span>Сума дропів</span><b>${credits(p.total)}</b></div><ol class="cb-drop-list">${p.drops.map((s, j) => `<li><span data-i18n-ignore>${j + 1}. ${esc(s.name)} · ${esc(s.wear.code)}</span><b>${credits(s.price)}</b></li>`).join('')}</ol></article>`;
-    }).join('')}</div>${room.status === 'settled' ? `<div class="cb-result-note">${winner?.isMine ? t('Усі скіни бою вже додано до твого інвентарю.') : mine ? t('Переможець отримує всі дропи. Внесок списано один раз.') : t('Переможець отримує всі дропи.')}${room.tieSeatIds?.length > 1 ? `<p>${t('Однакова сума: жереб проведено лише між лідерами.')}</p>` : ''}</div>` : ''}<div class="cb-arena-actions">${active() ? `<button type="button" class="cb-secondary" data-cb-action="leave" ${state.busy || ['running', 'countdown'].includes(room.status) ? 'disabled' : ''}>Вийти й повернути внесок</button>` : room.canJoin && !mine ? `<button type="button" class="cb-primary" data-cb-action="join" ${state.busy ? 'disabled' : ''}>${t('Приєднатися за')} ${credits(room.cost)}</button>` : '<button type="button" class="cb-primary" data-cb-action="lobby">Зібрати новий бій</button>'}<button type="button" class="cb-secondary" data-cb-action="share">Посилання на кімнату</button></div><details class="cb-proof"><summary>Серверна перевірка результату</summary><p>SHA-256 seed до старту</p><code>${esc(room.seedHash)}</code>${room.seed ? `<p>Seed після завершення</p><code>${esc(room.seed)}</code><p>HMAC-SHA256: roomId:seatId:round:skin / wear. Жереб: roomId:tie. Перші 32 біти / 2³².</p>` : '<p>Seed буде розкрито після останнього раунду.</p>'}<code>${esc(room.id)}</code></details>`;
+    if (!room || state.lobby) { cancelPresentation(); motion.roomId = ''; return; }
+    if (root.dataset.roomId !== room.id || !el('cbRoundTrack')) mountArena(room);
+    syncPresentation(room);
+    const holdingResult = motion.phase === 'result', landing = motion.phase === 'landing';
+    const done = Math.max(0, motion.shown - (holdingResult ? 1 : 0)), index = Math.min(room.cases.length - 1, done);
+    const complete = done >= room.cases.length, settled = complete && room.status === 'settled';
+    const running = !complete && ['running', 'countdown'].includes(room.status) && clock() >= room.startAt;
+    root.dataset.roundRolling = String(running && !holdingResult);
+    const mine = room.players.find(p => p.isMine), winner = room.players.find(p => p.seatId === room.winnerSeatId), c = room.cases[index];
+    el('cbArenaHeading').textContent = settled ? t(winner?.isMine ? 'ТВОЯ ПЕРЕМОГА' : 'БІЙ ЗАВЕРШЕНО') : t(room.status === 'open' ? 'ЗБИРАЄМО ГРАВЦІВ' : running ? 'ВІДКРИВАЄМО КЕЙСИ' : 'УСІ НА МІСЦІ');
+    el('cbArenaSubtitle').textContent = settled ? `${t('Переможець')}: ${winner?.name || '—'} · ${credits(room.players.reduce((sum, p) => sum + p.total, 0))}` : room.status === 'open' ? `${room.players.length}/${room.capacity} · ${t('Старт лише після заповнення')}` : `${Math.min(room.cases.length, index + 1)} / ${room.cases.length}`;
+    el('cbCurrentLabel').textContent = t(complete ? 'Усі кейси відкрито' : holdingResult ? 'Результат підтверджено' : running ? 'Зараз відкриваємо' : 'Перший кейс');
+    el('cbCurrentName').textContent = c.name;
+    el('cbCurrentRound').textContent = `${Math.min(room.cases.length, index + 1)} / ${room.cases.length}`;
+    if (el('cbCurrentImage').getAttribute('src') !== c.image) el('cbCurrentImage').src = c.image;
+    el('cbCurrentImage').alt = c.name;
+    pruneRoundTrack(done, inView() && !motion.skipTrack); motion.skipTrack = false;
+    root.querySelector('[data-cb-action="current-case"]').disabled = complete;
+    el('cbRoundTrackInner').querySelectorAll('[data-cb-round]').forEach(node => { const current = Number(node.dataset.cbRound) === index; node.classList.toggle('is-current', current); if (current) node.setAttribute('aria-current', 'step'); else node.removeAttribute('aria-current'); });
+    root.dataset.motionPaused = String(!inView());
+    if (!reducedMotion()) room.cases.slice(index, index + 2).forEach(info => poolFor(info.id));
+    const players = el('cbPlayers');
+    for (let seat = 0; seat < room.capacity; seat++) {
+      const p = room.players[seat]; let node = players.children[seat];
+      if (!node) { node = document.createElement('article'); players.append(node); }
+      if (!p) { node.className = 'cb-player is-empty'; setMarkup(node, '<i class="fa-solid fa-user-plus" aria-hidden="true"></i><p>Вільне місце</p>'); continue; }
+      if (node.dataset.cbSeat !== p.seatId) { node.dataset.cbSeat = p.seatId; node.innerHTML = '<header><b data-i18n-ignore></b><span></span></header><div class="cb-drop"></div><div class="cb-player-total"><span>Сума дропів</span><b></b></div><ol class="cb-drop-list"></ol>'; }
+      const won = settled && p.seatId === room.winnerSeatId;
+      node.className = `cb-player${p.isMine ? ' is-you' : ''}${won ? ' is-winner' : ''}`;
+      node.querySelector('header>b').textContent = p.name;
+      node.querySelector('header>span').textContent = p.isMine ? t('Ти') : won ? t('Переможець') : '';
+      const drops = p.drops.slice(0, motion.shown), skin = drops.at(-1), drop = node.querySelector('.cb-drop');
+      if (!landing) {
+        const spinning = running && !holdingResult, pool = previewPools.get(c.id)?.items.length ? 'ready' : 'waiting';
+        const key = spinning ? `roll:${index}:${pool}` : skin ? `result:${skin.id}` : `wait:${index}`;
+        if (drop.dataset.visualKey !== key) {
+          (drop.getAnimations?.() || []).forEach(a => a.cancel());
+          drop.dataset.visualKey = key; drop.className = `cb-drop${spinning ? ' is-spinning' : skin ? ' has-drop' : ''}`;
+          drop.innerHTML = spinning ? reelMarkup(room, seat, index) : skin ? resultMarkup(skin) : `<img class="cb-wait-case" src="${esc(c.image)}" alt="${esc(c.name)}"><p>Чекаємо відкриття</p>`;
+        }
+      }
+      node.querySelector('.cb-player-total>b').textContent = credits(drops.reduce((sum, s) => sum + Number(s.price), 0));
+      const list = node.querySelector('.cb-drop-list'), scroll = list.scrollTop;
+      setMarkup(list, drops.map((s, j) => `<li><span data-i18n-ignore>${j + 1}. ${esc(s.name)} · ${esc(s.wear.code)}</span><b>${credits(s.price)}</b></li>`).join(''));
+      list.scrollTop = scroll;
+    }
+    setMarkup(el('cbArenaResult'), settled ? `<div class="cb-result-note">${winner?.isMine ? t('Усі скіни бою вже додано до твого інвентарю.') : mine ? t('Переможець отримує всі дропи. Внесок списано один раз.') : t('Переможець отримує всі дропи.')}${room.tieSeatIds?.length > 1 ? `<p>${t('Однакова сума: жереб проведено лише між лідерами.')}</p>` : ''}</div>` : '');
+    setMarkup(el('cbArenaActions'), `${active() ? `<button type="button" class="cb-secondary" data-cb-action="leave" ${state.busy || ['running', 'countdown'].includes(room.status) ? 'disabled' : ''}>Вийти й повернути внесок</button>` : room.canJoin && !mine ? `<button type="button" class="cb-primary" data-cb-action="join" ${state.busy ? 'disabled' : ''}>${t('Приєднатися за')} ${credits(room.cost)}</button>` : '<button type="button" class="cb-primary" data-cb-action="lobby">Зібрати новий бій</button>'}<button type="button" class="cb-secondary" data-cb-action="share">Посилання на кімнату</button>`);
+    setMarkup(el('cbProofSeed'), settled ? `<p>Seed після завершення</p><code>${esc(room.seed)}</code><p>HMAC-SHA256: roomId:seatId:round:skin / wear. Жереб: roomId:tie. Перші 32 біти / 2³².</p>` : '<p>Seed буде розкрито після останнього раунду.</p>');
     updateCountdown();
   }
   function updateCountdown() {
@@ -145,6 +295,11 @@
     const now = Date.now() + state.clockOffset;
     node.textContent = room.status === 'countdown' ? `${t('Старт через')} ${Math.max(0, Math.ceil((room.startAt - now) / 1000))} ${t('с')}`
       : room.status === 'open' ? `${t('До закриття кімнати')} ${Math.max(0, Math.ceil((room.expiresAt - now) / 60000))} ${t('хв')}` : room.status === 'running' ? t('Наступний дроп підтверджує сервер…') : '';
+    const progress = el('cbCaseProgress');
+    if (progress) progress.style.transform = `scaleX(${room.status === 'settled' || ['landing', 'result'].includes(motion.phase) ? 1 : room.startAt ? Math.max(0, Math.min(1, (now - room.startAt - motion.shown * roundDuration(room)) / roundDuration(room))) : 0})`;
+    // Only begin the cosmetic opening at the already published start time.
+    // A local clock can never advance revealed drops, sums, winner or payout.
+    if (inView() && !state.lobby && room.status === 'countdown' && now >= room.startAt && el('cbArenaContent')?.dataset.roundRolling !== 'true') renderArena();
   }
   function renderHistory() {
     const root = el('cbHistory'); if (!root) return;
@@ -219,6 +374,7 @@
     if (action === 'create' || action === 'join') return enter(action);
     if (action === 'leave') return leave();
     if (action === 'refresh') return refresh();
+    if (action === 'current-case') { const track = el('cbRoundTrack'); if (track) track.scrollLeft = 0; return; }
     if (action === 'reload-catalog') return loadCatalog();
     if (action === 'odds') return odds(button.dataset.case);
     if (action === 'basket') return document.querySelector('.cb-basket-panel')?.scrollIntoView({ block: 'start', behavior: 'instant' });
@@ -249,10 +405,16 @@
         event.preventDefault(); event.stopImmediatePropagation(); showToast('Спочатку заверши Case Battle або вийди з кімнати.', 'info');
       }
     }, true);
-    document.addEventListener('visibilitychange', () => { if (!document.hidden) void refresh(); });
+    document.addEventListener('visibilitychange', () => {
+      el('cbArenaContent')?.setAttribute('data-motion-paused', String(document.hidden));
+      if (document.hidden) { cancelPresentation(); motion.resume = true; }
+      else void refresh();
+    });
     window.addEventListener('potuzhno:languagechange', () => { state.signature = ''; state.catalogSignature = ''; render(); renderBasket(); });
     window.addEventListener('hashchange', showActiveBanner);
     state.timer = setInterval(() => { if (!document.hidden) { if (currentPage === 'casebattle') updateCountdown(); void refresh(); } }, 2000);
+    // Presentation clock only; the API polling cadence remains two seconds.
+    setInterval(() => { if (inView() && !state.lobby) updateCountdown(); }, 500);
   }
   function onProfile() { start(); if (gameState?.caseBattleTicket && !state.pending) ensureHold(); showActiveBanner(); render(); }
   async function open() {
