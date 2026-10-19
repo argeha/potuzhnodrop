@@ -1,6 +1,7 @@
 // Ukrainian source messages, English, Polish, Spanish, German.
 // Names, skin identifiers and user-authored content are deliberately not keys.
-export const messages = [
+import { caseBattleMessages } from './case-battle.mjs';
+const baseMessages = [
   ['Раунд завершено. Створи або обери нову кімнату.', 'Round finished. Create or choose a new room.', 'Runda zakończona. Utwórz lub wybierz nowy pokój.', 'Ronda terminada. Crea o elige una nueva sala.', 'Runde beendet. Erstelle oder wähle einen neuen Raum.'],
   ['Нова кімната', 'New room', 'Nowy pokój', 'Nueva sala', 'Neuer Raum'],
   ['обери наступний раунд', 'choose your next round', 'wybierz następną rundę', 'elige la siguiente ronda', 'wähle deine nächste Runde'],
@@ -2081,3 +2082,5 @@ export const messages = [
   ['У контракті видно кроки, кількість обраних предметів і умови обміну. Пошук та показ по 48 карток полегшують великий інвентар. Приховані блоки спільноти оновлюються при відкритті, а незмінне сезонне оформлення не перебудовується після кожної синхронізації.', 'Contracts show steps, the selected item count and exchange conditions. Search and 48-card batches lighten large inventories. Hidden community panels update on opening; unchanged seasonal styling is not rebuilt after every sync.', 'Kontrakty pokazują kroki, liczbę wybranych przedmiotów i warunki wymiany. Wyszukiwanie i partie po 48 kart odciążają duży ekwipunek. Ukryte panele społeczności aktualizują się przy otwarciu; niezmienna oprawa sezonowa nie jest przebudowywana po każdej synchronizacji.', 'Los contratos muestran pasos, cantidad seleccionada y condiciones. La búsqueda y los lotes de 48 tarjetas aligeran inventarios grandes. Los paneles ocultos se actualizan al abrirse; el diseño de temporada sin cambios no se reconstruye tras cada sincronización.', 'Verträge zeigen Schritte, die Anzahl gewählter Gegenstände und Tauschbedingungen. Suche und Gruppen von 48 Karten entlasten große Inventare. Verborgene Community-Bereiche aktualisieren sich beim Öffnen; unveränderte Saisongestaltung wird nicht nach jeder Synchronisierung neu aufgebaut.'],
   ['Оновлюємо каталог результатів. Предмети не витрачаються.', 'Updating the result catalogue. No items are consumed.', 'Aktualizowanie katalogu wyników. Przedmioty nie są zużywane.', 'Actualizando el catálogo de resultados. No se consume ningún objeto.', 'Ergebniskatalog wird aktualisiert. Keine Gegenstände werden verbraucht.'],
 ];
+const existingMessages = new Set(baseMessages.map(row => row[0]));
+export const messages = [...baseMessages, ...caseBattleMessages.filter(row => !existingMessages.has(row[0]))];

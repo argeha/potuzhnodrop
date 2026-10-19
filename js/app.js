@@ -29,12 +29,13 @@ const STORAGE = {
   adminGameRefresh: 'potuzhno_v6_admin_game_refresh'
 };
 
-const PAGES = ['hub', 'upgrader', 'case', 'battle', 'royale', 'contract', 'tasks', 'profile', 'stats', 'about'];
+const PAGES = ['hub', 'upgrader', 'case', 'casebattle', 'battle', 'royale', 'contract', 'tasks', 'profile', 'stats', 'about'];
 const SITE_SEARCH_TITLE = 'Потужно Дроп (Potuzhno Drop) — симулятор кейсів CS2';
 const RUNTIME_PAGE_FEATURES = Object.freeze({
   upgrader: 'upgrader',
   case: 'cases',
   battle: 'battle',
+  casebattle: 'battle',
   royale: 'royale',
   contract: 'contract',
   tasks: 'tasks'
@@ -135,6 +136,7 @@ function showPage(id) {
     updateAccountUI();
   }
   if (id === 'stats') renderStatsPage();
+  if (id === 'casebattle') window.PotuzhnoCaseBattle?.open();
   if (id === 'battle') {
     resetCoinVisual();
     renderBattleRoom();
@@ -2450,7 +2452,7 @@ function getActiveSeason() {
 
 function getPageDisplayTitle(id) {
   const standard = {
-    hub: 'Ігровий центр', upgrader: 'Апгрейд', case: 'Кейси', battle: 'Бій', royale: 'Battle Royale',
+    hub: 'Ігровий центр', upgrader: 'Апгрейд', case: 'Кейси', casebattle: 'Case Battle', battle: 'Бій', royale: 'Battle Royale',
     contract: 'Контракт', tasks: 'Завдання', profile: 'Профіль', stats: 'Статистика', about: 'Про гру'
   };
   const season = getActiveSeason();
@@ -5399,6 +5401,7 @@ async function refreshSteamAccountFromServer({ announce = false } = {}) {
 }
 
 async function saveSteamAccount({ silent = false, keepalive = false } = {}) {
+  if (window.PotuzhnoCaseBattle?.isActive()) return false;
   if (!hasReadySteamAccount()) {
     if (!silent) showToast('Зачекай, доки Steam-акаунт підключиться.', 'info');
     return false;
@@ -5629,6 +5632,7 @@ function applyPortableSave(data, { skipCloudAutoSync = false, skipSteamAutoSync 
   applyLoggedInUI();
   renderGameHub();
   updateAccountUI();
+  window.PotuzhnoCaseBattle?.onProfile();
 }
 
 async function createCloudProfile({ silent = false, keepalive = false } = {}) {
@@ -5663,6 +5667,7 @@ async function createCloudProfile({ silent = false, keepalive = false } = {}) {
 }
 
 async function saveCloudProfile({ silent = false, keepalive = false } = {}) {
+  if (window.PotuzhnoCaseBattle?.isActive()) return false;
   if (!isCloudProfile(account?.cloud)) {
     if (!silent) openCloudConnectModal();
     return false;
@@ -5744,6 +5749,7 @@ function scheduleCloudAutoSync({ urgent = false, delay = null } = {}) {
 }
 
 function queueCloudAutoSync() {
+  if (window.PotuzhnoCaseBattle?.isActive()) return;
   if (!cloudAutoSyncStarted || !account || hasSteamIdentity()) return;
   cloudAutoSyncDirty = true;
   cloudAutoSyncVersion += 1;
@@ -5752,6 +5758,7 @@ function queueCloudAutoSync() {
 }
 
 async function syncCloudProfileAutomatically({ finalAttempt = false } = {}) {
+  if (window.PotuzhnoCaseBattle?.isActive()) return false;
   if (!cloudAutoSyncStarted || !cloudAutoSyncDirty || !account) return false;
   if (hasSteamIdentity()) {
     cloudAutoSyncDirty = false;
@@ -5838,6 +5845,7 @@ function scheduleSteamAccountAutoSync({ urgent = false, delay = null } = {}) {
 }
 
 function queueSteamAccountAutoSync() {
+  if (window.PotuzhnoCaseBattle?.isActive()) return;
   if (!hasReadySteamAccount()) return;
   steamAccountAutoSyncDirty = true;
   steamAccountAutoSyncVersion += 1;
@@ -5846,6 +5854,7 @@ function queueSteamAccountAutoSync() {
 }
 
 async function syncSteamAccountAutomatically({ finalAttempt = false } = {}) {
+  if (window.PotuzhnoCaseBattle?.isActive()) return false;
   if (!hasReadySteamAccount() || !steamAccountAutoSyncDirty) return false;
   if (steamAccountAutoSyncInFlight) {
     steamAccountAutoSyncPending = true;
@@ -6403,7 +6412,7 @@ function recoverInterruptedWager() {
   // A live Royale reservation may still be resolving on the server. Keep it
   // locked locally until the shared round reports its result instead of
   // returning it early on a browser refresh.
-  if (gameState?.royaleLiveTicket?.wagerId === wager.id) {
+  if (gameState?.royaleLiveTicket?.wagerId === wager.id || window.PotuzhnoCaseBattle?.ownsWager(wager)) {
     pendingWager = wager;
     return;
   }

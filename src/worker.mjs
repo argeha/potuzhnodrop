@@ -1,4 +1,5 @@
 import { isWebAdPage, enableWebAds } from './web-ads.mjs'
+import { CaseBattleService, CaseBattleError, buildCaseBattleCatalog, caseBattleAccount } from './case-battle.mjs'
 
 const JSON_HEADERS = {
   'Content-Type': 'application/json; charset=utf-8',
@@ -219,6 +220,7 @@ const RATE_LIMITS = {
   fair: { limit: 80, windowMs: 60_000 },
   matchmaking: { limit: 140, windowMs: 60_000 },
   royale: { limit: 360, windowMs: 60_000 },
+  caseBattle: { limit: 360, windowMs: 60_000 },
   steamAuth: { limit: 8, windowMs: 10 * 60_000 },
   steamInventory: { limit: 16, windowMs: 60_000 },
   steam: { limit: 60, windowMs: 60_000 },
@@ -610,6 +612,7 @@ function mobileCorsResponse(request, response) {
 }
 
 function rateLimitGroup(path) {
+  if (path === '/api/case-battle') return 'caseBattle'
   if (path === '/api/admin/login' || path === '/api/admin/activate-invite') return 'adminLogin'
   if (path.startsWith('/api/admin/')) return 'admin'
   if (path === '/api/profile/sync') return 'profile'
@@ -1970,6 +1973,7 @@ export class PotuzhnoState {
       // These routes are reachable only through a Durable Object stub. The public
       // Worker never dispatches /__internal/* to this class.
       if (path === '/__internal/steam-session') return await this.internalSteamSession(request)
+      if (path === '/__internal/case-battle-account') return json(await caseBattleAccount(this.storage, await this.readBody(request), { isPayload, equalHash }))
       if (path === '/__internal/arena-quota') return await this.internalArenaQuota(request)
       if (path === '/__internal/mobile-session') return await this.internalMobileSession(request)
       if (path === '/__internal/session-subject') return await this.internalSessionSubject(request)
@@ -1994,6 +1998,7 @@ export class PotuzhnoState {
       if (path === '/api/fair/verify') return await this.fairVerify(request)
       if (path === '/api/matchmaking') return await this.matchmaking(request)
       if (path === '/api/royale') return await this.royale(request)
+      if (path === '/api/case-battle') return await this.caseBattle(request)
       if (path === '/api/presence') return await this.presence(request)
       if (path === '/api/community') return await this.community(request)
       if (path === '/api/community-avatar') return await this.communityAvatar(request)
@@ -2009,6 +2014,7 @@ export class PotuzhnoState {
       if (path === '/api/catalog/market-prices') return await this.marketPrices(request)
       return json({ error: 'Маршрут API не знайдено.' }, 404)
     } catch (error) {
+      if (error instanceof CaseBattleError) return json({ error: error.message, code: error.code }, error.status)
       console.error('API error', path, error)
       return json({ error: 'Сервіс тимчасово недоступний. Повтори спробу.' }, 503)
     }
@@ -2122,12 +2128,14 @@ export class PotuzhnoState {
     }
 
     if (action === 'delete') {
+      if (entry?.caseBattleLock) return json({ error: 'Спочатку заверши Case Battle або вийди з кімнати.', code: 'case_battle_active' }, 409)
       if (body?.confirmation !== 'DELETE') return json({ error: 'Підтверди видалення акаунта.' }, 400)
       const deletedAt = Date.now()
       const deleted = await this.storage.transaction(async transaction => {
         const current = await transaction.get(key)
         if (!current) return { existed: false, publicProfile: null }
         if (current.steamId !== steamId) return { error: 'Помилка ізоляції Steam-акаунта.', status: 403 }
+        if (current.caseBattleLock) return { error: 'Спочатку заверши Case Battle або вийди з кімнати.', status: 409 }
         const identity = current?.payload?.account?.publicProfile
         const publicProfile = ID.test(String(identity?.id || '')) && SEED.test(String(identity?.writeKey || ''))
           ? { id: String(identity.id), writeKey: String(identity.writeKey) }
@@ -2198,6 +2206,7 @@ export class PotuzhnoState {
     const saved = await this.storage.transaction(async transaction => {
       const current = await transaction.get(key)
       if (!current || current.steamId !== steamId || !isPayload(current.payload)) return { error: 'Steam-акаунт не знайдено.', status: 404 }
+      if (current.caseBattleLock) return { error: 'Прогрес Case Battle зберігає сервер. Заверши бій або вийди з кімнати.', code: 'case_battle_active', status: 409 }
       const revision = Math.max(1, Math.floor(Number(current.revision) || 1))
       const moderation = adminProfileModeration(current.payload?.moderation, Number(current.updatedAt) || Date.now())
       const visibility = adminProfileVisibility(current.payload?.visibility, Number(current.updatedAt) || Date.now())
@@ -3252,6 +3261,7 @@ export class PotuzhnoState {
       const current = await transaction.get(key)
       const currentRevision = Math.max(1, Math.floor(Number(current?.revision) || 1))
       if (!current || !equalHash(current.recoveryHash, recoveryHash)) return { error: 'Профіль не знайдено або код відновлення неправильний.', status: 403 }
+      if (current.caseBattleLock) return { error: 'Прогрес Case Battle зберігає сервер. Заверши бій або вийди з кімнати.', code: 'case_battle_active', status: 409 }
       if (currentRevision !== expectedRevision) return { error: 'Профіль було змінено в іншій вкладці або на іншому пристрої. Спочатку завантаж актуальну версію.', status: 409, revision: currentRevision }
       const moderation = adminProfileModeration(current.payload?.moderation, Number(current.updatedAt) || Date.now())
       const visibility = adminProfileVisibility(current.payload?.visibility, Number(current.updatedAt) || Date.now())
@@ -3570,6 +3580,49 @@ export class PotuzhnoState {
       }
       return matchmakingResult(state, deviceId, ticketId, now)
     }))
+  }
+
+  async caseBattle(request) {
+    if (request.method !== 'POST') return json({ error: 'Method not allowed' }, 405)
+    let body
+    try { body = await this.readBody(request, 8192) } catch { return json({ error: 'Некоректний запит Case Battle.' }, 400) }
+    if (!body || typeof body !== 'object' || Array.isArray(body)) return json({ error: 'Некоректний запит Case Battle.' }, 400)
+    let identity = null
+    if (body.identity === 'cloud') {
+      if (!ID.test(String(body.accountId || '')) || !RECOVERY_CODE.test(String(body.recoveryCode || ''))) return json({ error: 'Підтвердь серверний профіль.' }, 403)
+      identity = { accountId: body.accountId, accountType: 'cloud', recoveryHash: await sha256(body.recoveryCode) }
+    } else if (body.identity === 'steam') {
+      const steamId = await this.authenticatedSteamIdForCommunity(request)
+      if (!steamId) return json({ error: 'Сесія Steam завершилась. Увійди ще раз.' }, 401)
+      identity = { accountId: steamId, accountType: 'steam' }
+    }
+    if (!this.caseBattleService) this.caseBattleService = new CaseBattleService(this.storage, {
+      wallet: async (player, operation) => {
+        const name = player.accountType === 'steam' ? `steam-account:${player.accountId}` : `profile:${player.accountId}`
+        const stub = this.env.POTUZHNO_STATE.get(this.env.POTUZHNO_STATE.idFromName(name))
+        const response = await stub.fetch(new Request('https://internal/__internal/case-battle-account', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...player, ...operation }),
+        }))
+        const data = await response.json()
+        if (!response.ok) throw new CaseBattleError(data.error || 'Серверний профіль тимчасово недоступний.', response.status, data.code || 'case_battle_pending')
+        return data
+      },
+      catalog: async () => {
+        // Cache the immutable catalogue briefly, but refresh runtime hide/price
+        // settings for each quote. Existing rooms keep their original snapshot.
+        const catalog = this.env.POTUZHNO_STATE.get(this.env.POTUZHNO_STATE.idFromName('catalog'))
+        if (!this.caseBattleSkins || Date.now() - this.caseBattleCatalogAt > 300000) {
+          const response = await catalog.fetch(new Request('https://internal/api/catalog/skins'))
+          if (!response.ok) throw new CaseBattleError('Каталог тимчасово недоступний.', 503, 'case_battle_pending')
+          this.caseBattleSkins = await response.json(); this.caseBattleCatalogAt = Date.now()
+        }
+        const response = await this.env.POTUZHNO_ADMIN.get(this.env.POTUZHNO_ADMIN.idFromName('admin:global')).fetch(new Request('https://internal/api/runtime-config'))
+        if (!response.ok) throw new CaseBattleError('Налаштування кейсів тимчасово недоступні.', 503, 'case_battle_pending')
+        const runtime = await response.json()
+        return buildCaseBattleCatalog(this.caseBattleSkins, stableCatalogPrice, runtime.config || runtime)
+      },
+    })
+    return json(await this.caseBattleService.run(body, identity))
   }
 
   async royale(request) {

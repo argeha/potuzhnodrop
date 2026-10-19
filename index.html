@@ -47,13 +47,13 @@
 <link rel="preconnect" href="https://community.akamai.steamstatic.com">
 <link rel="preconnect" href="https://avatars.steamstatic.com">
 <!-- Tailwind зібраний локально: інтерфейс не залежить від зовнішнього CDN. -->
-<link rel="stylesheet" href="/css/tailwind.css?v=7.9.0-royale.1">
+<link rel="stylesheet" href="/css/tailwind.css?v=7.9.0-casebattle.1">
 <!-- Font Awesome -->
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 <!-- Google Fonts -->
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Teko:wght@600;700&display=swap" rel="stylesheet">
 <!-- Основні стилі гри (зовнішній файл) -->
-<link rel="stylesheet" href="/css/style.css?v=7.9.0-royale.1">
+<link rel="stylesheet" href="/css/style.css?v=7.9.0-casebattle.1">
 <style>
 /* Non-sticky 160×600 rails, outside the unchanged 1280px game area. Google
    responsive-unit sizing belongs in the page head, not an external sheet. */
@@ -103,6 +103,7 @@
 <a href="#upgrader" data-nav="upgrader" class="nav-link" onclick="showPage('upgrader');return false"><i class="fa-solid fa-bolt text-xs"></i> Апгрейд</a>
 <a href="#case" data-nav="case" class="nav-link" onclick="showPage('case');return false"><i class="fa-solid fa-box-open text-xs"></i> Кейс</a>
 <a href="#battle" data-nav="battle" class="nav-link" onclick="showPage('battle');return false"><i class="fa-solid fa-swords text-xs"></i> Бій</a>
+<a href="#casebattle" data-nav="casebattle" class="nav-link" onclick="showPage('casebattle');return false"><i class="fa-solid fa-boxes-stacked text-xs"></i> Case Battle</a>
 <a href="#royale" data-nav="royale" class="nav-link" onclick="showPage('royale');return false"><i class="fa-solid fa-crown text-xs"></i> Royale</a>
 <a href="#contract" data-nav="contract" class="nav-link" onclick="showPage('contract');return false"><i class="fa-solid fa-boxes-packing text-xs"></i> Контракт</a>
 <a href="#tasks" data-nav="tasks" class="nav-link" onclick="showPage('tasks');return false"><i class="fa-solid fa-list-check text-xs"></i> Завдання</a>
@@ -135,6 +136,7 @@
 <a href="#upgrader" data-mobile-nav="upgrader" onclick="showPage('upgrader');return false" class="mobile-nav-link active"><i class="fa-solid fa-bolt mr-2"></i>Апгрейд</a>
 <a href="#case" data-mobile-nav="case" onclick="showPage('case');return false" class="mobile-nav-link"><i class="fa-solid fa-box-open mr-2"></i>Кейс</a>
 <a href="#battle" data-mobile-nav="battle" onclick="showPage('battle');return false" class="mobile-nav-link"><i class="fa-solid fa-swords mr-2"></i>Бій</a>
+<a href="#casebattle" data-mobile-nav="casebattle" onclick="showPage('casebattle');return false" class="mobile-nav-link"><i class="fa-solid fa-boxes-stacked mr-2"></i>Case Battle</a>
 <a href="#royale" data-mobile-nav="royale" onclick="showPage('royale');return false" class="mobile-nav-link"><i class="fa-solid fa-crown mr-2"></i>Royale</a>
 <a href="#contract" data-mobile-nav="contract" onclick="showPage('contract');return false" class="mobile-nav-link"><i class="fa-solid fa-boxes-packing mr-2"></i>Контракт</a>
 <a href="#tasks" data-mobile-nav="tasks" onclick="showPage('tasks');return false" class="mobile-nav-link"><i class="fa-solid fa-list-check mr-2"></i>Завдання</a>
@@ -372,6 +374,24 @@
 
 <!-- Cases Grid -->
 <div id="casesCatalogGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5"></div>
+</section>
+
+<!-- CASE BATTLE: independent from skin duels and Royale. -->
+<section data-page="casebattle" class="page-view hidden">
+  <header class="cb-hero"><div><p class="cb-eyebrow">ОДНАКОВІ КЕЙСИ · РІЗНІ ДРОПИ</p><h1>CASE <em>BATTLE</em></h1><p>Збери набір кейсів. Найбільша сума дропів забирає всю колекцію бою.</p></div><button type="button" data-cb-action="lobby" class="cb-secondary">До списку кімнат</button></header>
+  <p id="cbStatus" class="cb-status" role="status" aria-live="polite"></p>
+  <div id="cbRecovery" class="cb-panel cb-recovery hidden"></div>
+  <section id="cbArena" class="cb-panel hidden" aria-label="Поточний Case Battle"><div id="cbArenaContent"></div></section>
+  <div id="cbLobby">
+    <button type="button" id="cbMobileBasket" class="cb-mobile-basket" data-cb-action="basket">Кошик кейсів</button>
+    <div class="cb-builder">
+      <section class="cb-panel"><div class="cb-section-head"><div><p class="cb-eyebrow">01 · ОБЕРИ КЕЙСИ</p><h2>Твій набір</h2></div><span>Однаковий для всіх учасників</span></div><div id="cbCatalog" class="cb-catalog"><p>Завантажуємо кейси…</p></div></section>
+<aside class="cb-panel cb-basket-panel"><p class="cb-eyebrow">02 · НАЛАШТУЙ БІЙ</p><h2>Кошик кейсів</h2><label class="cb-capacity-label" for="cbCapacity">Гравців у кімнаті</label><select id="cbCapacity"><option value="2">2 гравці</option><option value="3">3 гравці</option><option value="4">4 гравці</option></select><div class="cb-quote"><span>Участь для кожного</span><strong id="cbQuote" data-i18n-ignore>—</strong></div><p id="cbBasketCount" class="cb-muted"></p><button type="button" id="cbCreate" class="cb-primary" data-cb-action="create" disabled>Створити Case Battle</button><div id="cbBasket" class="cb-basket"><p>Додай перший кейс ліворуч.</p></div><button type="button" data-cb-action="clear" class="cb-text-button">Очистити кошик</button><p class="cb-muted">Сума всіх обраних кейсів. До старту можна вийти й повернути внесок.</p></aside>
+    </div>
+    <section class="cb-panel cb-lobby-panel"><div class="cb-section-head"><div><p class="cb-eyebrow">ПУБЛІЧНІ КІМНАТИ · БЕЗ БОТІВ</p><h2>Приєднуйся до бою</h2></div><button type="button" data-cb-action="refresh" class="cb-secondary">Оновити</button></div><div id="cbRooms" class="cb-room-grid"><p>Завантажуємо кімнати…</p></div></section>
+  </div>
+  <section class="cb-panel cb-history-panel"><div class="cb-section-head"><h2>Твої останні бої</h2></div><div id="cbHistory"></div></section>
+  <details class="cb-rules"><summary>Правила та чесність Case Battle</summary><p>Усі учасники платять однакову суму й відкривають однакові кейси в тому самому порядку. Випадіння незалежні; ціни, склад і шанси фіксуються при створенні кімнати. Найбільша сума вартості дропів виграє всі предмети. За нічиєї сервер проводить жереб лише між лідерами. Відлік 5 секунд починається після заповнення кімнати. Незаповнена кімната закривається через 12 хвилин із поверненням внесків. До 50 кейсів за бій. Це лише віртуальні предмети й монети: без реальних ставок, виведення чи призів.</p><p>Результати та нагороди зберігаються на сервері. Поки твій бій активний, інші ігрові дії призупинені; до заповнення кімнати можна вийти. Для гостя при першій участі створюється хмарне збереження.</p></details>
 </section>
 
 <!-- BATTLE -->
@@ -883,12 +903,13 @@
 <div id="inventorySaleModal" class="modal-backdrop fixed inset-0 z-[105] bg-black/85 backdrop-blur-md hidden items-center justify-center p-4"><div class="glass-panel inventory-sale-panel"><div id="inventorySaleContent"></div></div></div>
 
 <div id="toastContainer" class="fixed bottom-6 right-6 z-[110] flex flex-col gap-2 pointer-events-none max-w-sm"></div>
+<div id="cbOddsModal" class="modal-backdrop fixed inset-0 z-[105] bg-black/90 hidden items-center justify-center p-4"><section class="cb-odds-panel glass-panel"><button type="button" class="cb-secondary" onclick="closeModal('cbOddsModal')" aria-label="Закрити">×</button><div id="cbOddsContent"></div></section></div>
 
 <script src="/js/mobile-config.js" defer></script>
 <script src="/js/mobile.js?v=1" defer></script>
-<script src="/js/release.js?v=7.9.0-royale.1" defer></script>
-<script src="/js/i18n.js?v=7.9.0-royale.1" defer></script>
-<script src="/js/app.js?v=7.9.0-royale.1" defer></script>
-<script src="/js/ads.js?v=7.9.0-royale.1" defer></script>
+<script src="/js/release.js?v=7.9.0-casebattle.1" defer></script>
+<script src="/js/i18n.js?v=7.9.0-casebattle.1" defer></script>
+<script src="/js/app.js?v=7.9.0-casebattle.1" defer></script>
+<script src="/js/ads.js?v=7.9.0-casebattle.1" defer></script>
 </body>
 </html>

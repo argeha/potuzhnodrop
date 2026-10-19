@@ -26,10 +26,12 @@ try {
     'release.json': JSON.stringify({ id: '7.9.0-test', version: '7.9.0', releasedOn: '2026-10-12', changes: [] }),
     'index.html': '<!doctype html><title>Current client</title>',
     'js/app.js': '/* current inventory, PASS and arena client */',
+    'js/case-battle.js': '/* server-owned case battle controller */',
     'js/ads.js': '/* guarded website-only advertising */',
     'js/mobile.js': '/* native fetch bridge */',
     'js/i18n.js': '/* shared language runtime */',
     'locales/messages.mjs': 'export const messages = [];',
+    'locales/case-battle.mjs': 'export const caseBattleMessages = [];',
     'js/locales/uk.json': '{}',
     'js/locales/en.json': '{}',
     'js/locales/pl.json': '{}',
@@ -74,7 +76,7 @@ try {
   await assert.rejects(verifyAndroidAssets(fixture), /Stale Android web bundle/,
     'An internally consistent but old bundle must not pass');
   await writeFile(join(fixture, 'css', 'style.css'), sources['css/style.css']);
-  for (const file of ['robots.txt', 'sitemap.xml', 'privacy.html', 'account-delete.html', '_headers', 'js/i18n.js', 'js/locales/de.json', 'locales/messages.mjs']) {
+  for (const file of ['robots.txt', 'sitemap.xml', 'privacy.html', 'account-delete.html', '_headers', 'js/i18n.js', 'js/case-battle.js', 'js/locales/de.json', 'locales/messages.mjs', 'locales/case-battle.mjs']) {
     await writeFile(join(fixture, file), `${sources[file]}\nchanged`);
     await assert.rejects(verifyAndroidAssets(fixture), /Stale Android web bundle/,
       `Public SEO/support asset changes must affect the release fingerprint: ${file}`);

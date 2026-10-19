@@ -262,7 +262,7 @@ assert.equal(caseScrollBody.scrollTop, 0, 'Reset desktop scroll after revealing 
 assert.equal(caseScrollPanel.scrollTop, 0, 'Reset the outer mobile scrollbar too');
 assert.equal((caseScrollGrid.innerHTML.match(/class="rarity-surface /g) || []).length, 8);
 assert.deepEqual(Array.from(html.matchAll(/data-nav="([^"]+)"/g), match => match[1]),
-  ['hub', 'upgrader', 'case', 'battle', 'royale', 'contract', 'tasks', 'profile', 'about']);
+  ['hub', 'upgrader', 'case', 'battle', 'casebattle', 'royale', 'contract', 'tasks', 'profile', 'about']);
 const hub = extract('function renderCommandHub()', 'function getSignalCampaignProgress()');
 for (const label of ['Баланс', 'Вартість колекції', 'Серія', 'Дублі']) assert.ok(hub.includes(`label: '${label}'`));
 assert.ok(hub.includes('command-hub-collection-progress'));

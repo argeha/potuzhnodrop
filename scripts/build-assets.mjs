@@ -51,7 +51,6 @@ await Promise.all([
   copyFile(join(projectRoot, 'css', 'style.css'), join(outputDir, 'css', 'style.css')),
   copyFile(join(projectRoot, 'css', 'admin.css'), join(outputDir, 'css', 'admin.css')),
   copyFile(join(projectRoot, 'css', 'tailwind.css'), join(outputDir, 'css', 'tailwind.css')),
-  copyFile(join(projectRoot, 'js', 'app.js'), join(outputDir, 'js', 'app.js')),
   copyFile(join(projectRoot, 'js', 'ads.js'), join(outputDir, 'js', 'ads.js')),
   copyFile(join(projectRoot, 'js', 'admin.js'), join(outputDir, 'js', 'admin.js')),
   copyFile(join(projectRoot, 'js', 'mobile.js'), join(outputDir, 'js', 'mobile.js')),
@@ -65,6 +64,9 @@ await Promise.all([
   cp(join(projectRoot, 'assets', 'events'), join(outputDir, 'assets', 'events'), { recursive: true }),
   cp(join(projectRoot, 'assets', 'partners'), join(outputDir, 'assets', 'partners'), { recursive: true }),
 ])
+// Keep one public gameplay bundle/cache token for web and Capacitor. The
+// isolated Case Battle controller executes before the app's DOM-ready boot.
+await writeFile(join(outputDir, 'js', 'app.js'), `${await readFile(join(projectRoot, 'js', 'app.js'), 'utf8')}\n${await readFile(join(projectRoot, 'js', 'case-battle.js'), 'utf8')}`, 'utf8')
 
 const DEFAULT_MOBILE_API_ORIGIN = 'https://potuzhnodrop.argeha3.workers.dev'
 const mobileApiOrigin = String(process.env.POTUZHNO_MOBILE_API_ORIGIN || DEFAULT_MOBILE_API_ORIGIN).trim().replace(/\/$/, '')
