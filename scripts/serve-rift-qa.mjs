@@ -4,12 +4,17 @@ import { readFile } from 'node:fs/promises';
 import { extname, resolve, sep } from 'node:path';
 import { randomUUID } from 'node:crypto';
 const root = resolve('dist'), seedId = randomUUID();
-const socialPreview = process.argv.includes('--social');
+const auditPreview = process.argv.includes('--audit');
+const socialPreview = process.argv.includes('--social') || auditPreview;
 const initial = { potuzhno_v5_notice: 'accepted', potuzhno_v5_started: '1', potuzhno_v2_started: '1',
   potuzhno_v2_balance: '500', potuzhno_v2_inventory: '[]', potuzhno_v6_account: JSON.stringify({ nick: 'Rift QA' }),
   potuzhno_v6_game: JSON.stringify({ xp: 0, halloweenEvent: { pumpkinCoins: 25 } }) };
 const shared = { leaderboard: [], events: [], rift: { maxHealth: 2500, health: 1744, hits: 9,
   recent: [{ name: 'Тестовий гравець', damage: 90 }] } };
+if (auditPreview) initial.potuzhno_v2_inventory = JSON.stringify(['AWP | Gungnir', '★ Butterfly Knife | Doppler Phase 3', 'M4A4 | Howl'].map((name, i) => ({
+  id: `accessibility-fixture-${i}`, name, price: 100 + i, img: '/assets/brand/potuzhno-mark.svg',
+  weapon: name.split(' | ')[0], rarity: 'Covert', rarityColor: '#eb4b4b', wear: { code: 'FT', name: 'Field-Tested' }, addedAt: Date.now()
+})));
 const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json', '.png': 'image/png', '.svg': 'image/svg+xml', '.mp3': 'audio/mpeg' };
 const send = (res, code, value) => { res.writeHead(code, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' }); res.end(JSON.stringify(value)); };
 createServer(async (req, res) => {

@@ -158,7 +158,8 @@ assert.equal(fixture.api.translate('Не вдалося зберегти Steam-�
 assert.equal(fixture.api.translate('Гість завершує раунд із добіркою AWP. Ти втратив 2 скінів.'), 'Гість ends the round with AWP. You lost 2 skins.', 'Keep player identity opaque in dynamic sentences');
 assert.equal(fixture.api.translate(' · сайт і Android'), ' · website and Android');
 for (const file of ['index.html', 'privacy.html', 'account-delete.html']) {
-  const html = read(file).replace(/<!--[^]*?-->/g, '').replace(/<(script|style)[^>]*>[^]*?<\/\1>/g, '');
+  const html = read(file).replace(/<!--[^]*?-->/g, '').replace(/<(script|style)[^>]*>[^]*?<\/\1>/g, '')
+    .replace(/<(span|a)\b[^>]*\bdata-i18n-ignore\b[^>]*>[^]*?<\/\1>/g, '<span></span>'); // Keep separate text-node boundaries.
   const fragments = [...html.matchAll(/(?:title|placeholder|aria-label|alt)="([^"<>]*)"/g)].map(match => match[1]);
   fragments.push(...html.replace(/<[^>]*>/g, '\0').split('\0'));
   for (const raw of fragments) {

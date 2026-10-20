@@ -1,0 +1,12 @@
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+const read = file => readFileSync(new URL(`../${file}`, import.meta.url), 'utf8');
+const policy = read('privacy.html'), deletion = read('account-delete.html'), worker = read('src/worker.mjs');
+for (const text of ['Ярослав Овчаренко', 'mailto:iekssex3@gmail.com', 'Підстави обробки', 'Твої права', '6(1)(b)', '6(1)(f)', '6(1)(a)', 'не мають автоматичного строку закінчення', '45 днів', '48 годин', '90 днів', '91 дня']) assert.ok(policy.includes(text), text);
+assert.ok(policy.includes('від 13 років'), 'Unselected age-policy item is unchanged');
+assert.ok(!policy.includes('github.com/argeha/potuzhnodrop/issues'), 'No misleading private link to a public issue tracker');
+assert.ok(deletion.includes('mailto:iekssex3@gmail.com') && deletion.includes('Мінімальні квитанції'));
+for (const constant of ['const STEAM_SESSION_TTL = 30 * 24 * 60 * 60_000', 'const MOBILE_SESSION_TTL = 30 * 24 * 60 * 60_000', 'const COMMUNITY_PLAYER_TTL = 45 * 24 * 60 * 60_000', 'const COMMUNITY_EVENT_TTL = 48 * 60 * 60_000', 'const PUBLIC_PROFILE_TTL = 90 * 24 * 60 * 60_000']) assert.ok(worker.includes(constant), 'Disclosed periods must stay aligned with code: ' + constant);
+assert.ok(!read('index.html').includes('href="impressum'), 'Do not publish an incomplete legal notice');
+assert.ok(read('docs/legal-review-open.md').includes('explicitly declined'));
+console.log('Privacy disclosures passed: approved operator/email, unchanged age policy, real TTLs, retained-receipt exceptions and no incomplete Impressum. Not a legal compliance certification.');

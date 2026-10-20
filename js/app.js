@@ -85,6 +85,7 @@ function flushDeferredPageRenders(id) {
 
 function showPage(id) {
   renderHalloweenSeasonShell();
+  window.PotuzhnoAccessibility?.closeNavigation();
   if (!PAGES.includes(id)) id = 'hub';
   const requestedId = id;
   if (!isRuntimePageEnabled(id)) {
@@ -2497,7 +2498,9 @@ function setSeasonalParagraph(element, seasonalText, active) {
 
 function applySeasonCopy(copyMap, active) {
   Object.entries(copyMap).forEach(([id, copy]) => {
-    document.querySelectorAll(`[data-nav="${id}"], [data-mobile-nav="${id}"]`).forEach(element => setSeasonalText(element, copy.nav, active));
+    document.querySelectorAll(`[data-nav="${id}"], [data-mobile-nav="${id}"]`).forEach(element => {
+      if (element.dataset?.stableNav !== 'true') setSeasonalText(element, copy.nav, active);
+    });
     const section = document.querySelector(`[data-page="${id}"]`);
     const intro = section?.querySelector('.mode-intro');
     if (!intro) return;
@@ -5383,12 +5386,18 @@ async function refreshSteamAccountFromServer({ announce = false } = {}) {
   // A local action always wins until it reaches the server. Pulling while the
   // client is dirty could silently replace a case opening, sale or reward
   // that is waiting for its autosave window.
-  if (!hasReadySteamAccount() || steamAccountAutoSyncDirty || steamAccountAutoSyncInFlight || steamAccountRemoteRefreshInFlight) return false;
+  if (!hasReadySteamAccount() || steamAccountAutoSyncDirty || steamAccountAutoSyncInFlight || steamAccountRemoteRefreshInFlight || isInventoryMutationBusy() || isCaseOpening || isFreeCaseOpening || midnightRiftRun?.active) return false;
   const steamId = String(currentUser?.steamId || account?.steamId || '');
   if (!/^\d{17}$/.test(steamId)) return false;
+  const versionAtRequest = steamAccountAutoSyncVersion;
   steamAccountRemoteRefreshInFlight = true;
   try {
     const data = await requestSteamAccount('load');
+    // A case/sale/reward can finish while the GET is in flight, including an
+    // autosave which already cleared dirty. Never replace those newer edits.
+    if (!hasReadySteamAccount() || String(currentUser?.steamId || account?.steamId || '') !== steamId
+        || steamAccountAutoSyncVersion !== versionAtRequest || steamAccountAutoSyncDirty || steamAccountAutoSyncInFlight
+        || isInventoryMutationBusy() || isCaseOpening || isFreeCaseOpening || midnightRiftRun?.active) return false;
     const localRevision = Number(account?.steamAccount?.revision || 0);
     const remoteRevision = Number(data?.revision || 0);
     if (!Number.isSafeInteger(remoteRevision) || remoteRevision <= localRevision) return false;

@@ -34,6 +34,7 @@ try {
     'js/case-battle.js': '/* server-owned case battle controller */',
     'js/ads.js': '/* guarded website-only advertising */',
     'js/mobile.js': '/* native fetch bridge */',
+    'js/accessibility.js': '/* device-local motion preferences */',
     'js/i18n.js': '/* shared language runtime */',
     'locales/messages.mjs': 'export const messages = [];',
     'locales/case-battle.mjs': 'export const caseBattleMessages = [];',

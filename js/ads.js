@@ -61,7 +61,8 @@
 
   function openPrivacy() {
     if (typeof window.googlefc?.showRevocationMessage !== 'function') return;
-    window.googlefc.showRevocationMessage();
+    // Google documents callbackQueue as the supported API invocation path.
+    window.googlefc.callbackQueue.push(() => window.googlefc.showRevocationMessage());
   }
 
   function start() {

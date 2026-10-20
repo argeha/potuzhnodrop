@@ -49,7 +49,13 @@ function fixture(options = {}) {
   });
   vm.runInContext(runtime, context);
   const emit = type => events.get(type)?.();
-  const callback = type => window.googlefc?.callbackQueue.forEach(entry => entry[type]?.());
+  const callback = type => {
+    const queue = window.googlefc?.callbackQueue;
+    if (!queue) return;
+    // Model the live ready queue: newly queued API calls run after readiness.
+    queue.push = entry => { if (typeof entry === 'function') { entry(); return queue.length; } return Array.prototype.push.call(queue, entry); };
+    queue.forEach(entry => entry[type]?.());
+  };
   return { window, document, nodes, media, scripts, events, observers, storage, emit, callback };
 }
 
