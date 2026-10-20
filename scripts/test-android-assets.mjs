@@ -44,6 +44,7 @@ try {
     'js/locales/de.json': '{}',
     'css/style.css': '/* current gold checkboxes */',
     'css/tailwind.css': '/* generated styles */',
+    'assets/brand/telegram.svg': '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"/>',
     'robots.txt': 'User-agent: *\nAllow: /\n',
     'sitemap.xml': '<?xml version="1.0"?><urlset/>',
     'ads.txt': 'google.com, pub-5100179483730394, DIRECT, f08c47fec0942fa0',

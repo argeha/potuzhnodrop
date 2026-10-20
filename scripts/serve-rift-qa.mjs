@@ -4,6 +4,7 @@ import { readFile } from 'node:fs/promises';
 import { extname, resolve, sep } from 'node:path';
 import { randomUUID } from 'node:crypto';
 const root = resolve('dist'), seedId = randomUUID();
+const socialPreview = process.argv.includes('--social');
 const initial = { potuzhno_v5_notice: 'accepted', potuzhno_v5_started: '1', potuzhno_v2_started: '1',
   potuzhno_v2_balance: '500', potuzhno_v2_inventory: '[]', potuzhno_v6_account: JSON.stringify({ nick: 'Rift QA' }),
   potuzhno_v6_game: JSON.stringify({ xp: 0, halloweenEvent: { pumpkinCoins: 25 } }) };
@@ -18,7 +19,7 @@ createServer(async (req, res) => {
       const seed = `<script>if(localStorage.getItem('rift-qa-seed')!==${JSON.stringify(seedId)}){localStorage.clear();for(const[k,v]of Object.entries(${JSON.stringify(initial)}))localStorage.setItem(k,v);localStorage.setItem('rift-qa-seed',${JSON.stringify(seedId)})}</script>`;
       const controls = `<aside style="position:fixed;bottom:0;left:0;z-index:300;background:#14323b;padding:6px;color:white;font:12px system-ui">ЛОКАЛЬНИЙ ТЕСТ · оновлення події кожні 2 с · <button id="qaRiftRefresh">Оновити подію зараз</button><span id="qaRiftRefreshCount">0</span></aside><script>let qaRefreshes=0;function qaRefresh(){renderSeasonalEvent();document.getElementById('qaRiftRefreshCount').textContent=String(++qaRefreshes)}document.getElementById('qaRiftRefresh').addEventListener('click',qaRefresh);setInterval(qaRefresh,2000);</script>`;
       res.writeHead(200, { 'Content-Type': types['.html'], 'Cache-Control': 'no-store' });
-      res.end((await readFile(resolve(root, 'index.html'), 'utf8')).replace('<head>', `<head>${seed}`).replace('</body>', controls + '</body>')); return;
+      res.end((await readFile(resolve(root, 'index.html'), 'utf8')).replace('<head>', `<head>${seed}`).replace('</body>', (socialPreview ? '' : controls) + '</body>')); return;
     }
     if (url.pathname === '/api/community') {
       let raw = ''; for await (const chunk of req) raw += chunk;
