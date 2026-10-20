@@ -156,6 +156,10 @@ async function tests() {
     now += 92 * 86400000; await service.cleanup(); await service.cleanup(); await service.cleanup();
     assert.equal((await service.report('TEST', 30)).visits, 0); assert.equal((await browserStorage.list({ prefix: 'partner:visit:' })).size, 0);
     const app = readFileSync(new URL('../js/partners.js', import.meta.url), 'utf8');
+    const page = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+    const codeInput = page.match(/<input\b[^>]*id="partnerCodeInput"[^>]*>/)?.[0] || '';
+    assert.ok(codeInput.includes('placeholder="Введи код партнера"'), 'The empty field describes its purpose, not a particular creator');
+    assert.ok(!codeInput.includes('data-i18n-ignore'), 'Translate the hint; the i18n engine never changes input values');
     assert.ok(!app.includes('setInterval('), 'Partner panel never starts a polling loop');
     assert.ok(app.includes('source?.token')); assert.ok(app.includes('result.profile.payload')); assert.ok(!app.includes('currentUser.balance +='));
     // Exercise the actual controller, including the failed-refresh finally path:

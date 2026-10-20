@@ -1,4 +1,5 @@
 export const partnerMessages = [
+  ['Введи код партнера', 'Enter partner code', 'Wpisz kod partnera', 'Introduce el código de socio', 'Partnercode eingeben'],
   ['Бонуси', 'Bonuses', 'Bonusy', 'Bonos', 'Boni'],
   ['Оновити дані', 'Refresh data', 'Odśwież dane', 'Actualizar datos', 'Daten aktualisieren'],
   ['Партнерські посилання й коди', 'Partner links and codes', 'Linki i kody partnerskie', 'Enlaces y códigos de socios', 'Partnerlinks und Codes'],
