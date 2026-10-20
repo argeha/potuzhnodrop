@@ -1,6 +1,7 @@
 // Ukrainian source messages, English, Polish, Spanish, German.
 // Names, skin identifiers and user-authored content are deliberately not keys.
 import { caseBattleMessages } from './case-battle.mjs';
+import { partnerMessages } from './partners.mjs';
 const baseMessages = [
   ['Охайні розміри та шапка', 'Refined layout and header', 'Dopracowany układ i nagłówek', 'Diseño y cabecera mejorados', 'Überarbeitetes Layout und Kopfzeile'],
   ['Шапка вміщує аватар і кнопки з відступом від краю. На вужчих екранах усі режими доступні в меню. Royale став компактнішим: менше порожнього місця, зручніший розмір колеса й читабельніші підписи. Стиль, режими, шанси та збереження не змінені.', 'The header fits the avatar and controls with space at the edge. All modes remain available in the menu on narrower screens. Royale is more compact, with less empty space, a better-sized wheel and clearer labels. Style, modes, odds and saves are unchanged.', 'Nagłówek mieści awatar i przyciski z odstępem od krawędzi. Na węższych ekranach wszystkie tryby są dostępne w menu. Royale jest bardziej zwarty: mniej pustej przestrzeni, lepszy rozmiar koła i czytelniejsze opisy. Styl, tryby, szanse i zapisy pozostają bez zmian.', 'La cabecera encaja el avatar y los controles con margen en el borde. En pantallas estrechas, todos los modos siguen en el menú. Royale es más compacto: menos espacio vacío, rueda mejor dimensionada y etiquetas más claras. El estilo, los modos, las probabilidades y los datos guardados no cambian.', 'Die Kopfzeile bietet Platz für Avatar und Bedienelemente mit Abstand zum Rand. Auf schmaleren Bildschirmen bleiben alle Modi im Menü erreichbar. Royale ist kompakter: weniger Leerraum, ein besser dimensioniertes Rad und lesbarere Beschriftungen. Stil, Modi, Chancen und Spielstände bleiben unverändert.'],
@@ -2085,4 +2086,4 @@ const baseMessages = [
   ['Оновлюємо каталог результатів. Предмети не витрачаються.', 'Updating the result catalogue. No items are consumed.', 'Aktualizowanie katalogu wyników. Przedmioty nie są zużywane.', 'Actualizando el catálogo de resultados. No se consume ningún objeto.', 'Ergebniskatalog wird aktualisiert. Keine Gegenstände werden verbraucht.'],
 ];
 const existingMessages = new Set(baseMessages.map(row => row[0]));
-export const messages = [...baseMessages, ...caseBattleMessages.filter(row => !existingMessages.has(row[0]))];
+export const messages = [...baseMessages, ...[...caseBattleMessages, ...partnerMessages].filter(row => { if (existingMessages.has(row[0])) return false; existingMessages.add(row[0]); return true; })];

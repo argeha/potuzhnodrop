@@ -11,7 +11,7 @@ export async function createReleaseMetadata(projectRoot) {
     throw new Error('Invalid public release metadata.');
   }
   const hash = createHash('sha256');
-  for (const path of ['release.json', 'index.html', 'js/app.js', 'js/case-battle.js', 'js/ads.js', 'js/mobile.js', 'js/i18n.js', 'locales/messages.mjs', 'locales/case-battle.mjs',
+  for (const path of ['release.json', 'index.html', 'admin.html', 'js/admin.js', 'css/admin.css', 'js/partners.js', 'locales/partners.mjs', 'js/app.js', 'js/case-battle.js', 'js/ads.js', 'js/mobile.js', 'js/i18n.js', 'locales/messages.mjs', 'locales/case-battle.mjs',
     'js/locales/uk.json', 'js/locales/en.json', 'js/locales/pl.json', 'js/locales/es.json', 'js/locales/de.json', 'css/style.css', 'css/tailwind.css',
     'robots.txt', 'sitemap.xml', 'ads.txt', 'privacy.html', 'account-delete.html', '_headers']) {
     hash.update(path).update('\0').update((await readFile(join(projectRoot, path), 'utf8')).replace(/\r\n/g, '\n'));

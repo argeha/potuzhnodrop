@@ -158,7 +158,7 @@ window.addEventListener('hashchange', () => {
   if (PAGES.includes(h) && h !== currentPage) showPage(h);
 });
 
-const PROFILE_SECTION_TABS = Object.freeze(['collection', 'showcase', 'achievements', 'style']);
+const PROFILE_SECTION_TABS = Object.freeze(['collection', 'showcase', 'achievements', 'style', 'bonuses']);
 
 function getProfileTab() {
   try {
@@ -185,6 +185,7 @@ function setProfileTab(tab) {
   const next = PROFILE_SECTION_TABS.includes(tab) ? tab : 'collection';
   try { localStorage.setItem(STORAGE.profileTab, next); } catch {}
   renderProfileTabs();
+  if (next === 'bonuses') window.PotuzhnoPartners?.refresh(true);
 }
 
 window.setProfileTab = setProfileTab;
@@ -4342,6 +4343,7 @@ function renderPerformancePanel() {
 }
 
 function updateAccountUI() {
+  window.PotuzhnoPartners?.onProfile();
   renderSteamAccountPanel();
   renderPerformancePanel();
   const n = document.getElementById('profileName');

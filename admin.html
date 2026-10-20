@@ -12,7 +12,7 @@
 <link rel="stylesheet" href="/css/tailwind.css?v=7.9.0">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&family=Teko:wght@600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/css/admin.css?v=7.9.0-atelier.1">
+<link rel="stylesheet" href="/css/admin.css?v=7.9.0-partners.1">
 </head>
 <body>
 <div class="admin-shell">
@@ -57,6 +57,7 @@
     <section class="notice hidden" id="accessNotice" role="alert"></section>
 
     <nav id="adminSectionNav" class="admin-section-nav" aria-label="Розділи адмін-панелі">
+      <button type="button" data-admin-section="partners"><i class="fa-solid fa-link"></i> Партнери</button>
       <button type="button" data-admin-section="content"><i class="fa-solid fa-boxes-stacked"></i> Контент</button>
       <button type="button" data-admin-section="events"><i class="fa-solid fa-calendar-days"></i> Події</button>
       <button type="button" data-admin-section="players"><i class="fa-solid fa-users"></i> Гравці</button>
@@ -80,6 +81,24 @@
         <div class="protection-state"><i class="fa-solid fa-lock"></i><strong>Увімкнено</strong></div>
         <p>Власника не можна понизити, призупинити, видалити або змінити через API — навіть повному адміну.</p>
       </article>
+    </section>
+
+    <section class="panel admin-view-hidden" id="adminPartnersPanel" aria-labelledby="adminPartnersTitle">
+      <div class="panel-heading"><div><p class="eyebrow">ПОСИЛАННЯ Й БОНУСИ</p><h2 id="adminPartnersTitle">Партнери</h2></div><label>Період (UTC)<select id="adminPartnerDays"><option value="1">Сьогодні</option><option value="7">7 днів</option><option value="30" selected>30 днів</option></select></label></div>
+      <p class="form-hint">Партнер бачить «Моя рефералка» у профілі сайту, без доступу до адмінки. Нагорода — один раз для нового Steam-профілю гри, створеного після коду, протягом перших 7 днів. Запрошення друга на 200 PC не змінюється.</p>
+      <p id="adminPartnerStatus" role="status" aria-live="polite"></p>
+      <form id="adminPartnerForm" class="content-form">
+        <label>Назва партнера<input id="adminPartnerName" required maxlength="60" placeholder="Сабіна"></label>
+        <label>Код (після створення незмінний)<input id="adminPartnerCode" required maxlength="24" pattern="[A-Za-z][A-Za-z0-9_-]{2,23}" placeholder="SABINA"></label>
+        <label class="wide">Знайти ігровий акаунт<input id="adminPartnerSearch" type="search" placeholder="Нік або Steam ID"><select id="adminPartnerOwner" required><option value="">Обери гравця</option></select></label>
+        <label>Бонус PC (1–1000)<input id="adminPartnerReward" type="number" min="1" max="1000" step="1" value="50" required></label>
+        <label>Ліміт активацій (за весь час)<input id="adminPartnerLimit" type="number" min="1" max="100000" step="1" value="1000" required></label>
+        <label>До (необов’язково)<input id="adminPartnerExpiry" type="datetime-local"></label>
+        <label><input id="adminPartnerEnabled" type="checkbox" checked> Активний</label>
+        <button type="submit" id="adminPartnerSave" class="primary-button">Зберегти партнера</button><button type="button" id="adminPartnerReset" class="small-button">Новий партнер</button>
+      </form>
+      <p class="form-hint">Код і акаунт не переприв’язуються. Щоб зупинити бонуси, вимкни «Активний». Підтверджені раніше резерви зберігаються; вони входять у ліміт. Браузери — приблизна оцінка, не кількість людей. Переходи в одному браузері рахуються не частіше разу на 30 хвилин.</p>
+      <div id="adminPartnerList" class="admin-partner-list"></div>
     </section>
 
     <section class="panel content-panel hidden" id="contentPanel" aria-labelledby="contentTitle">
@@ -293,6 +312,6 @@
   </main>
 </div>
 <div class="toast-region" id="toastRegion" aria-live="polite" aria-atomic="true"></div>
-<script src="/js/admin.js?v=6.9.9" defer></script>
+<script src="/js/admin.js?v=7.9.0-partners.1" defer></script>
 </body>
 </html>

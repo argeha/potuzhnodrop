@@ -47,13 +47,13 @@
 <link rel="preconnect" href="https://community.akamai.steamstatic.com">
 <link rel="preconnect" href="https://avatars.steamstatic.com">
 <!-- Tailwind зібраний локально: інтерфейс не залежить від зовнішнього CDN. -->
-<link rel="stylesheet" href="/css/tailwind.css?v=7.9.0-casebattle.4">
+<link rel="stylesheet" href="/css/tailwind.css?v=7.9.0-partners.1">
 <!-- Font Awesome -->
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 <!-- Google Fonts -->
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Teko:wght@600;700&display=swap" rel="stylesheet">
 <!-- Основні стилі гри (зовнішній файл) -->
-<link rel="stylesheet" href="/css/style.css?v=7.9.0-casebattle.4">
+<link rel="stylesheet" href="/css/style.css?v=7.9.0-partners.1">
 <style>
 /* Non-sticky 160×600 rails, outside the unchanged 1280px game area. Google
    responsive-unit sizing belongs in the page head, not an external sheet. */
@@ -600,7 +600,22 @@
 <button type="button" role="tab" data-profile-tab="showcase" onclick="setProfileTab('showcase')"><i class="fa-solid fa-gem"></i> Вітрина</button>
 <button type="button" role="tab" data-profile-tab="achievements" onclick="setProfileTab('achievements')"><i class="fa-solid fa-medal"></i> Досягнення</button>
 <button type="button" role="tab" data-profile-tab="style" onclick="setProfileTab('style')"><i class="fa-solid fa-palette"></i> Стиль</button>
+<button type="button" role="tab" data-profile-tab="bonuses" onclick="setProfileTab('bonuses')"><i class="fa-solid fa-ticket"></i> Бонуси</button>
 </nav>
+
+<section class="partner-panel profile-tab-hidden" data-profile-section="bonuses" aria-labelledby="partnerBonusTitle">
+  <div class="partner-heading"><div><p class="partner-eyebrow">ПАРТНЕРСЬКИЙ КОД</p><h3 id="partnerBonusTitle">Бонус від автора</h3></div><span class="partner-badge">PC</span></div>
+  <p class="partner-note">Для нового Steam-профілю гри: протягом 7 днів від створення й після запуску коду. Один партнерський бонус на акаунт.</p>
+  <form id="partnerCodeForm" class="partner-code-form"><label for="partnerCodeInput">Код партнера<input id="partnerCodeInput" name="code" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="24" pattern="[A-Za-z][A-Za-z0-9_-]{2,23}" placeholder="SABINA" required data-i18n-ignore></label><button id="partnerClaim" type="submit">Отримати бонус</button></form>
+  <p id="partnerOffer" class="partner-note" data-i18n-ignore></p>
+  <p id="partnerStatus" class="partner-status" role="status" aria-live="polite"></p>
+  <button id="partnerRefresh" type="button" class="partner-secondary">Оновити дані</button>
+  <div id="partnerDashboard" class="hidden" aria-labelledby="partnerDashboardTitle">
+    <div class="partner-heading"><div><p class="partner-eyebrow">ПАРТНЕРСЬКИЙ КАБІНЕТ</p><h3 id="partnerDashboardTitle">Моя рефералка</h3></div><label class="partner-period">Період<select id="partnerDays"><option value="1">Сьогодні</option><option value="7">7 днів</option><option value="30" selected>30 днів</option></select></label></div>
+    <p class="partner-note">Лише твої посилання й підсумки. Унікальні браузери — приблизна оцінка, не кількість людей. Періоди рахуються за UTC.</p>
+    <div id="partnerCampaigns"></div>
+  </div>
+</section>
 
 <section class="profile-social-grid" aria-label="Прогрес гравця">
 <article class="profile-social-card" data-profile-section="showcase"><div class="profile-social-heading"><div><p>ВІТРИНА</p><h3><i class="fa-solid fa-gem"></i> Обрані скіни</h3></div><button type="button" class="profile-showcase-manage" onclick="openShowcaseManager()"><i class="fa-solid fa-pen"></i> Налаштувати</button></div><div id="profileShowcase" class="profile-showcase-grid"></div></article>
@@ -907,9 +922,9 @@
 
 <script src="/js/mobile-config.js" defer></script>
 <script src="/js/mobile.js?v=1" defer></script>
-<script src="/js/release.js?v=7.9.0-casebattle.4" defer></script>
-<script src="/js/i18n.js?v=7.9.0-casebattle.4" defer></script>
-<script src="/js/app.js?v=7.9.0-casebattle.4" defer></script>
-<script src="/js/ads.js?v=7.9.0-casebattle.4" defer></script>
+<script src="/js/release.js?v=7.9.0-partners.1" defer></script>
+<script src="/js/i18n.js?v=7.9.0-partners.1" defer></script>
+<script src="/js/app.js?v=7.9.0-partners.1" defer></script>
+<script src="/js/ads.js?v=7.9.0-partners.1" defer></script>
 </body>
 </html>

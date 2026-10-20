@@ -36,6 +36,7 @@
   const contentSummary = $('#contentSummary')
   const contentHistory = $('#contentHistory')
   const adminSectionNav = $('#adminSectionNav')
+  let partnerCampaigns = [], partnerEditing = null, partnerLoading = false, partnerSearchTimer = null, partnerSearchGeneration = 0
   let skinSearchTimer = null
   let playerDirectorySearchTimer = null
   let editingCustomCaseId = ''
@@ -48,6 +49,8 @@
   const STEAM_ID = /^\d{17}$/
 
   const actionLabels = {
+    game_partner_attempt: 'запросив(ла) зміну партнера',
+    game_partner_save: 'зберіг(ла) партнера',
     access_granted: 'створив(ла) доступ',
     role_updated: 'оновив(ла) роль',
     access_suspended: 'призупинив(ла) доступ',
@@ -117,7 +120,7 @@
     accessNotice.classList.toggle('hidden', !message)
   }
 
-  const ADMIN_SECTIONS = new Set(['content', 'events', 'players', 'moderation', 'releases', 'access', 'audit'])
+  const ADMIN_SECTIONS = new Set(['content', 'events', 'players', 'moderation', 'releases', 'access', 'audit', 'partners'])
   const CONTENT_GROUPS = new Set(['content', 'events', 'releases'])
 
   function applyAdminSectionView() {
@@ -129,6 +132,9 @@
       button.setAttribute('aria-current', selected ? 'page' : 'false')
     })
     contentPanel.classList.toggle('admin-view-hidden', !['content', 'events', 'releases'].includes(active))
+    $('#adminPartnersPanel').classList.toggle('admin-view-hidden', active !== 'partners')
+    $('#adminPartnerForm').classList.toggle('hidden', !canGame('configure'))
+    if (!canGame('configure')) $('#adminPartnerList').innerHTML = ''
     eventPreviewPanel.classList.toggle('admin-view-hidden', active !== 'events')
     gamePanel.classList.toggle('admin-view-hidden', !['players', 'moderation'].includes(active))
     gamePanel.classList.toggle('is-moderation-view', active === 'moderation')
@@ -148,6 +154,7 @@
     if (activeAdminSection === 'releases') activeContentGroup = 'releases'
     if (activeAdminSection === 'content') activeContentGroup = 'content'
     applyAdminSectionView()
+    if (activeAdminSection === 'partners') void loadPartners()
   }
 
   function setContentGroup(group) {
@@ -172,6 +179,60 @@
     }
     return data || {}
   }
+
+  const partnerErrors = {
+    partner_fields: 'Перевір назву, код, суму, ліміт і дату.', partner_owner_immutable: 'Код уже належить іншому акаунту.',
+    partner_edit_conflict: 'Код уже існує або його змінили в іншій вкладці. Онови список і вибери «Змінити».',
+    partner_limit_reserved: 'Ліміт не може бути меншим за вже зарезервовані активації.', partner_campaign_limit: 'Досягнуто ліміту 100 партнерських кодів.'
+  }
+  function partnerNotice(message, error = false) { $('#adminPartnerStatus').textContent = message; $('#adminPartnerStatus').classList.toggle('is-error', error) }
+  async function loadPartners() {
+    if (partnerLoading) return
+    if (!canGame('configure')) { $('#adminPartnerList').innerHTML = ''; return partnerNotice('Цей розділ доступний власнику й повному адміну.') }
+    partnerLoading = true; $('#adminPartnerDays').disabled = true; partnerNotice('Завантаження…')
+    try {
+      const result = await api(`/api/admin/partners?days=${$('#adminPartnerDays').value}`)
+      partnerCampaigns = result.campaigns || []
+      $('#adminPartnerList').innerHTML = partnerCampaigns.length ? partnerCampaigns.map(c => `<article class="admin-partner-card"><div class="form-heading"><strong>${escapeHtml(c.name)} · ${escapeHtml(c.code)}</strong><span>${c.enabled ? 'Активний' : 'На паузі'}</span></div><p>Акаунт: ${escapeHtml(c.ownerId)}</p><label>Посилання<input readonly value="https://potuzhnodrop.com/?ref=${encodeURIComponent(c.code.toLowerCase())}"></label><div class="admin-partner-metrics">${[['Переходи', c.stats.visits], ['Браузери ≈', c.stats.uniqueBrowsers], ['Нові акаунти', c.stats.accounts], ['Активації', c.stats.activations], ['Видано PC', c.stats.issued], ['LVL 3', c.stats.level3]].map(([label, n]) => `<span>${label}<b>${escapeHtml(n)}</b></span>`).join('')}</div><p>Бонус ${c.reward} PC · резерви ${c.reserved} / ${c.limit} · до ${c.expiresAt ? escapeHtml(formatTime(c.expiresAt)) : 'без строку'}</p><button type="button" class="small-button" data-partner-edit="${escapeHtml(c.code)}">Змінити / призупинити</button></article>`).join('') : '<p class="empty-line">Партнерів ще немає. Обери акаунт і створи перший код.</p>'
+      partnerNotice('Дані оновлено.')
+    } catch (e) { partnerNotice(partnerErrors[e.message] || e.message, true) }
+    finally { partnerLoading = false; $('#adminPartnerDays').disabled = false }
+  }
+  function resetPartner() {
+    partnerEditing = null; $('#adminPartnerForm').reset(); $('#adminPartnerCode').disabled = false; $('#adminPartnerOwner').disabled = false; $('#adminPartnerSearch').disabled = false
+    $('#adminPartnerOwner').innerHTML = '<option value="">Обери гравця</option>'; partnerNotice('Новий партнер: обери його ігровий акаунт.')
+  }
+  $('#adminPartnerForm').addEventListener('submit', async event => {
+    event.preventDefault(); if (!canGame('configure')) return
+    const expiresAt = $('#adminPartnerExpiry').value ? new Date($('#adminPartnerExpiry').value).getTime() : 0
+    const body = { action: 'save', name: $('#adminPartnerName').value.trim(), code: $('#adminPartnerCode').value.trim().toUpperCase(), ownerId: $('#adminPartnerOwner').value,
+      reward: Number($('#adminPartnerReward').value), limit: Number($('#adminPartnerLimit').value), expiresAt, enabled: $('#adminPartnerEnabled').checked, expectedUpdatedAt: partnerEditing?.updatedAt || 0 }
+    if (!window.confirm(`Зберегти ${body.code}: ${body.reward} PC для нових гравців, ліміт ${body.limit}, ${body.enabled ? 'активний' : 'на паузі'}?`)) return
+    $('#adminPartnerSave').disabled = true
+    try { await api('/api/admin/partners', { method: 'POST', body: JSON.stringify(body) }); resetPartner(); await loadPartners() }
+    catch (e) { partnerNotice(partnerErrors[e.message] || e.message, true) }
+    finally { $('#adminPartnerSave').disabled = false }
+  })
+  $('#adminPartnerReset').addEventListener('click', resetPartner)
+  $('#adminPartnerDays').addEventListener('change', () => void loadPartners())
+  $('#adminPartnerList').addEventListener('click', event => {
+    const code = event.target.closest('[data-partner-edit]')?.dataset.partnerEdit, c = partnerCampaigns.find(c => c.code === code); if (!c) return
+    partnerEditing = c; $('#adminPartnerName').value = c.name; $('#adminPartnerCode').value = c.code; $('#adminPartnerCode').disabled = true
+    $('#adminPartnerOwner').innerHTML = `<option value="${escapeHtml(c.ownerId)}">${escapeHtml(c.ownerId)}</option>`; $('#adminPartnerOwner').disabled = true; $('#adminPartnerSearch').disabled = true
+    $('#adminPartnerReward').value = c.reward; $('#adminPartnerLimit').value = c.limit; $('#adminPartnerEnabled').checked = c.enabled
+    $('#adminPartnerExpiry').value = c.expiresAt ? new Date(c.expiresAt - new Date(c.expiresAt).getTimezoneOffset() * 60000).toISOString().slice(0, 16) : ''
+    $('#adminPartnerName').focus(); partnerNotice('Редагування. Код і акаунт залишаються незмінними.')
+  })
+  $('#adminPartnerSearch').addEventListener('input', () => {
+    clearTimeout(partnerSearchTimer); const request = ++partnerSearchGeneration
+    partnerSearchTimer = setTimeout(async () => {
+      try {
+        const result = await api(`/api/admin/game/players?q=${encodeURIComponent($('#adminPartnerSearch').value.trim())}`)
+        if (request !== partnerSearchGeneration || partnerEditing) return
+        $('#adminPartnerOwner').innerHTML = '<option value="">Обери гравця</option>' + (result.players || []).map(p => `<option value="${escapeHtml(p.accountId)}">${escapeHtml(p.nick || p.name || p.accountId)} · ${escapeHtml(p.accountId)}</option>`).join('')
+      } catch (e) { partnerNotice(e.message, true) }
+    }, 300)
+  })
 
   function roleName(role) {
     return role?.label || '—'
@@ -732,6 +793,7 @@
       }
       renderAll()
       showPanel()
+      if (activeAdminSection === 'partners') void loadPartners()
       setHeader('Захищена сесія', 'ready')
       void loadPlayerDirectory({ quiet: true })
       const ownProfileId = localGameAccountId()

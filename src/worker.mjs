@@ -1,5 +1,6 @@
 import { isWebAdPage, enableWebAds } from './web-ads.mjs'
 import { CaseBattleService, CaseBattleError, buildCaseBattleCatalog, caseBattleAccount } from './case-battle.mjs'
+import { PartnerService, PartnerError, partnerAccount } from './partners.mjs'
 
 const JSON_HEADERS = {
   'Content-Type': 'application/json; charset=utf-8',
@@ -612,6 +613,7 @@ function mobileCorsResponse(request, response) {
 }
 
 function rateLimitGroup(path) {
+  if (path === '/api/partners') return 'profile'
   if (path === '/api/case-battle') return 'caseBattle'
   if (path === '/api/admin/login' || path === '/api/admin/activate-invite') return 'adminLogin'
   if (path.startsWith('/api/admin/')) return 'admin'
@@ -1973,6 +1975,12 @@ export class PotuzhnoState {
       // These routes are reachable only through a Durable Object stub. The public
       // Worker never dispatches /__internal/* to this class.
       if (path === '/__internal/steam-session') return await this.internalSteamSession(request)
+      if (path === '/__internal/partner-account') return json(await partnerAccount(this.storage, await this.readBody(request, 8192), { isPayload, equalHash, levelXp: ADMIN_GAME_PLAYER_LEVEL_XP }))
+      if (path === '/__internal/partners') {
+        const body = await this.readBody(request, 8192)
+        const service = this.partnerServiceInstance()
+        return json(body.admin ? await service.admin(body) : await service.run(body, body.verifiedIdentity || null))
+      }
       if (path === '/__internal/case-battle-account') return json(await caseBattleAccount(this.storage, await this.readBody(request), { isPayload, equalHash }))
       if (path === '/__internal/arena-quota') return await this.internalArenaQuota(request)
       if (path === '/__internal/mobile-session') return await this.internalMobileSession(request)
@@ -1991,6 +1999,7 @@ export class PotuzhnoState {
       if (path === '/__internal/community-delete-account') return await this.internalCommunityDeleteAccount(request)
       if (path === '/api/profile/sync') return await this.profile(request)
       if (path === '/api/rewards') return await this.rewards(request)
+      if (path === '/api/partners') return await this.partners(request)
       if (path === '/api/arena') return await this.arenaQuota(request)
       if (path === '/api/public-profile') return await this.publicProfile(request)
       if (path === '/api/public-avatar') return await this.publicAvatar(request)
@@ -2014,6 +2023,7 @@ export class PotuzhnoState {
       if (path === '/api/catalog/market-prices') return await this.marketPrices(request)
       return json({ error: 'Маршрут API не знайдено.' }, 404)
     } catch (error) {
+      if (error instanceof PartnerError) return json({ error: error.code, code: error.code }, error.status)
       if (error instanceof CaseBattleError) return json({ error: error.message, code: error.code }, error.status)
       console.error('API error', path, error)
       return json({ error: 'Сервіс тимчасово недоступний. Повтори спробу.' }, 503)
@@ -2237,6 +2247,10 @@ export class PotuzhnoState {
     const referral = await this.processReferralProgressAfterSteamSave(steamId)
     const finalEntry = referral?.entry || saved.entry
     if (finalEntry && finalEntry !== saved.entry) await this.indexGameProfile(steamId, finalEntry, 'steam')
+    // Aggregate qualification is best effort and must never break saving.
+    if (await this.storage.get('partner:welcome:v1') || await this.storage.get('partner:tracked')) {
+      try { await this.partnerHub({ action: 'progress', verifiedIdentity: { accountId: steamId, accountType: 'steam' }, progressMeta: { ...referralProgress(finalEntry.payload), accountType: 'steam', createdAt: finalEntry.createdAt, tracked: true } }) } catch {}
+    }
     return json({
       updatedAt: finalEntry?.updatedAt || saved.updatedAt,
       revision: Math.max(1, Number(finalEntry?.revision) || saved.revision),
@@ -3582,6 +3596,47 @@ export class PotuzhnoState {
     }))
   }
 
+  partnerServiceInstance() {
+    if (!this.partnerService) this.partnerService = new PartnerService(this.storage, async (identity, operation) => {
+      const name = identity.accountType === 'steam' ? `steam-account:${identity.accountId}` : `profile:${identity.accountId}`
+      const stub = this.env.POTUZHNO_STATE.get(this.env.POTUZHNO_STATE.idFromName(name))
+      const response = await stub.fetch(new Request('https://internal/__internal/partner-account', {
+        method: 'POST', body: JSON.stringify({ ...identity, ...operation }),
+      }))
+      const data = await response.json()
+      if (!response.ok) throw new PartnerError(data.code || 'partner_unavailable', response.status)
+      return data
+    })
+    return this.partnerService
+  }
+
+  async alarm() { await this.partnerServiceInstance().cleanup() }
+
+  async partnerHub(body) {
+    const hub = this.env.POTUZHNO_STATE.get(this.env.POTUZHNO_STATE.idFromName('partner-program'))
+    return hub.fetch(new Request('https://internal/__internal/partners', { method: 'POST', body: JSON.stringify(body) }))
+  }
+
+  async partners(request) {
+    if (request.method !== 'POST') return json({ error: 'Method not allowed' }, 405)
+    let body
+    try { body = await this.readBody(request, 4096) } catch { return json({ error: 'partner_request', code: 'partner_request' }, 400) }
+    if (!['visit', 'status', 'claim'].includes(body?.action)) return json({ error: 'partner_request', code: 'partner_request' }, 400)
+    let verifiedIdentity = null
+    if (body.action !== 'visit') {
+      if (body.identity === 'steam') {
+        const steamId = await this.authenticatedSteamIdForCommunity(request)
+        if (!steamId) return json({ error: 'partner_auth', code: 'partner_auth' }, 401)
+        verifiedIdentity = { accountId: steamId, accountType: 'steam' }
+      } else if (body.identity === 'cloud' && ID.test(String(body.accountId || '')) && RECOVERY_CODE.test(String(body.recoveryCode || ''))) {
+        verifiedIdentity = { accountId: body.accountId, accountType: 'cloud', recoveryHash: await sha256(body.recoveryCode) }
+      } else return json({ error: 'partner_auth', code: 'partner_auth' }, 401)
+    }
+    // Explicit allowlist: never forward public admin/verifiedIdentity fields.
+    return this.partnerHub({ action: body.action, code: cleanText(body.code, 24), token: cleanText(body.token, 40), browserId: cleanText(body.browserId, 40),
+      days: Number(body.days), revision: Number(body.revision), verifiedIdentity })
+  }
+
   async caseBattle(request) {
     if (request.method !== 'POST') return json({ error: 'Method not allowed' }, 405)
     let body
@@ -4519,8 +4574,10 @@ export class PotuzhnoAdmin {
       if (path === '/api/admin/game/player' && request.method === 'GET') return await this.gamePlayer(request, actor)
       if (path === '/api/admin/game/catalog' && request.method === 'GET') return await this.gameCatalog(request, actor)
       if (path === '/api/admin/game/mutate' && request.method === 'POST') return await this.gameMutation(request, actor)
+      if (path === '/api/admin/partners') return await this.partners(request, actor)
       return json({ error: 'Маршрут адмін-панелі не знайдено.' }, 404)
     } catch (error) {
+      if (error instanceof PartnerError) return json({ error: error.code, code: error.code }, error.status)
       console.error('Admin API error', path, error)
       return json({ error: 'Адмін-панель тимчасово недоступна. Повтори спробу.' }, 503)
     }
@@ -4763,6 +4820,25 @@ export class PotuzhnoAdmin {
     } catch {
       return null
     }
+  }
+
+  async partners(request, actor) {
+    if (!adminGameCapabilities(actor).configure) return adminForbidden('Партнерами керує лише власник або повний адмін.')
+    if (!['GET', 'POST'].includes(request.method)) return json({ error: 'Method not allowed' }, 405)
+    let body = { action: 'list', days: Number(new URL(request.url).searchParams.get('days')) || 30 }
+    if (request.method === 'POST') {
+      try { body = await this.readBody(request, 4096) } catch { return json({ error: 'Некоректні дані партнера.' }, 400) }
+      if (body?.action !== 'save' || !isGameAccountId(String(body.ownerId || ''))) return json({ error: 'Вкажи ігровий акаунт партнера.' }, 400)
+      const profile = await this.profileAdminRequest(body.ownerId, { action: 'summary' })
+      if (!profile.ok) return json({ error: 'Ігровий акаунт не знайдено. Обери гравця зі списку.' }, 404)
+      body.auditId = randomHex(12)
+      await this.recordGameAudit(actor, body.ownerId, 'partner_attempt', `${body.auditId}: ${cleanText(body.code, 24)}, ${Number(body.reward)} PC, ліміт ${Number(body.limit)}, активний ${body.enabled === true}`)
+    }
+    const hub = this.env.POTUZHNO_STATE.get(this.env.POTUZHNO_STATE.idFromName('partner-program'))
+    const response = await hub.fetch(new Request('https://internal/__internal/partners', { method: 'POST', body: JSON.stringify({ ...body, admin: true }) }))
+    const data = await response.json()
+    if (response.ok && request.method === 'POST') await this.recordGameAudit(actor, body.ownerId, 'partner_save', `${body.auditId}: ${cleanText(body.code, 24)}`)
+    return json(data, response.status)
   }
 
   async gamePlayer(request, actor) {
@@ -5070,7 +5146,7 @@ async function stateForRequest(request, env, path) {
   if (path === '/api/profile/sync' && request.method === 'POST') {
     const body = await requestBodyForRouting(request)
     if (ID.test(String(body?.accountId || ''))) name = `profile:${body.accountId}`
-  } else if (path === '/api/rewards' || path === '/api/arena') {
+  } else if (path === '/api/rewards' || path === '/api/arena' || path === '/api/partners') {
     // Cloud profiles authenticate with their recovery code and can be routed
     // straight to their account object. Steam and Android sessions must stay
     // on their short-lived, authenticated session object.

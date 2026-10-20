@@ -364,3 +364,5 @@ button { cursor: pointer; }
   .game-controls, .player-stats, .skin-search-results, .admin-inventory, .player-directory-list { grid-template-columns: 1fr; }
   .admin-hero h1 { font-size: 44px; }
 }
+.admin-partner-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:22px}.admin-partner-card{padding:18px;background:#0d1420;border:1px solid #2a394c;border-radius:14px;min-width:0}.admin-partner-card p{font-size:11px;color:#9db1c7;overflow-wrap:anywhere}.admin-partner-card label{display:grid;gap:7px;font-size:11px}.admin-partner-card input{width:100%;min-width:0;padding:10px;border:1px solid #304055;background:#090e17;border-radius:8px;color:#dbeaf9;font-size:12px}.admin-partner-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:16px 0}.admin-partner-metrics span{font-size:10px;color:#a8bed6}.admin-partner-metrics b{display:block;font-size:22px;color:#eef5ff}#adminPartnerStatus{min-height:24px;margin:12px 0;color:#84dfbd;font-size:12px}#adminPartnerStatus.is-error{color:#ffb6b6}#adminPartnerOwner{margin-top:8px}
+@media(max-width:800px){.admin-partner-list{grid-template-columns:minmax(0,1fr)}}

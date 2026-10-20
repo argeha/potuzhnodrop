@@ -25,6 +25,11 @@ try {
   const sources = {
     'release.json': JSON.stringify({ id: '7.9.0-test', version: '7.9.0', releasedOn: '2026-10-12', changes: [] }),
     'index.html': '<!doctype html><title>Current client</title>',
+    'admin.html': '<!doctype html><title>Private admin</title>',
+    'js/admin.js': '/* authenticated admin controller */',
+    'css/admin.css': '/* admin layout */',
+    'js/partners.js': '/* partner dashboard */',
+    'locales/partners.mjs': 'export const partnerMessages = [];',
     'js/app.js': '/* current inventory, PASS and arena client */',
     'js/case-battle.js': '/* server-owned case battle controller */',
     'js/ads.js': '/* guarded website-only advertising */',
