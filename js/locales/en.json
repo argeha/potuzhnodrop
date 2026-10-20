@@ -1,4 +1,8 @@
 {
+  "Розлом без переривань": "Uninterrupted Rift rounds",
+  "Фонові оновлення більше не прибирають активну мінігру. Руна залишається в межах поля, спроба триває 15 секунд, нагорода видається один раз. Мінус у списку ударів означає шкоду Розлому, а не списання PC. Нагороди та денний ліміт не змінені.": "Background updates no longer remove an active minigame. The rune stays inside the arena, attempts last 15 seconds and rewards are granted once. Minus values in the hit list mean damage to the Rift, not a PC deduction. Rewards and the daily limit are unchanged.",
+  "15 секунд на спробу. Удари зменшують силу Розлому, а не твій баланс.": "15 seconds per attempt. Hits reduce the Rift’s power, not your balance.",
+  "ШКОДА РОЗЛОМУ": "DAMAGE TO THE RIFT",
   "Охайні розміри та шапка": "Refined layout and header",
   "Шапка вміщує аватар і кнопки з відступом від краю. На вужчих екранах усі режими доступні в меню. Royale став компактнішим: менше порожнього місця, зручніший розмір колеса й читабельніші підписи. Стиль, режими, шанси та збереження не змінені.": "The header fits the avatar and controls with space at the edge. All modes remain available in the menu on narrower screens. Royale is more compact, with less empty space, a better-sized wheel and clearer labels. Style, modes, odds and saves are unchanged.",
   "Раунд завершено. Створи або обери нову кімнату.": "Round finished. Create or choose a new room.",

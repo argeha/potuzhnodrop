@@ -2942,7 +2942,10 @@ function renderHalloweenTreat(state, status) {
 
 function renderHalloweenEvent() {
   const root = document.getElementById('halloweenEvent');
-  if (!root) return;
+  // Community polling also renders this parent. Guarding only the nested
+  // renderMidnightRift() left its live target detached until the timer expired.
+  // Finish renders the latest snapshot once the round is over.
+  if (!root || midnightRiftRun?.active) return;
   const status = getHalloweenEventStatus();
   if (!status.active || !gameState) {
     root.innerHTML = '';
@@ -3310,14 +3313,20 @@ function renderMidnightRift() {
     : '<span class="is-empty">Розлом ще не торкнувся жоден мисливець.</span>';
   const disabled = status.preview || !status.scheduledActive || rift.defeated || runs >= MIDNIGHT_RIFT_MAX_RUNS;
   const action = status.preview ? 'Лише перегляд' : rift.defeated ? 'Розлом закрито до завтра' : runs >= MIDNIGHT_RIFT_MAX_RUNS ? 'Твої удари на сьогодні вичерпано' : 'Увійти в Розлом';
-  root.innerHTML = `<article class="midnight-rift" aria-label="Розлом опівночі"><div class="midnight-rift-art" aria-hidden="true"></div><div class="midnight-rift-shade" aria-hidden="true"></div><header class="midnight-rift-head"><div><p><i class="fa-solid fa-circle-exclamation"></i> СПІЛЬНА ТРИВОГА · УСІ ГРАВЦІ</p><h2>РОЗЛОМ ОПІВНОЧІ</h2><span>15 секунд на руну. Кожен влучний сигнал зменшує спільну силу Розлому.</span></div><div class="midnight-rift-count"><span>ТВОЇ СПРОБИ</span><strong>${runs} <small>/ ${MIDNIGHT_RIFT_MAX_RUNS}</small></strong><em>${rift.hits.toLocaleString('uk-UA')} ударів міста</em></div></header><div class="midnight-rift-core"><div class="midnight-rift-entity"><span>THE 13TH SIGNAL</span><b>${rift.defeated ? 'ЗАКРИТИЙ' : 'АКТИВНИЙ'}</b><small>${rift.defeated ? 'Місто витримало цю ніч.' : 'Вартовий туману чекає на спільний удар.'}</small></div><div class="midnight-rift-health"><div><span>СТАБІЛЬНІСТЬ РОЗЛОМУ</span><b>${rift.health.toLocaleString('uk-UA')} <small>/ ${rift.maxHealth.toLocaleString('uk-UA')}</small></b></div><div class="midnight-rift-health-track"><i style="width:${healthPercent}%"></i></div><em>${100 - healthPercent}% очищено спільнотою</em></div><div class="midnight-rift-game" id="midnightRiftGame"><div class="midnight-rift-game-copy"><i class="fa-solid fa-wand-magic-sparkles"></i><b>СТАБІЛІЗУЙ РУНИ</b><span>Злови якомога більше рухомих знаків за 15 секунд.</span></div><button type="button" class="midnight-rift-start" data-rift-start ${disabled ? 'disabled' : ''}><i class="fa-solid fa-play"></i>${action}<small>${status.preview ? 'Нагороди та шкода вимкнені' : 'Нагорода: гарбузові монетки + XP'}</small></button></div></div><footer class="midnight-rift-foot"><div><b><i class="fa-solid fa-satellite-dish"></i> ОСТАННІ УДАРИ</b>${recent}</div><p><i class="fa-solid fa-shield-heart"></i> Це кооперативна skill-активність без ставок і без реальних призів.</p></footer></article>`;
+  root.innerHTML = `<article class="midnight-rift" aria-label="Розлом опівночі"><div class="midnight-rift-art" aria-hidden="true"></div><div class="midnight-rift-shade" aria-hidden="true"></div><header class="midnight-rift-head"><div><p><i class="fa-solid fa-circle-exclamation"></i> СПІЛЬНА ТРИВОГА · УСІ ГРАВЦІ</p><h2>РОЗЛОМ ОПІВНОЧІ</h2><span>15 секунд на спробу. Удари зменшують силу Розлому, а не твій баланс.</span></div><div class="midnight-rift-count"><span>ТВОЇ СПРОБИ</span><strong>${runs} <small>/ ${MIDNIGHT_RIFT_MAX_RUNS}</small></strong><em>${rift.hits.toLocaleString('uk-UA')} ударів міста</em></div></header><div class="midnight-rift-core"><div class="midnight-rift-entity"><span>THE 13TH SIGNAL</span><b>${rift.defeated ? 'ЗАКРИТИЙ' : 'АКТИВНИЙ'}</b><small>${rift.defeated ? 'Місто витримало цю ніч.' : 'Вартовий туману чекає на спільний удар.'}</small></div><div class="midnight-rift-health"><div><span>СТАБІЛЬНІСТЬ РОЗЛОМУ</span><b>${rift.health.toLocaleString('uk-UA')} <small>/ ${rift.maxHealth.toLocaleString('uk-UA')}</small></b></div><div class="midnight-rift-health-track"><i style="width:${healthPercent}%"></i></div><em>${100 - healthPercent}% очищено спільнотою</em></div><div class="midnight-rift-game" id="midnightRiftGame"><div class="midnight-rift-game-copy"><i class="fa-solid fa-wand-magic-sparkles"></i><b>СТАБІЛІЗУЙ РУНИ</b><span>Злови якомога більше рухомих знаків за 15 секунд.</span></div><button type="button" class="midnight-rift-start" data-rift-start ${disabled ? 'disabled' : ''}><i class="fa-solid fa-play"></i>${action}<small>${status.preview ? 'Нагороди та шкода вимкнені' : 'Нагорода: гарбузові монетки + XP'}</small></button></div></div><footer class="midnight-rift-foot"><div><b><i class="fa-solid fa-satellite-dish"></i> ШКОДА РОЗЛОМУ</b>${recent}</div><p><i class="fa-solid fa-shield-heart"></i> Це кооперативна skill-активність без ставок і без реальних призів.</p></footer></article>`;
   root.querySelector('[data-rift-start]')?.addEventListener('click', startMidnightRift);
 }
 
 function positionMidnightRiftTarget(target) {
   if (!target) return;
-  target.style.left = `${8 + Math.random() * 76}%`;
-  target.style.top = `${12 + Math.random() * 68}%`;
+  const stage = target.parentElement;
+  if (!stage) return;
+  const halfWidth = (target.offsetWidth || 66) / 2;
+  const halfHeight = (target.offsetHeight || 66) / 2;
+  const minX = halfWidth + 10;
+  const minY = halfHeight + 42; // Keep the whole rune below the timer/score.
+  target.style.left = `${minX + Math.random() * Math.max(0, stage.clientWidth - minX * 2)}px`;
+  target.style.top = `${minY + Math.random() * Math.max(0, stage.clientHeight - minY - halfHeight - 10)}px`;
   target.style.transform = `translate(-50%,-50%) rotate(${Math.round(-18 + Math.random() * 36)}deg)`;
 }
 
@@ -3335,14 +3344,18 @@ function startMidnightRift() {
   if (!stage) return;
   const run = { active: true, score: 0, startedAt: Date.now(), interval: null, timeout: null };
   midnightRiftRun = run;
+  stage.classList.add('is-playing');
   stage.innerHTML = `<div class="midnight-rift-hud"><span>ЧАС <b id="riftTime">15.0</b></span><span>РУНИ <b id="riftScore">0</b></span></div><button type="button" class="midnight-rift-target" id="midnightRiftTarget" aria-label="Спіймати руну"><i class="fa-solid fa-ankh"></i><span>СПІЙМАТИ</span></button>`;
   const target = document.getElementById('midnightRiftTarget');
   const score = document.getElementById('riftScore');
   const time = document.getElementById('riftTime');
   const finish = () => finishMidnightRift(run);
   positionMidnightRiftTarget(target);
-  target?.addEventListener('click', () => {
+  target?.addEventListener('click', event => {
+    event.preventDefault();
+    event.stopPropagation();
     if (!run.active) return;
+    if (Date.now() - run.startedAt >= MIDNIGHT_RIFT_RUN_MS) return finish();
     run.score += 1;
     if (score) score.textContent = String(run.score);
     positionMidnightRiftTarget(target);
@@ -4824,7 +4837,7 @@ function hasAppUpdate() {
 }
 
 function getAppReloadBlocker() {
-  if (isInventoryMutationBusy() || isCaseOpening || isFreeCaseOpening || targetArenaSession || targetArenaStartPending) return 'Спочатку заверши поточний раунд. Оновлення не перериватиме гру.';
+  if (isInventoryMutationBusy() || isCaseOpening || isFreeCaseOpening || targetArenaSession || targetArenaStartPending || midnightRiftRun?.active) return 'Спочатку заверши поточний раунд. Оновлення не перериватиме гру.';
   if (localProgressSaveError) return 'Останні зміни не записано локально. Не перезавантажуй вкладку.';
   if (steamAccountBootstrapPromise || progressManualSaveInFlight || progressCloudBusy || steamAccountRemoteRefreshInFlight
       || (hasSteamIdentity() && (steamAccountAutoSyncDirty || steamAccountAutoSyncInFlight || steamAccountAutoSyncLastError))

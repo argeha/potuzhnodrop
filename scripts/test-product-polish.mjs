@@ -51,7 +51,7 @@ const ctx = vm.createContext({
   currentUser: { balance: 4.01, steamId: '' }, account: {}, gameState: {}, userInventory: [],
   hasSteamIdentity: () => Boolean(ctx.currentUser.steamId), hasReadySteamAccount: () => ctx.steamReady,
   isCloudProfile: value => Boolean(value?.id), isInventoryMutationBusy: () => ctx.busy,
-  busy: false, steamReady: false, isCaseOpening: false, isFreeCaseOpening: false, targetArenaSession: null, targetArenaStartPending: false,
+  busy: false, steamReady: false, isCaseOpening: false, isFreeCaseOpening: false, targetArenaSession: null, targetArenaStartPending: false, midnightRiftRun: null,
   cloudAutoSyncStarted: false, cloudAutoSyncDirty: false, cloudAutoSyncInFlight: false, cloudAutoSyncLastError: '', cloudAutoSyncLastAt: 0,
   steamAccountAutoSyncDirty: false, steamAccountAutoSyncInFlight: false, steamAccountAutoSyncPending: false,
   steamAccountAutoSyncVersion: 0, steamAccountAutoSyncLastError: '', steamAccountAutoSyncLastAt: 0,
@@ -165,6 +165,10 @@ for (const flag of ['busy', 'isCaseOpening', 'isFreeCaseOpening', 'targetArenaSe
   ctx[flag] = false;
 }
 assert.equal(reloads, 0);
+ctx.midnightRiftRun = { active: true };
+assert.ok(ctx.getAppReloadBlocker(), 'An active Rift round blocks update reloads too');
+assert.equal(ctx.reloadAppForUpdate(), false);
+ctx.midnightRiftRun = null;
 assert.equal(ctx.reloadAppForUpdate(), true);
 assert.equal(reloads, 1);
 ctx.dismissAppUpdateNotice();

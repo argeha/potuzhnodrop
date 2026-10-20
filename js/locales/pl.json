@@ -1,4 +1,8 @@
 {
+  "Розлом без переривань": "Szczelina bez przerw",
+  "Фонові оновлення більше не прибирають активну мінігру. Руна залишається в межах поля, спроба триває 15 секунд, нагорода видається один раз. Мінус у списку ударів означає шкоду Розлому, а не списання PC. Нагороди та денний ліміт не змінені.": "Aktualizacje w tle nie usuwają już aktywnej minigry. Runa pozostaje w polu gry, próba trwa 15 sekund, a nagroda jest przyznawana raz. Minus na liście trafień oznacza obrażenia Szczeliny, nie odjęcie PC. Nagrody i limit dzienny pozostają bez zmian.",
+  "15 секунд на спробу. Удари зменшують силу Розлому, а не твій баланс.": "15 sekund na próbę. Trafienia zmniejszają moc Szczeliny, nie Twoje saldo.",
+  "ШКОДА РОЗЛОМУ": "OBRAŻENIA SZCZELINY",
   "Охайні розміри та шапка": "Dopracowany układ i nagłówek",
   "Шапка вміщує аватар і кнопки з відступом від краю. На вужчих екранах усі режими доступні в меню. Royale став компактнішим: менше порожнього місця, зручніший розмір колеса й читабельніші підписи. Стиль, режими, шанси та збереження не змінені.": "Nagłówek mieści awatar i przyciski z odstępem od krawędzi. Na węższych ekranach wszystkie tryby są dostępne w menu. Royale jest bardziej zwarty: mniej pustej przestrzeni, lepszy rozmiar koła i czytelniejsze opisy. Styl, tryby, szanse i zapisy pozostają bez zmian.",
   "Раунд завершено. Створи або обери нову кімнату.": "Runda zakończona. Utwórz lub wybierz nowy pokój.",

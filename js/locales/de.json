@@ -1,4 +1,8 @@
 {
+  "Розлом без переривань": "Riss ohne Unterbrechungen",
+  "Фонові оновлення більше не прибирають активну мінігру. Руна залишається в межах поля, спроба триває 15 секунд, нагорода видається один раз. Мінус у списку ударів означає шкоду Розлому, а не списання PC. Нагороди та денний ліміт не змінені.": "Hintergrundaktualisierungen entfernen kein laufendes Minispiel mehr. Die Rune bleibt im Spielfeld, Versuche dauern 15 Sekunden und Belohnungen werden einmal vergeben. Minuswerte in der Trefferliste bedeuten Schaden am Riss, keinen PC-Abzug. Belohnungen und Tageslimit bleiben unverändert.",
+  "15 секунд на спробу. Удари зменшують силу Розлому, а не твій баланс.": "15 Sekunden pro Versuch. Treffer verringern die Kraft des Risses, nicht dein Guthaben.",
+  "ШКОДА РОЗЛОМУ": "SCHADEN AM RISS",
   "Охайні розміри та шапка": "Überarbeitetes Layout und Kopfzeile",
   "Шапка вміщує аватар і кнопки з відступом від краю. На вужчих екранах усі режими доступні в меню. Royale став компактнішим: менше порожнього місця, зручніший розмір колеса й читабельніші підписи. Стиль, режими, шанси та збереження не змінені.": "Die Kopfzeile bietet Platz für Avatar und Bedienelemente mit Abstand zum Rand. Auf schmaleren Bildschirmen bleiben alle Modi im Menü erreichbar. Royale ist kompakter: weniger Leerraum, ein besser dimensioniertes Rad und lesbarere Beschriftungen. Stil, Modi, Chancen und Spielstände bleiben unverändert.",
   "Раунд завершено. Створи або обери нову кімнату.": "Runde beendet. Erstelle oder wähle einen neuen Raum.",

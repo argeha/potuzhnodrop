@@ -1,4 +1,8 @@
 {
+  "Розлом без переривань": "Grieta sin interrupciones",
+  "Фонові оновлення більше не прибирають активну мінігру. Руна залишається в межах поля, спроба триває 15 секунд, нагорода видається один раз. Мінус у списку ударів означає шкоду Розлому, а не списання PC. Нагороди та денний ліміт не змінені.": "Las actualizaciones en segundo plano ya no eliminan una minipartida activa. La runa permanece dentro del campo, los intentos duran 15 segundos y la recompensa se concede una sola vez. Los valores negativos de los golpes indican daño a la Grieta, no una deducción de PC. Las recompensas y el límite diario no cambian.",
+  "15 секунд на спробу. Удари зменшують силу Розлому, а не твій баланс.": "15 segundos por intento. Los golpes reducen el poder de la Grieta, no tu saldo.",
+  "ШКОДА РОЗЛОМУ": "DAÑO A LA GRIETA",
   "Охайні розміри та шапка": "Diseño y cabecera mejorados",
   "Шапка вміщує аватар і кнопки з відступом від краю. На вужчих екранах усі режими доступні в меню. Royale став компактнішим: менше порожнього місця, зручніший розмір колеса й читабельніші підписи. Стиль, режими, шанси та збереження не змінені.": "La cabecera encaja el avatar y los controles con margen en el borde. En pantallas estrechas, todos los modos siguen en el menú. Royale es más compacto: menos espacio vacío, rueda mejor dimensionada y etiquetas más claras. El estilo, los modos, las probabilidades y los datos guardados no cambian.",
   "Раунд завершено. Створи або обери нову кімнату.": "Ronda terminada. Crea o elige una nueva sala.",
