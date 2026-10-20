@@ -8,6 +8,7 @@ const f = createPartnerFixture(), owner = await f.player('QA · Sabina');
 const hub = (body) => f.internal('partner-program', '/__internal/partners', body);
 await hub({ admin: true, action: 'save', code: 'SABINA', name: 'Сабіна · тестовий партнер', ownerId: owner.id, reward: 50, limit: 1000, enabled: true, expiresAt: Date.now() + 30 * 86400000 });
 const recruit = await f.player('QA · Новачок');
+await hub({ admin: true, action: 'save', kind: 'promo', code: 'VIEWERS2500', name: 'Для всіх глядачів', ownerId: '', reward: 2500, limit: 50, enabled: true, expiresAt: Date.now() + 30 * 86400000 });
 for (let i = 0; i < 4; i++) {
   const visitor = await hub({ action: 'visit', code: 'SABINA', browserId: randomUUID() });
   const p = await f.player(`QA · ${i}`);

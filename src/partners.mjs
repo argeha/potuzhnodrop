@@ -4,6 +4,10 @@ const DAY = 86400000, UUID = /^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/i;
 export const partnerCode = value => /^[A-Z][A-Z0-9_-]{2,23}$/.test(String(value || '').toUpperCase()) ? String(value).toUpperCase() : '';
 const accountId = value => /^\d{17}$/.test(value) || UUID.test(value);
 const day = now => new Date(now).toISOString().slice(0, 10);
+const pc = value => Math.round(Number(value) * 100) / 100;
+export const validPartnerReward = value => typeof value === 'number' && Number.isFinite(value) && value >= .01 && value <= 10000000 && Math.abs(value * 100 - Math.round(value * 100)) < .000001;
+const kindOf = c => c?.kind === 'promo' ? 'promo' : 'partner';
+const claimKey = (c, id) => kindOf(c) === 'promo' ? `partner:promo-claim:${c.code}:${id}` : `partner:claim:${id}`;
 const safeName = value => String(value || '').replace(/[\u0000-\u001f]/g, '').trim().slice(0, 60);
 const hash = async value => [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(value)))].map(v => v.toString(16).padStart(2, '0')).join('');
 export class PartnerError extends Error {
@@ -11,8 +15,9 @@ export class PartnerError extends Error {
 }
 function requireValue(condition, code, status = 400) { if (!condition) throw new PartnerError(code, status); }
 function available(c, now) { return c?.enabled && (!c.expiresAt || c.expiresAt > now) && c.reserved < c.limit; }
-function eligible(meta, c, now) { return meta.accountType === 'steam' && meta.createdAt >= c.createdAt && now - meta.createdAt <= 7 * DAY; }
-function publicCampaign(c) { return { code: c.code, name: c.name, reward: c.reward, enabled: c.enabled, expiresAt: c.expiresAt, limit: c.limit, remaining: Math.max(0, c.limit - c.reserved), createdAt: c.createdAt }; }
+function eligible(meta, c, now) { return meta.accountType === 'steam' && (kindOf(c) === 'promo' || (meta.createdAt >= c.createdAt && now - meta.createdAt <= 7 * DAY)); }
+// Caps and deadlines are administrative controls, not public offer copy.
+function publicCampaign(c) { return { kind: kindOf(c), code: c.code, name: c.name, reward: c.reward, enabled: c.enabled, available: available(c, Date.now()) }; }
 const blank = () => ({ visits: 0, browsers: Array(64).fill(0), accounts: 0, activations: 0, issued: 0, level3: 0 });
 // Fixed-memory HyperLogLog: approximate browsers, never represented as people.
 function sketchAdd(registers, digest) {
@@ -39,7 +44,8 @@ export async function partnerAccount(storage, body, helpers) {
     if (body.action === 'track') { await tx.put('partner:tracked', true); return meta; }
     if (body.action === 'read') return meta;
     requireValue(body.action === 'credit' && body.accountType === 'steam' && partnerCode(body.code) && UUID.test(body.claimId), 'partner_request');
-    const receiptKey = 'partner:welcome:v1';
+    requireValue(!body.kind || ['promo', 'partner'].includes(body.kind), 'partner_request');
+    const receiptKey = body.kind === 'promo' ? `partner:promo:${body.code}` : 'partner:welcome:v1';
     const receipt = await tx.get(receiptKey);
     if (receipt) {
       requireValue(receipt.claimId === body.claimId && receipt.code === body.code, 'partner_used', 409);
@@ -48,14 +54,14 @@ export async function partnerAccount(storage, body, helpers) {
     requireValue(!body.paid, 'partner_used', 409);
     requireValue(!entry.caseBattleLock && !entry.payload.gameState?.royaleLiveTicket, 'partner_round_active', 409);
     requireValue(Number.isSafeInteger(body.revision) && body.revision === Number(entry.revision), 'partner_revision', 409);
-    requireValue(Number.isInteger(body.reward) && body.reward >= 1 && body.reward <= 1000, 'partner_request');
-    requireValue(Number(entry.payload.balance) + body.reward <= 10000000, 'partner_balance', 409);
-    entry.payload.balance = Math.round((Number(entry.payload.balance) + body.reward) * 100) / 100;
+    requireValue(validPartnerReward(body.reward), 'partner_request');
+    requireValue(Math.round(Number(entry.payload.balance) * 100) + Math.round(body.reward * 100) <= 1000000000, 'partner_balance', 409);
+    entry.payload.balance = pc(Number(entry.payload.balance) + body.reward);
     entry.revision = Number(entry.revision) + 1; entry.updatedAt = Date.now();
     requireValue(helpers.isPayload(entry.payload), 'partner_profile_size', 413);
     await tx.put(key, entry);
     await tx.put(receiptKey, { claimId: body.claimId, code: body.code, reward: body.reward, at: entry.updatedAt });
-    await tx.put('partner:tracked', true);
+    if (body.kind !== 'promo') await tx.put('partner:tracked', true);
     return { credited: true, reward: body.reward, profile: profile() };
   });
 }
@@ -86,9 +92,9 @@ export class PartnerService {
       return { campaigns: await Promise.all(campaigns.map(async c => ({ ...c, stats: await this.report(c.code, body.days) }))) };
     }
     requireValue(body.action === 'save', 'partner_request');
-    const code = partnerCode(body.code), name = safeName(body.name), ownerId = String(body.ownerId || '');
-    requireValue(code && name && accountId(ownerId), 'partner_fields');
-    requireValue(Number.isInteger(body.reward) && body.reward >= 1 && body.reward <= 1000 && Number.isInteger(body.limit) && body.limit >= 1 && body.limit <= 100000, 'partner_fields');
+    const code = partnerCode(body.code), name = safeName(body.name), ownerId = String(body.ownerId || ''), kind = body.kind || 'partner';
+    requireValue(['partner', 'promo'].includes(kind) && code && name && (accountId(ownerId) || (kind === 'promo' && !ownerId)), 'partner_fields');
+    requireValue(validPartnerReward(body.reward) && Number.isInteger(body.limit) && body.limit >= 1 && body.limit <= 100000, 'partner_fields');
     requireValue(typeof body.enabled === 'boolean' && Number.isSafeInteger(body.expiresAt) && body.expiresAt >= 0 && (!body.expiresAt || body.expiresAt > this.now()), 'partner_fields');
     // Account existence is checked by the admin dispatcher before this method.
     const campaign = await this.storage.transaction(async tx => {
@@ -96,8 +102,9 @@ export class PartnerService {
       requireValue(old ? Number(body.expectedUpdatedAt) === old.updatedAt : !body.expectedUpdatedAt, 'partner_edit_conflict', 409);
       requireValue(old || list.length < 100, 'partner_campaign_limit', 409);
       requireValue(!old || old.ownerId === ownerId, 'partner_owner_immutable', 409);
+      requireValue(!old || kindOf(old) === kind, 'partner_kind_immutable', 409);
       requireValue(!old || body.limit >= old.reserved, 'partner_limit_reserved', 409);
-      const next = { code, name, ownerId, reward: body.reward, limit: body.limit, expiresAt: body.expiresAt, enabled: body.enabled,
+      const next = { kind, code, name, ownerId, reward: pc(body.reward), limit: body.limit, expiresAt: body.expiresAt, enabled: body.enabled,
         createdAt: old?.createdAt || this.now(), updatedAt: Math.max(this.now(), (old?.updatedAt || 0) + 1), reserved: old?.reserved || 0, auditId: body.auditId };
       await tx.put('partner:campaigns', old ? list.map(c => c.code === code ? next : c) : [...list, next]);
       return next;
@@ -115,13 +122,14 @@ export class PartnerService {
       result.browsers = result.browsers.map((v, j) => Math.max(v, item.browsers[j] || 0));
     }
     return { visits: result.visits, uniqueBrowsers: Math.min(result.visits, partnerBrowserEstimate(result.browsers)), accounts: result.accounts,
-      activations: result.activations, issued: result.issued, level3: result.level3, days, from: start, to: this.now(), timezone: 'UTC', approximate: true };
+      activations: result.activations, issued: pc(result.issued), level3: result.level3, days, from: start, to: this.now(), timezone: 'UTC', approximate: true };
   }
   async visit(body) {
     const code = partnerCode(body.code);
     requireValue(code && UUID.test(String(body.browserId || '')), 'partner_request');
     const campaigns = await this.campaigns(), campaign = campaigns.find(c => c.code === code);
     requireValue(available(campaign, this.now()), 'partner_unavailable', 404);
+    if (kindOf(campaign) === 'promo') return { campaign: publicCampaign(campaign), expiresAt: Math.min(campaign.expiresAt || this.now() + 30 * DAY, this.now() + 30 * DAY) };
     const digest = await hash(body.browserId), key = `partner:visit:${digest}`;
     const visit = await this.storage.transaction(async tx => {
       let current = await tx.get(key);
@@ -146,7 +154,7 @@ export class PartnerService {
     if (!visit || visit.token !== body.token || visit.expiresAt <= this.now()) return null;
     const campaign = (await this.campaigns()).find(c => c.code === visit.code);
     // A referral click cannot turn an established account into a new recruit.
-    if (!campaign || !eligible(meta, campaign, this.now()) || meta.createdAt < visit.createdAt - 300000 || campaign.ownerId === identity.accountId) return null;
+    if (!campaign || kindOf(campaign) !== 'partner' || !eligible(meta, campaign, this.now()) || meta.createdAt < visit.createdAt - 300000 || campaign.ownerId === identity.accountId) return null;
     return this.storage.transaction(async tx => {
       const key = `partner:source:${identity.accountId}`, existing = await tx.get(key);
       if (existing) return existing;
@@ -176,40 +184,42 @@ export class PartnerService {
     if (body.action === 'progress') return { ok: true };
     if (body.action === 'status') {
       const campaigns = await this.campaigns(), source = await this.storage.get(`partner:source:${identity.accountId}`);
-      const receipt = await this.storage.get(`partner:claim:${identity.accountId}`);
-      const selected = campaigns.find(c => c.code === (source?.code || partnerCode(body.code)));
+      const selected = campaigns.find(c => c.code === partnerCode(body.code));
+      const receipt = await this.storage.get(selected ? claimKey(selected, identity.accountId) : `partner:claim:${identity.accountId}`);
       return { campaigns: await Promise.all(campaigns.filter(c => c.ownerId === identity.accountId).map(async c => ({ ...publicCampaign(c), stats: await this.report(c.code, body.days) }))),
-        source: source?.code || '', claimed: receipt?.status === 'paid', pending: receipt?.status === 'pending',
-        campaign: selected ? { ...publicCampaign(selected), reward: receipt?.code === selected.code ? receipt.reward : selected.reward } : null, eligible: !!selected && eligible(meta, selected, this.now()) && selected.ownerId !== identity.accountId };
+        code: selected?.code || partnerCode(body.code), source: source?.code || '', claimed: !!selected && receipt?.status === 'paid', pending: !!selected && receipt?.status === 'pending',
+        campaign: selected ? { ...publicCampaign(selected), reward: receipt?.code === selected.code ? receipt.reward : selected.reward } : null, eligible: !!selected && eligible(meta, selected, this.now()) && (kindOf(selected) === 'promo' || selected.ownerId !== identity.accountId) };
     }
     requireValue(body.action === 'claim' && identity.accountType === 'steam', 'partner_steam_required', 403);
     const code = partnerCode(body.code); requireValue(code, 'partner_request');
     const claim = await this.storage.transaction(async tx => {
-      const key = `partner:claim:${identity.accountId}`, old = await tx.get(key);
-      if (old) { requireValue(old.code === code, 'partner_used', 409); return old; }
       const list = await tx.get('partner:campaigns') || [], campaign = list.find(c => c.code === code);
+      const kind = kindOf(campaign), key = claimKey({ kind, code }, identity.accountId), old = await tx.get(key);
+      if (old) { requireValue(old.code === code, 'partner_used', 409); return { ...old, kind }; }
       requireValue(available(campaign, this.now()), 'partner_unavailable', 409);
       requireValue(eligible(meta, campaign, this.now()), 'partner_new_only', 409);
-      requireValue(campaign.ownerId !== identity.accountId, 'partner_self', 409);
-      const sourceKey = `partner:source:${identity.accountId}`, source = await tx.get(sourceKey);
-      requireValue(!source || source.code === code, 'partner_source_locked', 409);
-      if (!source) {
-        await tx.put(sourceKey, { code, at: this.now(), level3: false });
-        await this.metric(tx, code, v => v.accounts++);
+      if (kind === 'partner') {
+        requireValue(campaign.ownerId !== identity.accountId, 'partner_self', 409);
+        const sourceKey = `partner:source:${identity.accountId}`, source = await tx.get(sourceKey);
+        requireValue(!source || source.code === code, 'partner_source_locked', 409);
+        if (!source) {
+          await tx.put(sourceKey, { code, at: this.now(), level3: false });
+          await this.metric(tx, code, v => v.accounts++);
+        }
       }
-      const next = { claimId: crypto.randomUUID(), code, reward: campaign.reward, status: 'pending', at: this.now() };
+      const next = { kind, claimId: crypto.randomUUID(), code, reward: campaign.reward, status: 'pending', at: this.now() };
       // Reservations count toward the cap. Never release on a network timeout:
       // the wallet may already have credited; the same receipt recovers safely.
       campaign.reserved++; await tx.put('partner:campaigns', list); await tx.put(key, next); return next;
     });
-    const credit = await this.wallet(identity, { action: 'credit', code, claimId: claim.claimId, reward: claim.reward, revision: body.revision, paid: claim.status === 'paid' });
+    const credit = await this.wallet(identity, { action: 'credit', kind: claim.kind, code, claimId: claim.claimId, reward: claim.reward, revision: body.revision, paid: claim.status === 'paid' });
     await this.storage.transaction(async tx => {
-      const key = `partner:claim:${identity.accountId}`, current = await tx.get(key);
+      const key = claimKey(claim, identity.accountId), current = await tx.get(key);
       if (current.status === 'paid') return;
       current.status = 'paid'; current.paidAt = this.now(); await tx.put(key, current);
-      await this.metric(tx, code, v => { v.activations++; v.issued += claim.reward; });
+      await this.metric(tx, code, v => { v.activations++; v.issued = pc(v.issued + claim.reward); });
     });
     await this.progress(identity, meta);
-    return { ...credit, claimed: true, code };
+    return { ...credit, claimed: true, code, kind: claim.kind };
   }
 }

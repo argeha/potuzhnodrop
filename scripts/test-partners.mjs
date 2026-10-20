@@ -3,7 +3,7 @@ import { randomBytes, randomUUID, createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 import worker, { PotuzhnoState, PotuzhnoAdmin } from '../src/worker.mjs';
-import { PartnerService, partnerBrowserEstimate } from '../src/partners.mjs';
+import { PartnerService, partnerBrowserEstimate, validPartnerReward } from '../src/partners.mjs';
 
 export class PartnerMemoryStorage {
   values = new Map(); queue = Promise.resolve(); alarm = 0;
@@ -86,7 +86,9 @@ async function tests() {
     assert.equal((await p(null, 'visit', { code: 'OTHER', browserId: visit.browserId })).campaign.code, 'SABINA');
     now += 1000;
     const recruit = await f.player('Recruit'), stranger = await f.player('Unrelated'), cloud = await f.player('Cloud partner', 'cloud');
-    const status = await p(recruit, 'status', visit); assert.equal(status.source, 'SABINA'); assert.equal(status.eligible, true); assert.equal(status.campaigns.length, 0);
+    const status = await p(recruit, 'status', { ...visit, code: 'SABINA' }); assert.equal(status.source, 'SABINA'); assert.equal(status.eligible, true); assert.equal(status.campaigns.length, 0);
+    const emptyStatus = await p(recruit, 'status'); assert.equal(emptyStatus.campaign, null, 'Historical attribution is not an offer in an empty field'); assert.equal(emptyStatus.code, '');
+    for (const key of ['remaining', 'limit', 'expiresAt']) assert.ok(!Object.hasOwn(status.campaign, key), 'Public offers do not expose administrative caps/deadlines');
     assert.equal((await p(recruit, 'claim', { code: 'OTHER', revision: 1 })).code, 'partner_source_locked');
     assert.equal((await p(cloud, 'claim', { code: 'SABINA', revision: 1 })).code, 'partner_steam_required');
     const cloudCampaign = await save('CLOUD', { ownerId: cloud.id }); assert.equal(cloudCampaign.status, 200);
@@ -136,6 +138,48 @@ async function tests() {
     assert.equal((await p(null, 'visit', { code: 'SABINA', browserId: randomUUID() })).code, 'partner_unavailable');
     assert.equal((await f.request('/api/partners', { action: 'visit' }, '', { Origin: 'https://evil.invalid' })).status, 403);
     const audit = await f.request('/api/admin/audit', null, admin); assert.ok(audit.audit.some(e => e.action === 'game_partner_save'));
+    // General promo codes: old viewers qualify, each code has its own receipt.
+    const promoSave = (code, extra = {}) => save(code, { kind: 'promo', ownerId: '', reward: 2500.50, limit: 2, ...extra });
+    assert.equal((await promoSave('VIEWERS')).status, 200);
+    assert.equal((await promoSave('TINY', { reward: .01, limit: 20 })).status, 200);
+    assert.ok(validPartnerReward(2500.50)); assert.ok(validPartnerReward(10000000));
+    for (const value of [0, -1, Infinity, NaN, 2500.001, 10000000.01, '2500']) {
+      assert.equal(validPartnerReward(value), false);
+      assert.equal((await promoSave('INVALID', { reward: value })).status, 400);
+    }
+    const oldViewer = await f.player('Old viewer', 'steam', now - 90 * 86400000);
+    const promoVisit = await p(null, 'visit', { code: 'VIEWERS', browserId: visit.browserId });
+    assert.equal(promoVisit.campaign.kind, 'promo'); assert.equal(promoVisit.token, undefined, 'A promo link never replaces first-touch attribution');
+    const publicPromo = await p(oldViewer, 'status', { code: 'VIEWERS' }); assert.equal(publicPromo.eligible, true);
+    const promoAward = await p(oldViewer, 'claim', { code: 'VIEWERS', revision: 1, kind: 'partner', reward: 999999 });
+    assert.equal(promoAward.status, 200); assert.equal(promoAward.reward, 2500.50); assert.equal(promoAward.profile.payload.balance, 2600.50);
+    const promoReplay = await p(oldViewer, 'claim', { code: 'VIEWERS', revision: 1 }); assert.equal(promoReplay.profile.payload.balance, 2600.50);
+    const tinyAward = await p(oldViewer, 'claim', { code: 'TINY', revision: promoAward.profile.revision });
+    assert.equal(tinyAward.status, 200); assert.equal(tinyAward.profile.payload.balance, 2600.51);
+    assert.equal(await oldViewer.storage.get('partner:welcome:v1'), undefined, 'A general promo does not consume the welcome bonus');
+    assert.equal(await f.storages.get('partner-program').get(`partner:source:${oldViewer.id}`), undefined, 'General promos do not alter partner attribution');
+    const sourceBefore = await f.storages.get('partner-program').get(`partner:source:${locked.id}`);
+    const withWelcome = await p(locked, 'claim', { code: 'TINY', revision: (await locked.storage.get(locked.key)).revision });
+    assert.equal(withWelcome.status, 200); assert.deepEqual(await f.storages.get('partner-program').get(`partner:source:${locked.id}`), sourceBefore);
+    const lastPromoViewers = await Promise.all([f.player('Viewer A'), f.player('Viewer B')]);
+    const promoRace = await Promise.all(lastPromoViewers.map(v => p(v, 'claim', { code: 'VIEWERS', revision: 1 })));
+    assert.equal(promoRace.filter(r => r.status === 200).length, 1, 'Promo cap is atomic across accounts');
+    assert.equal(promoRace.filter(r => r.code === 'partner_unavailable').length, 1);
+    const promos = (await f.request('/api/admin/partners', null, admin)).campaigns;
+    const viewers = promos.find(c => c.code === 'VIEWERS'); assert.equal(viewers.stats.activations, 2); assert.equal(viewers.stats.issued, 5001);
+    assert.equal((await promoSave('VIEWERS', { expectedUpdatedAt: viewers.updatedAt, kind: 'partner', ownerId: owner.id })).code, 'partner_owner_immutable');
+    assert.equal((await promoSave('VIEWERS', { expectedUpdatedAt: viewers.updatedAt, enabled: false, reward: 9999.99 })).status, 200);
+    assert.equal((await p(oldViewer, 'claim', { code: 'VIEWERS', revision: tinyAward.profile.revision })).profile.payload.balance, 2600.51, 'Paid promo retries remain idempotent after edit/pause');
+    assert.equal((await promoSave('RETRY', { limit: 1 })).status, 200);
+    const retryViewer = await f.player('Old retry viewer', 'steam', now - 60 * 86400000);
+    let promoInterrupted = false;
+    hub.wallet = async (identity, operation) => { const result = await wallet(identity, operation); if (operation.action === 'credit' && identity.accountId === retryViewer.id && !promoInterrupted) { promoInterrupted = true; throw new Error('fixture-promo-response-lost'); } return result; };
+    console.error = () => {};
+    try { assert.equal((await p(retryViewer, 'claim', { code: 'RETRY', revision: 1 })).status, 503); } finally { console.error = oldConsole; }
+    const retryCampaign = (await f.request('/api/admin/partners', null, admin)).campaigns.find(c => c.code === 'RETRY');
+    assert.equal((await promoSave('RETRY', { expectedUpdatedAt: retryCampaign.updatedAt, limit: 1, enabled: false, reward: 9000 })).status, 200);
+    const retryCredit = await p(retryViewer, 'claim', { code: 'RETRY', revision: 1 });
+    assert.equal(retryCredit.status, 200); assert.equal(retryCredit.reward, 2500.50); assert.equal(retryCredit.profile.payload.balance, 2600.50, 'Interrupted promo uses pinned reward without paying twice');
     assert.equal((await save('EXPIRE', { expiresAt: now + 1000 })).status, 200);
     const expiringPlayer = await f.player(); now += 2000;
     assert.equal((await p(expiringPlayer, 'claim', { code: 'EXPIRE', revision: 1 })).code, 'partner_unavailable');
@@ -158,13 +202,15 @@ async function tests() {
     const app = readFileSync(new URL('../js/partners.js', import.meta.url), 'utf8');
     const page = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
     const codeInput = page.match(/<input\b[^>]*id="partnerCodeInput"[^>]*>/)?.[0] || '';
-    assert.ok(codeInput.includes('placeholder="Введи код партнера"'), 'The empty field describes its purpose, not a particular creator');
+    assert.ok(codeInput.includes('placeholder="Введи код"'), 'The empty field describes its purpose, not a particular creator');
     assert.ok(!codeInput.includes('data-i18n-ignore'), 'Translate the hint; the i18n engine never changes input values');
+    assert.ok(!app.includes('c.remaining') && !app.includes('c.expiresAt') && !app.includes('c.limit'), 'Bonus UI hides caps and deadlines');
+    assert.ok(!app.includes("code: el('partnerCodeInput')?.value || source?.campaign?.code"), 'Historical sources cannot become unsolicited offers');
     assert.ok(!app.includes('setInterval('), 'Partner panel never starts a polling loop');
     assert.ok(app.includes('source?.token')); assert.ok(app.includes('result.profile.payload')); assert.ok(!app.includes('currentUser.balance +='));
     // Exercise the actual controller, including the failed-refresh finally path:
     // an error must not recursively start a rapid retry loop.
-    function clientFixture({ source = false, ready = true, page = 'profile', failure = true } = {}) {
+    function clientFixture({ source = false, ready = true, page = 'profile', failure = true, response = null } = {}) {
       const elements = new Map(), events = new Map(), stored = new Map(); let calls = 0;
       if (source) stored.set('potuzhno_partner_source_v1', JSON.stringify({ token: randomUUID(), browserId: randomUUID(), campaign: { code: 'SABINA' }, expiresAt: Date.now() + 86400000 }));
       const element = id => {
@@ -173,10 +219,10 @@ async function tests() {
       };
       const ctx = vm.createContext({ window: { addEventListener: (name, fn) => events.set(name, fn) }, document: { getElementById: element, createElement: () => element('created') },
         localStorage: { getItem: k => stored.get(k) || null, setItem: (k, v) => stored.set(k, v), removeItem: k => stored.delete(k) },
-        location: { search: '' }, URLSearchParams, Date, console, currentPage: page, currentUser: { steamId: '76561198000000001' }, account: {},
+        location: { search: '' }, URLSearchParams, Date, console, setTimeout: () => 0, clearTimeout() {}, currentPage: page, currentUser: { steamId: '76561198000000001' }, account: {},
         getProfileTab: () => 'bonuses', hasSteamIdentity: () => true, hasReadySteamAccount: () => ready,
         escapeHtml: v => v.replaceAll('<', '&lt;').replaceAll('>', '&gt;'), formatCredits: String,
-        requestJson: async () => { calls++; if (failure) throw Object.assign(new Error('offline'), { code: 'partner_unavailable' }); return { campaigns: [], claimed: false }; }
+        requestJson: async () => { calls++; if (failure) throw Object.assign(new Error('offline'), { code: 'partner_unavailable' }); return response || { campaigns: [], claimed: false }; }
       });
       vm.runInContext(app, ctx); events.get('DOMContentLoaded')();
       return { ctx, elements, calls: () => calls, setReady: value => { ready = value; } };
@@ -190,6 +236,12 @@ async function tests() {
     assert.equal(joiningClient.calls(), 0, 'Attribution waits for Steam bootstrap');
     joiningClient.setReady(true); joiningClient.ctx.window.PotuzhnoPartners.onProfile(); await new Promise(setImmediate);
     assert.equal(joiningClient.calls(), 1, 'New account is attributed without needing to open the bonus panel');
+    assert.equal(joiningClient.elements.get('partnerCodeInput').value, '', 'Do not prefill the input from an old referral visit');
+    assert.equal(joiningClient.elements.get('partnerOffer').textContent, '', 'Empty input has no foreign offer');
+    const redeemedClient = clientFixture({ failure: false, response: { campaigns: [], code: 'USED', claimed: true } }); await new Promise(setImmediate);
+    const field = redeemedClient.elements.get('partnerCodeInput'); field.value = 'USED'; await redeemedClient.ctx.window.PotuzhnoPartners.refresh(true);
+    assert.equal(redeemedClient.elements.get('partnerClaim').disabled, true);
+    field.value = 'NEXT'; field.input(); assert.equal(redeemedClient.elements.get('partnerClaim').disabled, false, 'A used promo never disables another code');
     console.log('Partners passed: admin RBAC/account binding/audit, owner-only dashboard, first touch, Steam-only eligibility, global once-only CAS credit, concurrent caps, interruption recovery, pause/expiry safety, cross-device receipts, referral preservation, LVL3, UTC filters, approximate browsers and expiry cleanup.');
   } finally { Date.now = realNow; }
 }

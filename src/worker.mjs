@@ -4828,11 +4828,13 @@ export class PotuzhnoAdmin {
     let body = { action: 'list', days: Number(new URL(request.url).searchParams.get('days')) || 30 }
     if (request.method === 'POST') {
       try { body = await this.readBody(request, 4096) } catch { return json({ error: 'Некоректні дані партнера.' }, 400) }
-      if (body?.action !== 'save' || !isGameAccountId(String(body.ownerId || ''))) return json({ error: 'Вкажи ігровий акаунт партнера.' }, 400)
-      const profile = await this.profileAdminRequest(body.ownerId, { action: 'summary' })
-      if (!profile.ok) return json({ error: 'Ігровий акаунт не знайдено. Обери гравця зі списку.' }, 404)
+      if (body?.action !== 'save' || (!isGameAccountId(String(body.ownerId || '')) && !(body.kind === 'promo' && !body.ownerId))) return json({ error: 'Вкажи ігровий акаунт партнера.' }, 400)
+      if (body.ownerId) {
+        const profile = await this.profileAdminRequest(body.ownerId, { action: 'summary' })
+        if (!profile.ok) return json({ error: 'Ігровий акаунт не знайдено. Обери гравця зі списку.' }, 404)
+      }
       body.auditId = randomHex(12)
-      await this.recordGameAudit(actor, body.ownerId, 'partner_attempt', `${body.auditId}: ${cleanText(body.code, 24)}, ${Number(body.reward)} PC, ліміт ${Number(body.limit)}, активний ${body.enabled === true}`)
+      await this.recordGameAudit(actor, body.ownerId || 'promo', 'partner_attempt', `${body.auditId}: ${cleanText(body.code, 24)}, ${body.kind === 'promo' ? 'для всіх' : 'для нових'}, ${Number(body.reward)} PC, ліміт ${Number(body.limit)}, активний ${body.enabled === true}`)
     }
     const hub = this.env.POTUZHNO_STATE.get(this.env.POTUZHNO_STATE.idFromName('partner-program'))
     const response = await hub.fetch(new Request('https://internal/__internal/partners', { method: 'POST', body: JSON.stringify({ ...body, admin: true }) }))

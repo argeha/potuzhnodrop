@@ -12,7 +12,7 @@
 <link rel="stylesheet" href="/css/tailwind.css?v=7.9.0">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&family=Teko:wght@600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/css/admin.css?v=7.9.0-partners.1">
+<link rel="stylesheet" href="/css/admin.css?v=7.9.0-partners.3">
 </head>
 <body>
 <div class="admin-shell">
@@ -85,19 +85,20 @@
 
     <section class="panel admin-view-hidden" id="adminPartnersPanel" aria-labelledby="adminPartnersTitle">
       <div class="panel-heading"><div><p class="eyebrow">ПОСИЛАННЯ Й БОНУСИ</p><h2 id="adminPartnersTitle">Партнери</h2></div><label>Період (UTC)<select id="adminPartnerDays"><option value="1">Сьогодні</option><option value="7">7 днів</option><option value="30" selected>30 днів</option></select></label></div>
-      <p class="form-hint">Партнер бачить «Моя рефералка» у профілі сайту, без доступу до адмінки. Нагорода — один раз для нового Steam-профілю гри, створеного після коду, протягом перших 7 днів. Запрошення друга на 200 PC не змінюється.</p>
+      <p class="form-hint">Шаблон «Промокод для всіх» працює для нових і давніх Steam-гравців: один раз на акаунт для кожного коду. «Партнерське запрошення» — лише для нового профілю гри до 7 днів, один партнерський бонус. Запрошення друга на 200 PC не змінюється.</p>
       <p id="adminPartnerStatus" role="status" aria-live="polite"></p>
       <form id="adminPartnerForm" class="content-form">
-        <label>Назва партнера<input id="adminPartnerName" required maxlength="60" placeholder="Сабіна"></label>
-        <label>Код (після створення незмінний)<input id="adminPartnerCode" required maxlength="24" pattern="[A-Za-z][A-Za-z0-9_-]{2,23}" placeholder="SABINA"></label>
-        <label class="wide">Знайти ігровий акаунт<input id="adminPartnerSearch" type="search" placeholder="Нік або Steam ID"><select id="adminPartnerOwner" required><option value="">Обери гравця</option></select></label>
-        <label>Бонус PC (1–1000)<input id="adminPartnerReward" type="number" min="1" max="1000" step="1" value="50" required></label>
+        <label class="wide">Шаблон<select id="adminPartnerKind"><option value="promo">Промокод для всіх гравців</option><option value="partner">Партнерське запрошення для нових</option></select></label>
+        <label>Назва / партнер<input id="adminPartnerName" required maxlength="60" placeholder="Бонус для глядачів"></label>
+        <label>Код (після створення незмінний)<input id="adminPartnerCode" required maxlength="24" pattern="[A-Za-z][A-Za-z0-9_-]{2,23}" placeholder="STREAM2500"></label>
+        <label class="wide">Акаунт партнера (для звичайного промокоду — необов’язково)<input id="adminPartnerSearch" type="search" placeholder="Нік або Steam ID"><select id="adminPartnerOwner"><option value="">Без партнера</option></select></label>
+        <label>Бонус PC<input id="adminPartnerReward" type="number" min="0.01" max="10000000" step="0.01" value="50" required><small>Власна сума: наприклад, 2500 або 2500.50. Технічна межа — 10 000 000 PC.</small></label>
         <label>Ліміт активацій (за весь час)<input id="adminPartnerLimit" type="number" min="1" max="100000" step="1" value="1000" required></label>
         <label>До (необов’язково)<input id="adminPartnerExpiry" type="datetime-local"></label>
         <label><input id="adminPartnerEnabled" type="checkbox" checked> Активний</label>
-        <button type="submit" id="adminPartnerSave" class="primary-button">Зберегти партнера</button><button type="button" id="adminPartnerReset" class="small-button">Новий партнер</button>
+        <button type="submit" id="adminPartnerSave" class="primary-button">Зберегти код</button><button type="button" id="adminPartnerReset" class="small-button">Новий код</button>
       </form>
-      <p class="form-hint">Код і акаунт не переприв’язуються. Щоб зупинити бонуси, вимкни «Активний». Підтверджені раніше резерви зберігаються; вони входять у ліміт. Браузери — приблизна оцінка, не кількість людей. Переходи в одному браузері рахуються не частіше разу на 30 хвилин.</p>
+      <p class="form-hint">Тип, код і акаунт після створення незмінні. Ліміт і кінцева дата видимі лише тут, не у формі бонусу гравця. Підтверджені резерви входять у ліміт і зберігають суму. Для звичайного промокоду прив’язка партнера не потрібна.</p>
       <div id="adminPartnerList" class="admin-partner-list"></div>
     </section>
 
@@ -312,6 +313,6 @@
   </main>
 </div>
 <div class="toast-region" id="toastRegion" aria-live="polite" aria-atomic="true"></div>
-<script src="/js/admin.js?v=7.9.0-partners.1" defer></script>
+<script src="/js/admin.js?v=7.9.0-partners.3" defer></script>
 </body>
 </html>
