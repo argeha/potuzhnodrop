@@ -73,6 +73,13 @@ for (const nick of ['Гість','Гость','guest','Гравець','Грав
   assert.equal(ctx.getCommunityPlayerPayload().name,steamProfile.name);
   assert.equal(ctx.buildPublicProfilePayload().name,steamProfile.name);
 }
+ctx.applySteamIdentity(steamId,{...steamProfile,avatar:''},{skipAutoSync:true});
+assert.equal(ctx.currentUser.avatar,steamProfile.avatar,'An empty refresh preserves the same Steam account photo');
+assert.equal(ctx.account.steamProfile.avatar,steamProfile.avatar);
+const anotherSteamId='76561198000000002';
+ctx.applySteamIdentity(anotherSteamId,{steamId:anotherSteamId,name:'Other player',avatar:''},{skipAutoSync:true});
+assert.equal(ctx.currentUser.avatar,'','Switching Steam accounts never carries over the previous player photo');
+ctx.applySteamIdentity(steamId,steamProfile,{skipAutoSync:true});
 ctx.account.nick='Мій нік';
 ctx.applySteamIdentity(steamId,steamProfile,{skipAutoSync:true});
 assert.equal(ctx.account.nick,'Мій нік','A chosen game nickname must survive login/profile refresh');
@@ -143,4 +150,131 @@ const resolvedBefore=resolvedIds.length;
 authenticatedId='';await heartbeat('Гість');
 authenticatedId=steamId;await heartbeat('Гість','76561198000000002');
 assert.equal(resolvedIds.length,resolvedBefore,'Unverified or mismatched client Steam IDs cannot resolve somebody else’s identity');
+
+// Exercise the real resolver with deterministic upstream responses. No API
+// credential, real Steam request, image download or game-save mutation is used.
+const upstreamFetch=globalThis.fetch;
+const fixtureAvatar='https://avatars.fastly.steamstatic.com/fixture_full.jpg';
+const profileStorage=new MemoryStorage();
+const resolver=new PotuzhnoState({storage:profileStorage},{STEAM_WEB_API_KEY:'fixture-only'});
+let upstreamCalls=[];
+let serveUpstream=()=>new Response('Temporarily unavailable',{status:503});
+globalThis.fetch=async url=>{upstreamCalls.push(new URL(url).pathname);return serveUpstream(new URL(url));};
+try {
+  const cacheKey=`steam-profile:${steamId}`;
+  const stale={...steamProfile,avatar:fixtureAvatar,updatedAt:Date.now()-7*60*60_000};
+  await profileStorage.put(cacheKey,stale);
+  let resolved=await resolver.resolveSteamProfile(steamId);
+  assert.equal(resolved.avatar,fixtureAvatar,'An upstream outage keeps the last successful cached photo');
+  assert.equal(resolved.name,steamProfile.name);
+  assert.equal(resolved.updatedAt,stale.updatedAt,'Failed refreshes cannot create six hours of false freshness');
+  assert.equal(upstreamCalls.length,3,'Official API, XML and HTML fallbacks are all attempted');
+  resolved=await resolver.resolveSteamProfile(steamId);
+  assert.equal(upstreamCalls.length,3,'A short retry delay prevents image and heartbeat request storms');
+  assert.ok(!('retryAt' in resolved),'Internal retry metadata stays out of the returned profile');
+
+  await profileStorage.put(cacheKey,{...stale,retryAt:0});
+  serveUpstream=url=>url.hostname==='api.steampowered.com'
+    ? Response.json({response:{players:[{steamid:steamId,personaname:'Updated player',avatarfull:fixtureAvatar,communityvisibilitystate:3}]}})
+    : new Response('Unexpected fallback',{status:500});
+  resolved=await resolver.resolveSteamProfile(steamId);
+  assert.equal(resolved.name,'Updated player');
+  assert.equal(resolved.avatar,fixtureAvatar);
+  assert.ok(resolved.updatedAt>stale.updatedAt,'Steam recovery refreshes the existing cached profile');
+  const callsAfterRecovery=upstreamCalls.length;
+  await resolver.resolveSteamProfile(steamId);
+  assert.equal(upstreamCalls.length,callsAfterRecovery,'A successful photo uses the normal six-hour cache');
+
+  profileStorage.values.clear();
+  serveUpstream=url=>url.searchParams.has('xml')
+    ? new Response(`<profile><steamID><![CDATA[XML player]]></steamID><avatarFull><![CDATA[${fixtureAvatar}]]></avatarFull></profile>`)
+    : new Response('Rejected',{status:403});
+  resolved=await resolver.resolveSteamProfile(steamId);
+  assert.equal(resolved.avatar,fixtureAvatar,'Public XML can recover a photo when the API rejects a key');
+  assert.equal(resolved.name,'XML player');
+
+  profileStorage.values.clear();
+  serveUpstream=url=>url.hostname==='steamcommunity.com' && !url.searchParams.has('xml')
+    ? new Response(`<meta property="og:title" content="Steam Community :: HTML player"><meta content="${fixtureAvatar}" property="og:image">`)
+    : new Response('Unavailable',{status:503});
+  resolved=await resolver.resolveSteamProfile(steamId);
+  assert.equal(resolved.avatar,fixtureAvatar,'HTML metadata is the final public fallback');
+  assert.equal(resolved.name,'HTML player');
+
+  profileStorage.values.clear();
+  await profileStorage.put(cacheKey,{...stale,steamId:anotherSteamId});
+  serveUpstream=url=>url.hostname==='api.steampowered.com'
+    ? Response.json({response:{players:[{steamid:anotherSteamId,personaname:'Wrong player',avatarfull:fixtureAvatar}]}})
+    : new Response('Unavailable',{status:503});
+  resolved=await resolver.resolveSteamProfile(steamId);
+  assert.equal(resolved.avatar,'','Mismatched cached and upstream identities cannot supply another player photo');
+  const callsBeforeRetry=upstreamCalls.length;
+  await resolver.resolveSteamProfile(steamId);
+  assert.equal(upstreamCalls.length,callsBeforeRetry,'Profiles without any cached photo also respect the short retry delay');
+} finally {
+  globalThis.fetch=upstreamFetch;
+}
+
+const avatarContext=vm.createContext({
+  cleanText:value=>String(value||''),escapeSvgText:value=>value,encodeURIComponent,
+  cleanImageUrl:value=>String(value||'').startsWith('https://avatars.')?value:'',
+  gameApiUrl:path=>path
+});
+vm.runInContext(section('function createSteamAvatarFallback(', 'function normalizeSteamProfile('),avatarContext);
+const makeImage=()=>{
+  const writes=[],classes=new Set();
+  return {dataset:{},alt:'Fixture player',writes,classes,
+    set src(value){writes.push(value);},get src(){return writes.at(-1);},
+    classList:{add:value=>classes.add(value),remove:value=>classes.delete(value)}};
+};
+const image=makeImage();
+avatarContext.setSteamAvatarSource(image,steamId,fixtureAvatar,'Fixture player');
+assert.equal(image.src,fixtureAvatar);
+avatarContext.handleSteamAvatarError(image);
+assert.ok(image.src.startsWith('/api/steam/avatar?'),'One failed direct load tries the narrow relay');
+avatarContext.handleSteamAvatarError(image);
+assert.ok(image.src.startsWith('data:image/svg+xml'),'Two failed sources select the visual fallback');
+const attempts=image.writes.length;
+avatarContext.handleSteamAvatarError(image);
+assert.equal(image.writes.length,attempts,'Failed avatars never alternate direct/relay indefinitely');
+avatarContext.setSteamAvatarSource(image,steamId,fixtureAvatar,'Fixture player');
+assert.equal(image.src,fixtureAvatar,'A later explicit profile refresh can retry a recovered image');
+assert.ok(!image.classes.has('fallback-skin'));
+const relayOnly=makeImage();
+avatarContext.setSteamAvatarSource(relayOnly,steamId,'','Fixture player');
+avatarContext.handleSteamAvatarError(relayOnly);
+assert.ok(relayOnly.src.startsWith('data:image/svg+xml'),'Missing direct URLs need only one relay attempt');
+
+const portableContext=vm.createContext({
+  account:{steamId,steamProfile:{...steamProfile}},currentUser:{steamId,balance:20},window:{},
+  expandCloudSave:value=>value,normalizeStoredItem:value=>value,
+  createDefaultGameState:()=>({stats:{}}),normalizeShowcaseIds:()=>[],normalizePerformanceMode:()=> 'full',
+  isCloudProfile:()=>false,isPublicProfileIdentity:()=>true,
+  normalizeSteamImportMap:()=>({}),getSteamImportMap:()=>({}),
+  cleanText:value=>String(value||''),cleanImageUrl:value=>value||'',
+  clampNumber:(value,min,max,fallback)=>Number.isFinite(Number(value))?Number(value):fallback,
+  MAX_STORED_BALANCE:10_000_000
+});
+for(const name of ['createDefaultDaily','createDefaultWeekly','createDefaultPowerRun','createDefaultHalloweenEvent',
+  'createDefaultWinterEvent','createDefaultSignalSeason','createDefaultSeasonalCosmetics','createDefaultPulseCircuit',
+  'createDefaultTargetArena','createDefaultAllTime']) portableContext[name]=()=>({});
+for(const name of ['setProfileModeration','setProfileVisibility','migrateToUsdEconomy','migrateToStableEconomy',
+  'ensureDailyState','ensureWeeklyState','applyPerformanceMode','saveState','updateBalanceUI','renderInventoryGrid',
+  'renderProfileInventory','updateAvatarBadge','applyLoggedInUI','renderGameHub','updateAccountUI']) portableContext[name]=()=>{};
+vm.runInContext(section('function normalizeSteamProfile(', 'function normalizeSteamImportRecord('),portableContext);
+vm.runInContext(section('function applyPortableSave(', 'async function createCloudProfile('),portableContext);
+const restoreProfile=(id,profileId=id)=>portableContext.applyPortableSave({
+  inventory:[{id:'owned-game-drop',price:5}],balance:20,gameState:{},
+  account:{steamId:id,steamProfile:{steamId:profileId,name:'Saved player',avatar:''}}
+});
+restoreProfile(steamId);
+assert.equal(portableContext.currentUser.avatar,steamProfile.avatar,'Restoring an older save with a blank photo preserves the current Steam avatar');
+assert.equal(portableContext.currentUser.balance,20);
+assert.equal(portableContext.userInventory[0].id,'owned-game-drop');
+restoreProfile(anotherSteamId);
+assert.equal(portableContext.currentUser.avatar,'','A save belonging to another Steam account cannot inherit the previous photo');
+portableContext.account={steamId,steamProfile:{...steamProfile}};
+restoreProfile(steamId,anotherSteamId);
+assert.equal(portableContext.currentUser.avatar,'','A mismatched embedded save identity cannot inherit the current photo');
 console.log('Steam profile passed: no real-inventory imports, disabled legacy API, preserved owned items/balance, session and save bootstrap, profile-only refresh, default-name migration, custom names and authenticated community repair.');
+console.log('Steam avatars passed: upstream recovery, stale-photo preservation, retry backoff, identity isolation and bounded browser image retries.');

@@ -2014,22 +2014,18 @@ function getSteamAvatarRelayUrl(steamId) {
 
 function handleSteamAvatarError(image) {
   if (!image) return;
-  const directAvatar = cleanImageUrl(image.dataset.steamAvatar || '');
   const relayAvatar = String(image.dataset.steamAvatarRelay || '');
   const attempted = image.dataset.steamAvatarAttempt || '';
   // Prefer the server-supplied Steam CDN URL. If a browser, WebView, or CDN
   // blocks it temporarily, retry once through our narrow Steam-only relay.
   // This avoids turning a working public photo into the generic Steam icon.
-  if (attempted !== 'direct' && directAvatar) {
-    image.dataset.steamAvatarAttempt = 'direct';
-    image.src = directAvatar;
-    return;
-  }
-  if (attempted !== 'relay' && relayAvatar) {
+  if (attempted === 'fallback') return;
+  if (attempted === 'direct' && relayAvatar) {
     image.dataset.steamAvatarAttempt = 'relay';
     image.src = relayAvatar;
     return;
   }
+  image.dataset.steamAvatarAttempt = 'fallback';
   image.src = createSteamAvatarFallback(image.dataset.steamName || image.alt || 'Steam');
   image.classList.add('fallback-skin');
 }
@@ -5621,7 +5617,10 @@ function applyPortableSave(data, { skipCloudAutoSync = false, skipSteamAutoSync 
       ...account,
       nick: cleanText(portable.account.nick || account?.nick || 'Гравець', 24),
       steamId: restoredSteamId,
-      steamProfile: restoredProfile || preservedProfile,
+      steamProfile: restoredProfile
+        ? { ...restoredProfile, avatar: restoredProfile.avatar
+          || (restoredProfile.steamId === preservedProfile?.steamId ? preservedProfile.avatar : '') || '' }
+        : preservedProfile,
       steamImports: mergedImports,
       steamImport: restoredImport,
       publicProfile: isPublicProfileIdentity(portable.account.publicProfile) ? portable.account.publicProfile : savedPublicProfile,
@@ -8785,6 +8784,11 @@ function getPlayerDisplayName() {
 
 function applySteamIdentity(steamId, rawProfile, { skipAutoSync = false } = {}) {
   const profile = normalizeSteamProfile(rawProfile, steamId) || fallbackSteamProfile(steamId);
+  // A transient Steam failure is not a request to remove the player's photo.
+  // Only reuse a photo belonging to this exact Steam identity.
+  const previousProfile = [account?.steamProfile, currentUser?.steamProfile]
+    .find(previous => previous?.steamId === steamId && cleanImageUrl(previous.avatar));
+  if (!profile.avatar && previousProfile) profile.avatar = cleanImageUrl(previousProfile.avatar);
   const currentNick = cleanText(account?.nick, 24);
   const useSteamName = isDefaultPlayerNickname(currentNick);
   const importRecord = getSteamImportRecord(steamId);

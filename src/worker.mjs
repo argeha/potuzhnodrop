@@ -77,6 +77,7 @@ const PUBLIC_ACHIEVEMENTS = new Set([
   'prestige-3', 'free-case-7', 'all-collections', 'royale-1', 'royale-5',
 ])
 const STEAM_PROFILE_TTL = 6 * 60 * 60_000
+const STEAM_PROFILE_RETRY_MS = 60_000
 const STEAM_SESSION_TTL = 30 * 24 * 60 * 60_000
 const CATALOG_TTL = 6 * 60 * 60_000
 const CATALOG_STALE_TTL = 7 * 24 * 60 * 60_000
@@ -4201,7 +4202,16 @@ export class PotuzhnoState {
   async resolveSteamProfile(steamId) {
     const key = `steam-profile:${steamId}`
     const cached = await this.storage.get(key)
-    if (cached?.steamId === steamId && cached.avatar && Date.now() - Number(cached.updatedAt || 0) < STEAM_PROFILE_TTL) return cached
+    const previous = cached?.steamId === steamId ? {
+      steamId,
+      name: cleanText(cached.name, 48) || `Steam_${steamId.slice(-4)}`,
+      avatar: cleanAvatar(cached.avatar),
+      profileUrl: `https://steamcommunity.com/profiles/${steamId}/`,
+      visibility: cleanText(cached.visibility, 24) || 'unknown',
+      updatedAt: Number(cached.updatedAt || 0),
+    } : null
+    if (previous && ((previous.avatar && Date.now() - previous.updatedAt < STEAM_PROFILE_TTL)
+      || Number(cached.retryAt || 0) > Date.now())) return previous
 
     const fallback = {
       steamId,
@@ -4220,7 +4230,7 @@ export class PotuzhnoState {
         apiUrl.searchParams.set('steamids', steamId)
         const response = await timedFetch(apiUrl.href, { headers: { Accept: 'application/json' } })
         const player = response.ok ? (await response.json())?.response?.players?.[0] : null
-        if (player) {
+        if (player && String(player.steamid || '') === steamId) {
           profile = {
             ...profile,
             name: cleanText(player.personaname, 48) || profile.name,
@@ -4270,8 +4280,15 @@ export class PotuzhnoState {
         // A visual fallback is returned to the client if Steam is temporarily unavailable.
       }
     }
-    profile.updatedAt = Date.now()
-    await this.storage.put(key, profile)
+    const freshAvatar = Boolean(profile.avatar)
+    if (!freshAvatar && previous?.avatar) profile.avatar = previous.avatar
+    if (profile.name === fallback.name && previous) profile.name = previous.name
+    if (profile.visibility === 'unknown' && previous) profile.visibility = previous.visibility
+    // Keep the last successful photo during an outage. Do not mark a failed
+    // refresh as fresh for six hours, or hammer all three Steam endpoints on
+    // every header image and community heartbeat while Steam is unavailable.
+    profile.updatedAt = freshAvatar ? Date.now() : previous?.updatedAt || fallback.updatedAt
+    await this.storage.put(key, { ...profile, retryAt: freshAvatar ? 0 : Date.now() + STEAM_PROFILE_RETRY_MS })
     return profile
   }
 
