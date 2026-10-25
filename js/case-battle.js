@@ -111,7 +111,7 @@
     const counts = id => state.basket.filter(value => value === id).length;
     const sig = JSON.stringify([state.catalog, state.basket, state.busy, active()]);
     if (sig === state.catalogSignature) return; state.catalogSignature = sig;
-    root.innerHTML = state.catalog.length ? state.catalog.map(c => `<article class="cb-case-card"><img src="${esc(c.image)}" alt="${esc(c.name)}" loading="lazy"><h3 data-i18n-ignore>${esc(c.name)}</h3><strong>${credits(c.cost)}</strong><div class="cb-quantity"><button type="button" data-cb-action="remove-case" data-case="${esc(c.id)}" aria-label="${esc(t('Прибрати кейс'))} ${esc(c.name)}" ${!counts(c.id) || active() || state.busy ? 'disabled' : ''}>−</button><span data-i18n-ignore>${counts(c.id)}</span><button type="button" data-cb-action="add-case" data-case="${esc(c.id)}" aria-label="${esc(t('Додати кейс'))} ${esc(c.name)}" ${state.basket.length >= MAX || active() || state.busy ? 'disabled' : ''}>+</button></div><button type="button" class="cb-text-button" data-cb-action="odds" data-case="${esc(c.id)}">Склад і шанси</button></article>`).join('') : '<p>Кейси зараз недоступні. Спробуй оновити пізніше.</p>';
+    root.innerHTML = state.catalog.length ? state.catalog.map(c => `<article class="cb-case-card${c.mixed ? ' is-mixed' : ''}"><img src="${esc(c.image)}" alt="${esc(c.name)}" loading="lazy"><h3 data-i18n-ignore>${esc(c.name)}</h3><p class="cb-case-kinds">${(c.kinds || []).map(kind => ({ weapons: 'Зброя', knives: 'Ножі', gloves: 'Рукавиці' })[kind]).filter(Boolean).map(label => esc(t(label))).join(' · ')}</p><strong>${credits(c.cost)}</strong><div class="cb-quantity"><button type="button" data-cb-action="remove-case" data-case="${esc(c.id)}" aria-label="${esc(t('Прибрати кейс'))} ${esc(c.name)}" ${!counts(c.id) || active() || state.busy ? 'disabled' : ''}>−</button><span data-i18n-ignore>${counts(c.id)}</span><button type="button" data-cb-action="add-case" data-case="${esc(c.id)}" aria-label="${esc(t('Додати кейс'))} ${esc(c.name)}" ${state.basket.length >= MAX || active() || state.busy ? 'disabled' : ''}>+</button></div><button type="button" class="cb-text-button" data-cb-action="odds" data-case="${esc(c.id)}">Склад і шанси</button></article>`).join('') : '<p>Кейси зараз недоступні. Спробуй оновити пізніше.</p>';
   }
   function renderBasket() {
     const signature = JSON.stringify([state.basket, state.catalog, active(), state.busy, document.documentElement.lang]);
@@ -439,7 +439,7 @@
   function renderHistory() {
     const root = el('cbHistory'); if (!root) return;
     const history = gameState?.caseBattleHistory || [];
-    root.innerHTML = history.length ? history.map(h => `<div class="cb-history-row"><span>${h.win ? t('Перемога') : t('Завершено')} · ${h.rounds} ${t('кейсів')}</span><span>${t('Внесок')}: ${credits(h.cost)}</span><strong>${h.win ? `${t('Отримано')}: ${credits(h.total)}` : `${t('Переможець')}: <span data-i18n-ignore>${esc(h.winner)}</span>`}</strong></div>`).join('') : '<p class="cb-muted">Тут з’являться твої завершені Case Battle.</p>';
+    root.innerHTML = history.length ? history.map(h => `<div class="cb-history-row"><span>${h.win ? t('Перемога') : t('Завершено')} · ${h.rounds} ${t('кейсів')}</span>${Number(h.xp) > 0 ? `<span class="cb-earned-xp" data-i18n-ignore>+${Math.round(Number(h.xp))} XP</span>` : ''}<span>${t('Внесок')}: ${credits(h.cost)}</span><strong>${h.win ? `${t('Отримано')}: ${credits(h.total)}` : `${t('Переможець')}: <span data-i18n-ignore>${esc(h.winner)}</span>`}</strong></div>`).join('') : '<p class="cb-muted">Тут з’являться твої завершені Case Battle.</p>';
   }
   function render() {
     status(); showActiveBanner();
@@ -496,7 +496,7 @@
   async function odds(id) {
     if (state.busy) return;
     try {
-      const data = await api('case', { caseId: id });
+      const data = await api('case', { caseId: id, roomId: '' });
       const root = el('cbOddsContent');
       if (!root) return;
       root.innerHTML = `<h2 class="text-2xl font-bold" data-i18n-ignore>${esc(data.case.name)}</h2><p>${t('Ціна кейса')}: ${credits(data.case.cost)}</p><div class="cb-odds">${data.items.map(s => `<article><img src="${esc(s.img)}" alt="${esc(s.name)}" loading="lazy" data-skin-name="${esc(s.name)}" onerror="handleSkinImageError(this)"><b data-i18n-ignore>${esc(s.name)}</b><span data-i18n-ignore>${s.chance.toFixed(3)}%</span><small data-i18n-ignore>${s.variants.map(v => `${v.code}: ${credits(v.price)} (${(v.probability * 100).toFixed(1)}%)`).join(' · ')}</small></article>`).join('')}</div>`;

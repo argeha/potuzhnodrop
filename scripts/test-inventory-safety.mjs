@@ -279,6 +279,35 @@ assert.match(styles, /\.inventory-select-check input:focus-visible/, 'Keyboard s
 assert.match(styles, /@media\(forced-colors:active\)\{[^}]*\.inventory-select-check input:checked\{appearance:auto/, 'High-contrast mode keeps native checkbox rendering');
 ctx.verifiedInventoryMarketPrice = originalQuote;
 
+ctx.verifiedInventoryMarketPrice = skin => skin.price;
+// Sell-all uses the entire owned inventory, even while one filter is active.
+ctx.userInventory=[{...batchA},{...batchB},{...batchLocked},unpriced,{...first,id:'bound-only',accountBound:true,exclusive:false}];
+ctx.getFilteredProfileInventory=()=>[ctx.userInventory[0]];
+const beforeAll=ctx.currentUser.balance;
+ctx.requestAllInventorySale();
+assert.equal(ctx.currentUser.balance,beforeAll,'Sell all opens confirmation before changing ownership or balance');
+assert.ok(element('inventorySaleContent').innerHTML.includes('Продати всі доступні скіни?'));
+assert.ok(element('inventorySaleContent').innerHTML.includes('27.00 PC'),'The quote covers all eligible items, not just the filtered card');
+ctx.closeModal('inventorySaleModal');ctx.confirmInventorySale();
+assert.equal(ctx.userInventory.length,5,'Cancelling sell all preserves every item');
+ctx.requestAllInventorySale();ctx.userInventory[1].inventoryProtected=true;ctx.confirmInventorySale();
+assert.equal(ctx.currentUser.balance,beforeAll,'A new lock cancels the entire snapshot');
+ctx.userInventory[1].inventoryProtected=false;
+ctx.requestAllInventorySale();ctx.confirmInventorySale();ctx.confirmInventorySale();
+assert.equal(ctx.currentUser.balance,beforeAll+27,'A double confirmation pays only once');
+assert.deepEqual(Array.from(ctx.userInventory,s=>s.id).sort(),['batch-locked','batch-unpriced','bound-only']);
+ctx.userInventory=Array.from({length:1000},(_,i)=>({...batchA,id:`bulk-${i}`,price:1}));
+ctx.requestAllInventorySale();
+assert.equal((element('inventorySaleContent').innerHTML.match(/<li>/g)||[]).length,40,'Large inventories render a bounded preview instead of thousands of images');
+assert.ok(element('inventorySaleContent').innerHTML.includes('900.00 PC'));
+const beforeLarge=ctx.currentUser.balance;ctx.confirmInventorySale();
+assert.equal(ctx.userInventory.length,0);assert.equal(ctx.currentUser.balance,beforeLarge+900);
+ctx.userInventory=[{...batchA}];ctx.gameState.caseBattleTicket={roomId:'fixture'};
+ctx.requestAllInventorySale();assert.ok(ctx.toast.includes('Дочекайся'));
+delete ctx.gameState.caseBattleTicket;
+assert.equal((html.match(/onclick="requestAllInventorySale\(\)"/g)||[]).length,2,'Both inventory surfaces expose sell all');
+ctx.verifiedInventoryMarketPrice = originalQuote;
+
 // One card per finish, separate phases, exact supported wear and target price.
 const variants = ctx.CS2_SKINS.flatMap(ctx.getCatalogWearVariants);
 ctx.renderShopGrid(variants);

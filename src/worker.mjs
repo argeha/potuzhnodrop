@@ -160,6 +160,10 @@ const ADMIN_CONTENT_BUILT_IN_CASES = Object.freeze([
   { id: 'budget_covert', name: 'Budget Covert', category: 'budget' },
   { id: 'lucky_strike', name: 'Lucky Strike', category: 'budget' },
   { id: 'farm_rush', name: 'Farm Rush', category: 'budget' },
+  { id: 'urban_mix', name: 'Urban Mix · Case Battle', category: 'hot' },
+  { id: 'blade_signal', name: 'Blade Signal · Case Battle', category: 'knives' },
+  { id: 'glove_signal', name: 'Glove Signal · Case Battle', category: 'gloves' },
+  { id: 'elite_mix', name: 'Elite Mix · Case Battle', category: 'hot' },
 ])
 const ADMIN_CONTENT_BUILT_IN_CASE_IDS = new Set(ADMIN_CONTENT_BUILT_IN_CASES.map(entry => entry.id))
 const ADMIN_CONTENT_RESERVED_CASE_IDS = new Set([...ADMIN_CONTENT_BUILT_IN_CASE_IDS, 'budget', 'standard', 'premium', 'legendary'])

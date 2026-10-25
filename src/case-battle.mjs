@@ -5,6 +5,7 @@ const WAIT_MS = 12 * 60_000;
 export const CB_COUNTDOWN_MS = 5_000;
 export const CB_ROUND_MS = 4_000;
 export const CB_MAX_CASES = 50;
+export const CB_XP_PER_CASE = 30;
 const WEARS = [['FN', 'Factory New', 10], ['MW', 'Minimal Wear', 18], ['FT', 'Field-Tested', 47], ['WW', 'Well-Worn', 15], ['BS', 'Battle-Scarred', 10]];
 const pc = n => Math.round((Number(n) + Number.EPSILON) * 100) / 100;
 const field = value => String(typeof value === 'string' ? value : value?.name || '');
@@ -26,12 +27,17 @@ const definitions = [
   ['budget_covert', 'Budget Covert', s => weapon(s) && ['Mil-Spec Grade', 'Restricted', 'Classified'].includes(s.rarity)],
   ['lucky_strike', 'Lucky Strike', s => weapon(s) && ['Industrial Grade', 'Mil-Spec Grade', 'Restricted', 'Classified', 'Covert'].includes(s.rarity)],
   ['farm_rush', 'Farm Rush', s => weapon(s) && ['Consumer Grade', 'Industrial Grade', 'Mil-Spec Grade'].includes(s.rarity)],
+  ['urban_mix', 'Urban Mix', s => weapon(s) && ['Mil-Spec Grade', 'Restricted', 'Classified'].includes(s.rarity)
+    || s.category === 'Knives' && named('Navaja Knife', 'Shadow Daggers', 'Gut Knife')(s), 'budget_covert'],
+  ['blade_signal', 'Blade Signal', s => weapon(s) && ['Classified', 'Covert'].includes(s.rarity) || s.category === 'Knives', 'knife_club'],
+  ['glove_signal', 'Glove Signal', s => weapon(s) && ['Restricted', 'Classified', 'Covert'].includes(s.rarity) || s.category === 'Gloves', 'sport_gloves'],
+  ['elite_mix', 'Elite Mix', s => weapon(s) && ['Covert', 'Contraband'].includes(s.rarity) || !weapon(s), 'covert_ops'],
 ];
 
-// The same value bands, missing-tier rollover, all-wear expectation, price
-// sampling and 88% target / 90% ceiling as the existing paid case catalogue.
-export function caseBattleWeights(pool, cost) {
-  const weights = [58, 25, 12, 3.5, 1, 0.5], buckets = weights.map(() => []);
+// Preserve the normal catalogue's price calibration, then slightly improve
+// Battle's value-band distribution at that price (all-wear expectation <=96%).
+export function caseBattleWeights(pool, cost, improved = true) {
+  const weights = improved ? [56, 25, 13, 4, 1.3, .7] : [58, 25, 12, 3.5, 1, .5], buckets = weights.map(() => []);
   pool.forEach((s, i) => {
     const r = s.price / cost;
     buckets[r <= .45 ? 0 : r <= .85 ? 1 : r <= 1.5 ? 2 : r <= 3 ? 3 : r <= 7 ? 4 : 5].push(i);
@@ -48,7 +54,20 @@ export function caseBattleWeights(pool, cost) {
     const sum = raw.reduce((a, b) => a + b, 0);
     bucket.forEach((j, k) => { result[j] = weights[i] / total * raw[k] / sum; });
   });
-  return result;
+  if (!improved) return result;
+  const baseline = caseBattleWeights(pool, cost, false);
+  const before = baseline.reduce((sum, w, i) => sum + w * pool[i].price, 0);
+  const after = result.reduce((sum, w, i) => sum + w * pool[i].price, 0);
+  // Improve the existing price's distribution, rather than immediately raising
+  // that price to cancel the improvement. Keep the all-wear expectation at or
+  // below 96% where the existing admin price already allows that ceiling.
+  const blend = after > before ? Math.max(0, Math.min(1, (.96 * cost - before) / (after - before))) : 0;
+  return result.map((w, i) => baseline[i] + blend * (w - baseline[i]));
+}
+
+function samplePool(candidates, limit) {
+  return candidates.length <= limit ? candidates
+    : Array.from({ length: limit }, (_, i) => candidates[Math.round(i * (candidates.length - 1) / (limit - 1))]);
 }
 
 export function buildCaseBattleCatalog(raw, priceForWear, runtime = {}) {
@@ -65,14 +84,19 @@ export function buildCaseBattleCatalog(raw, priceForWear, runtime = {}) {
     item.samplePrice = priceForWear(item, allowed.find(w => w[0] === 'FT')?.[0] || allowed[0][0]);
     return item;
   }).filter(Boolean);
-  return definitions.filter(([id]) => !(runtime.hiddenCaseIds || []).includes(id)).map(([id, name, filter]) => {
+  return definitions.filter(([id]) => !(runtime.hiddenCaseIds || []).includes(id)).map(([id, name, filter, artwork]) => {
     const candidates = skins.filter(filter).sort((a, b) => a.name.localeCompare(b.name)).sort((a, b) => a.samplePrice - b.samplePrice);
-    const pool = (candidates.length <= 180 ? candidates : Array.from({ length: 180 }, (_, i) => candidates[Math.round(i * (candidates.length - 1) / 179)]))
+    // Mixed cases reserve room for every included category instead of letting
+    // one large weapon family crowd all knives or gloves out of the sample.
+    const groups = artwork ? [candidates.filter(weapon), candidates.filter(s => s.category === 'Knives'), candidates.filter(s => s.category === 'Gloves')].filter(g => g.length) : [];
+    if (artwork && groups.length < (id === 'elite_mix' ? 3 : 2)) return null;
+    const sampled = groups.length ? groups.flatMap(group => samplePool(group, Math.floor(180 / groups.length))) : samplePool(candidates, 180);
+    const pool = sampled
       .map(({ samplePrice, ...s }) => s).sort((a, b) => b.price - a.price);
     if (pool.length < 8) return null;
     const values = pool.map(s => s.price).sort((a, b) => a - b);
     const min = pc(values[0] / .84 + .01);
-    const expected = cost => caseBattleWeights(pool, cost).reduce((sum, w, i) => sum + w * pool[i].price, 0);
+    const expected = cost => caseBattleWeights(pool, cost, false).reduce((sum, w, i) => sum + w * pool[i].price, 0);
     let cost = Math.max(.25, pc(values[Math.floor((values.length - 1) * .5)] * .7));
     for (let i = 0; i < 36; i++) {
       const target = Math.max(min, .25, pc(expected(cost) / .88));
@@ -82,7 +106,8 @@ export function buildCaseBattleCatalog(raw, priceForWear, runtime = {}) {
     cost = Math.max(cost, min);
     for (let i = 0; i < 16 && expected(cost) / cost > .90; i++) cost = Math.max(min, pc(Math.max(cost + .01, expected(cost) / .90)));
     cost = pc(cost * Math.max(.1, Math.min(10, Number(runtime.economy?.casePriceMultiplier) || 1)));
-    return { id, name, cost, pool, weights: caseBattleWeights(pool, cost), image: `/assets/cases/${id.replaceAll('_', '-')}-v3.png` };
+    return { id, name, cost, pool, weights: caseBattleWeights(pool, cost), mixed: Boolean(artwork),
+      image: `/assets/cases/${(artwork || id).replaceAll('_', '-')}-v3.png` };
   }).filter(Boolean);
 }
 
@@ -121,7 +146,8 @@ export async function drawCaseBattle(room, now) {
   room.status = 'running';
 }
 
-function summary(c) { return { id: c.id, name: c.name, cost: c.cost, image: c.image, count: c.pool.length }; }
+function summary(c) { return { id: c.id, name: c.name, cost: c.cost, image: c.image, count: c.pool.length,
+  mixed: Boolean(c.mixed), kinds: [...new Set(c.pool.map(s => weapon(s) ? 'weapons' : s.category === 'Knives' ? 'knives' : 'gloves'))] }; }
 export function publicCaseBattle(room, accountId, now) {
   if (!room) return null;
   const settled = room.status === 'running' && now >= room.finishAt;
@@ -182,8 +208,17 @@ export async function caseBattleAccount(storage, body, helpers) {
           ? [0, skin.id, skin.sourceSkinId, skin.name, skin.rarity, skin.rarityColor, skin.img, skin.price, skin.wear.code, 1, 0, skin.addedAt, skin.price, '', 0, 0, skin.weapon, skin.category, 0, skin.phase, skin.paintIndex]
           : skin);
         const history = entry.payload.gameState.caseBattleHistory || [];
+        const state = entry.payload.gameState;
+        const rounds = Math.max(0, Math.min(CB_MAX_CASES, Math.floor(Number(body.rounds) || 0)));
+        const prestige = Math.max(0, Math.min(99, Math.floor(Number(state.prestige) || 0)));
+        const gained = Math.round(rounds * CB_XP_PER_CASE * (1 + prestige * .1));
+        const previousXp = Math.max(0, Math.min(100_000_000, Math.round(Number(state.xp) || 0)));
+        state.xp = Math.min(100_000_000, previousXp + gained);
+        const pass = state.battlePass?.season === 'season-01' ? state.battlePass
+          : { season: 'season-01', xp: 0, premium: false, claimedFree: [], claimedPremium: [] };
+        state.battlePass = { ...pass, xp: Math.min(30 * 750, Math.max(0, Math.round(Number(pass.xp) || 0)) + gained) };
         entry.payload.gameState.caseBattleHistory = [{ id: body.roomId, at: Date.now(), win: rewards.length > 0, cost: receipt.cost,
-          rounds: body.rounds, total: pc(rewards.reduce((sum, s) => sum + s.price, 0)), winner: text(body.winner) }, ...history.filter(h => h.id !== body.roomId)].slice(0, 20);
+          rounds: body.rounds, xp: state.xp - previousXp, total: pc(rewards.reduce((sum, s) => sum + s.price, 0)), winner: text(body.winner) }, ...history.filter(h => h.id !== body.roomId)].slice(0, 20);
       }
       entry.caseBattleLock = null;
       entry.payload.gameState.caseBattleTicket = null;
@@ -236,9 +271,13 @@ export class CaseBattleService {
     const now = Date.now(), action = body.action;
     let left = false;
     if (action === 'catalog' || action === 'case') {
-      const catalog = await this.options.catalog();
+      // Existing rooms retain their original pool and published odds.
+      const snapshotRoom = action === 'case' && UUID.test(String(body.roomId || '')) ? await this.room(body.roomId) : null;
+      const snapshot = snapshotRoom?.pools && Object.hasOwn(snapshotRoom.pools, String(body.caseId || ''))
+        ? snapshotRoom.pools[body.caseId] : null;
+      const catalog = snapshot ? null : await this.options.catalog();
       if (action === 'catalog') return { cases: catalog.map(summary), serverNow: now };
-      const c = catalog.find(c => c.id === body.caseId);
+      const c = snapshot || catalog.find(c => c.id === body.caseId);
       if (!c) throw new CaseBattleError('Кейс зараз недоступний.', 404);
       return { case: summary(c), items: c.pool.map((s, i) => ({ ...s, chance: c.weights[i] * 100 })) };
     }

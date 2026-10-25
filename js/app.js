@@ -9249,6 +9249,7 @@ function canUseInventoryItem(item) {
 
 function isInventoryMutationBusy() {
   return Boolean(pendingWager || isRolling || battleInProgress || royaleInProgress
+    || isCaseOpening || isFreeCaseOpening || gameState?.caseBattleTicket
     || battleStakeRequestInFlight || battleSearchTicket || battleAutoStartTimer);
 }
 
@@ -9303,7 +9304,8 @@ const inventorySelection = new Set();
 
 function getInventorySaleQuote(ids) {
   const unique = [...new Set(ids.map(String))];
-  const items = unique.map(id => userInventory.find(item => String(item.id) === id))
+  const owned = new Map(userInventory.map(item => [String(item.id), item]));
+  const items = unique.map(id => owned.get(id))
     .filter(item => item && canSellInventoryItem(item) && verifiedInventoryMarketPrice(item) > 0);
   return {
     items,
@@ -9395,15 +9397,21 @@ function requestSelectedInventorySale() {
   requestInventoryBatchSale([...inventorySelection]);
 }
 
+function requestAllInventorySale() {
+  requestInventoryBatchSale(userInventory.map(item => item.id), { title: 'Продати всі доступні скіни?', allInventory: true });
+}
+
 function requestInventoryBatchSale(ids, options = {}) {
   if (isInventoryMutationBusy()) return showToast('Дочекайся завершення поточного раунду.', 'info');
   const quote = getInventorySaleQuote(ids);
-  if (!quote.items.length) return showToast('Обери доступні для продажу скіни зі стабільною ціною.', 'info');
+  if (!quote.items.length) return showToast(options.allInventory ? 'Немає доступних для продажу скінів.' : 'Обери доступні для продажу скіни зі стабільною ціною.', 'info');
   const content = document.getElementById('inventorySaleContent');
   if (!content) return;
   pendingInventorySale = { items: quote.items.map(item => ({ itemId: String(item.id), price: verifiedInventoryMarketPrice(item), fingerprint: getInventoryDuplicateKey(item) })), closeAfter: options.closeAfter || '', preserveDuplicates: options.preserveDuplicates === true };
   content.innerHTML = `<p class="sale-eyebrow">ПІДТВЕРДЖЕННЯ ПРОДАЖУ · ${quote.items.length}</p><h3>${escapeHtml(options.title || 'Продати обрані скіни?')}</h3>
-    <ul class="sale-batch-list">${quote.items.map(item => `<li><img src="${escapeHtml(getSkinImageSrc(item))}" alt="${escapeHtml(item.name)}" data-skin-name="${escapeHtml(item.name)}" onerror="handleSkinImageError(this)"><div><strong>${escapeHtml(item.name)}</strong><small>${escapeHtml(item.phase || '')}${item.phase ? ' · ' : ''}${getWear(item).code} · ${escapeHtml(getWear(item).name)}</small></div><b>${formatCredits(roundPc(verifiedInventoryMarketPrice(item) * SELL_RATE))}</b></li>`).join('')}</ul>
+    <ul class="sale-batch-list">${quote.items.slice(0, 40).map(item => `<li><img src="${escapeHtml(getSkinImageSrc(item))}" alt="${escapeHtml(item.name)}" data-skin-name="${escapeHtml(item.name)}" onerror="handleSkinImageError(this)"><div><strong>${escapeHtml(item.name)}</strong><small>${escapeHtml(item.phase || '')}${item.phase ? ' · ' : ''}${getWear(item).code} · ${escapeHtml(getWear(item).name)}</small></div><b>${formatCredits(roundPc(verifiedInventoryMarketPrice(item) * SELL_RATE))}</b></li>`).join('')}</ul>
+    ${quote.items.length > 40 ? `<p class="sale-note">Показано перші 40 з ${quote.items.length} скінів. Сума включає весь список продажу.</p>` : ''}
+    ${options.allInventory ? '<p class="sale-note">Увесь інвентар незалежно від фільтрів. Захищені й недоступні скіни залишаться.</p>' : ''}
     <div class="sale-quote"><span>Разом · 90% вартості кожного</span><strong>${formatCredits(quote.total)}</strong></div>
     <p class="sale-note">${quote.skipped ? `${quote.skipped} недоступних предметів залишаться в інвентарі. ` : ''}${options.preserveDuplicates ? 'По одному скіну кожного варіанта залишиться в інвентарі. ' : ''}Обрані скіни зникнуть з інвентарю. PC — віртуальні ігрові монети, не гроші.</p>
     <div class="sale-actions"><button type="button" onclick="closeModal('inventorySaleModal')">Залишити скіни</button><button type="button" class="sale-confirm" onclick="confirmInventorySale()">Підтвердити продаж</button></div>`;
@@ -9415,10 +9423,11 @@ function sellInventoryBatch(snapshots, preserveDuplicates = false) {
   if (isInventoryMutationBusy()) { showToast('Дочекайся завершення поточного раунду. Нічого не продано.', 'info'); return false; }
   const ids = new Set(snapshots.map(item => item.itemId));
   const quote = getInventorySaleQuote([...ids]);
+  const quotedById = new Map(quote.items.map(item => [String(item.id), item]));
   if (ids.size !== snapshots.length || quote.items.length !== snapshots.length
     || (preserveDuplicates && quote.items.some(item => !userInventory.some(kept => !ids.has(String(kept.id)) && getInventoryDuplicateKey(kept) === getInventoryDuplicateKey(item))))
     || snapshots.some(snapshot => {
-      const item = quote.items.find(entry => String(entry.id) === snapshot.itemId);
+      const item = quotedById.get(snapshot.itemId);
       return !item || verifiedInventoryMarketPrice(item) !== snapshot.price || getInventoryDuplicateKey(item) !== snapshot.fingerprint;
     })) {
     showToast('Вибір або ціни змінилися. Нічого не продано — перевір суму ще раз.', 'warn');

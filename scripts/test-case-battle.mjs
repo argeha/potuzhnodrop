@@ -3,7 +3,7 @@ import { randomUUID } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 import worker, { PotuzhnoState } from '../src/worker.mjs';
-import { CB_MAX_CASES, CB_COUNTDOWN_MS, CB_ROUND_MS, caseBattleRoll, cbHash, drawCaseBattle, buildCaseBattleCatalog } from '../src/case-battle.mjs';
+import { CB_MAX_CASES, CB_COUNTDOWN_MS, CB_ROUND_MS, CB_XP_PER_CASE, caseBattleAccount, caseBattleWeights, caseBattleRoll, cbHash, drawCaseBattle, buildCaseBattleCatalog } from '../src/case-battle.mjs';
 
 class MemoryStorage {
   values = new Map(); queue = Promise.resolve(); failKey = '';
@@ -60,8 +60,53 @@ async function tests() {
     assert.equal(c.cost, context.getCaseCost(c.id), `Normal case and Battle share price: ${c.id}`);
     const pool = context.getCaseSkinPool(c.id);
     assert.deepEqual(c.pool.map(s => s.id), Array.from(pool, s => s.id));
-    c.pool.forEach((s, i) => assert.ok(Math.abs(c.weights[i] * 100 - context.getItemDropChance(pool[i], c.id)) < 1e-10, 'Same published drop odds'));
+    const baseline = caseBattleWeights(c.pool, c.cost, false);
+    c.pool.forEach((s, i) => assert.ok(Math.abs(baseline[i] * 100 - context.getItemDropChance(pool[i], c.id)) < 1e-10, 'The baseline still matches normal cases; their prices and odds are unchanged'));
+    assert.ok(Math.abs(c.weights.reduce((sum,w)=>sum+w,0)-1)<1e-12);
+    assert.ok(c.weights.every(w=>Number.isFinite(w)&&w>0));
+    const expected = weights=>weights.reduce((sum,w,i)=>sum+w*c.pool[i].price,0);
+    assert.ok(expected(c.weights)>=expected(baseline)-1e-9,'Battle drop value cannot be reduced by the improvement');
+    assert.ok(expected(c.weights)/c.cost<=.960000001,'All supported wear prices are included in the ceiling');
   }
+  assert.equal(CB_XP_PER_CASE,Number(source.match(/const XP_PER_CASE = (\d+)/)[1]),'Battle pays the same XP per case as ordinary opening');
+  const bands=[10,60,100,200,500,1000].map(price=>({price}));
+  const baseBands=caseBattleWeights(bands,100,false),boostBands=caseBattleWeights(bands,100);
+  assert.ok(boostBands[0]<baseBands[0]&&boostBands.slice(3).reduce((a,b)=>a+b,0)>baseBands.slice(3).reduce((a,b)=>a+b,0),'Cheapest drops give up probability to higher value drops');
+  const diversity=[...catalogFixture,...Array.from({length:40},(_,i)=>({...catalogFixture[i],id:`knife-${i}`,name:`★ ${['Navaja Knife','Gut Knife','Butterfly Knife','Karambit'][i%4]} | Finish ${i}`,category:{name:'Knives'},rarity:{name:'Extraordinary'},weapon:{name:'Knife'}})),
+    ...Array.from({length:35},(_,i)=>({...catalogFixture[i],id:`gloves-${i}`,name:`★ ${i%2?'Sport Gloves':'Specialist Gloves'} | Finish ${i}`,category:{name:'Gloves'},rarity:{name:'Extraordinary'},weapon:{name:'Gloves'}}))];
+  const mixed=buildCaseBattleCatalog(diversity,context.stableCatalogPrice).filter(c=>c.mixed);
+  assert.equal(mixed.length,4,'Four new mixed cases are available when their real categories exist');
+  for(const c of mixed){
+    assert.ok(c.pool.some(s=>s.category==='Rifles'));
+    assert.ok(c.pool.some(s=>['Knives','Gloves'].includes(s.category)));
+    assert.ok(c.pool.length<=180&&new Set(c.pool.map(s=>s.id)).size===c.pool.length);
+    assert.ok(c.pool.every(s=>s.variants.length&&s.variants.every(v=>v.price>0)));
+    if(c.id==='elite_mix') assert.ok(c.pool.some(s=>s.category==='Knives')&&c.pool.some(s=>s.category==='Gloves'));
+  }
+  assert.ok(!buildCaseBattleCatalog(diversity,context.stableCatalogPrice,{hiddenCaseIds:['elite_mix']}).some(c=>c.id==='elite_mix'),'Admin visibility still applies to the new cases');
+  const chanceFixture=createCaseBattleFixture(diversity);
+  for(const c of mixed){
+    const published=await chanceFixture.cb(null,'case',{caseId:c.id});
+    assert.equal(published.httpStatus,200);
+    assert.ok(Math.abs(published.items.reduce((sum,s)=>sum+s.chance,0)-100)<1e-9);
+    published.items.forEach((s,i)=>assert.ok(Math.abs(s.chance-c.weights[i]*100)<1e-9,'Published odds equal the server draw weights'));
+  }
+  const xpStorage=new MemoryStorage(),xpId='76561198000000001';
+  await xpStorage.put('steam-account',{steamId:xpId,revision:1,payload:{balance:100,inventory:[],gameState:{xp:120,prestige:3,battlePass:{season:'season-01',xp:22490,premium:true,claimedFree:[1],claimedPremium:[1]}}}});
+  const xpIdentity={accountType:'steam',accountId:xpId,ticketId:randomUUID(),roomId:randomUUID()};
+  const xpOperation=body=>caseBattleAccount(xpStorage,{...xpIdentity,...body},{isPayload:()=>true});
+  await xpOperation({action:'charge',cost:10});
+  assert.equal((await xpStorage.get('steam-account')).payload.gameState.xp,120,'Waiting in a room pays no XP');
+  await Promise.all(Array.from({length:5},()=>xpOperation({action:'settle',rounds:4,rewards:[]})));
+  let xpState=(await xpStorage.get('steam-account')).payload.gameState;
+  assert.equal(xpState.xp,120+156,'Four cases use the existing 30 XP base and prestige multiplier exactly once');
+  assert.equal(xpState.battlePass.xp,22500,'PASS XP respects the season cap');
+  assert.equal(xpState.battlePass.premium,true);assert.deepEqual(xpState.battlePass.claimedFree,[1]);
+  assert.equal(xpState.caseBattleHistory.length,1);assert.equal(xpState.caseBattleHistory[0].xp,156);
+  xpIdentity.ticketId=randomUUID();xpIdentity.roomId=randomUUID();
+  await xpOperation({action:'charge',cost:10});await xpOperation({action:'refund'});
+  xpState=(await xpStorage.get('steam-account')).payload.gameState;
+  assert.equal(xpState.xp,276,'A cancellation/refund does not pay XP');
   const fixed = { id: 'fixed-proof-room', seed: 'deterministic-regression-seed', cases: ['one', 'one'], pools: { one: { pool: [{ id: 'skin', name: 'Same item', variants: [{ code: 'FT', name: 'Field-Tested', price: 20, probability: 1 }] }], weights: [1] } },
     players: [{ seatId: 'a' }, { seatId: 'b' }, { seatId: 'c' }] };
   await drawCaseBattle(fixed, 1000); assert.equal(fixed.tieSeatIds.length, 3, 'Tie draw contains every tied leader');
@@ -73,7 +118,7 @@ async function tests() {
       const catalog = await f.cb(null, 'catalog');
       const c = catalog.cases.find(c => c.id === 'farm_rush'), d = catalog.cases.find(c => c.id === 'awp_king');
       const cases = [c.id, c.id, d.id], expectedCost = Math.round((2 * c.cost + d.cost) * 100) / 100;
-      let room = (await f.cb(players[0], 'create', { capacity, cases, expectedCost, price: .01, winnerSeatId: 'forged' })).room;
+      let room = (await f.cb(players[0], 'create', { capacity, cases, expectedCost, price: .01, winnerSeatId: 'forged', xp:9999999,rounds:50 })).room;
       assert.equal(room.cost, expectedCost, 'Basket cost sums each repeated case, never a client price');
       assert.equal(room.players.length, 1); assert.equal(room.status, 'open'); assert.equal(room.seed, ''); assert.equal(room.winnerSeatId, '');
       for (let i = 1; i < capacity; i++) {
@@ -82,6 +127,18 @@ async function tests() {
       }
       assert.equal(room.players.length, capacity); assert.ok(room.players.every(p => p.drops.length === 0));
       const id = room.id;
+      if(capacity===2){
+        const service=[...f.objects.values()].find(o=>o.caseBattleService).caseBattleService;
+        const catalogReader=service.options.catalog;
+        const frozen=await f.cb(null,'case',{roomId:id,caseId:c.id});
+        service.options.catalog=async()=>[];
+        try{
+          const unchanged=await f.cb(null,'case',{roomId:id,caseId:c.id});
+          assert.deepEqual(unchanged.items,frozen.items,'Existing rooms keep their odds even after catalogue changes');
+          assert.equal((await f.cb(null,'case',{caseId:c.id})).httpStatus,404,'Builder odds use only the current catalogue');
+          assert.equal((await f.cb(null,'case',{roomId:id,caseId:'toString'})).httpStatus,404,'Snapshot lookup cannot access object prototype fields');
+        }finally{service.options.catalog=catalogReader;}
+      }
       const charged = await f.cb(players[0], 'status', { roomId: id });
       assert.equal(charged.profile.payload.balance, 100000 - expectedCost);
       const blocked = await f.post('/api/profile/sync', { ...players[0], action: 'save', revision: charged.profile.revision, payload: { ...charged.profile.payload, balance: 999999 } });
@@ -103,9 +160,13 @@ async function tests() {
         assert.equal(account.inventory.length, win ? capacity * 3 : 0);
         assert.equal(account.balance, 100000 - expectedCost); assert.equal(view.lock, null);
         assert.equal(account.gameState.caseBattleHistory.length, 1);
+        assert.equal(account.gameState.xp,3*CB_XP_PER_CASE,'Both winners and losers earn XP for their own cases');
+        assert.equal(account.gameState.battlePass.xp,3*CB_XP_PER_CASE,'Battle also advances the current PASS');
+        assert.equal(account.gameState.caseBattleHistory[0].xp,3*CB_XP_PER_CASE);
         assert.equal(view.room.winnerSeatId, room.winnerSeatId);
         await f.cb(p, 'create', { capacity, cases, expectedCost });
         const retry = await f.cb(p, 'status', { roomId: id }); assert.equal(retry.profile.payload.inventory.length, account.inventory.length, 'Retry neither charges again nor reissues skins');
+        assert.equal(retry.profile.payload.gameState.xp,account.gameState.xp,'Reconnecting/retrying never reissues XP');
       }
       assert.ok(room.players.flatMap(p => p.drops).every(s => ['FN', 'MW', 'FT', 'WW', 'BS'].includes(s.wear.code)), 'Only supported exterior codes');
       const serialized = JSON.stringify(result); assert.ok(!serialized.includes('recoveryHash') && !serialized.includes('recoveryCode') && !serialized.includes('accountId'));

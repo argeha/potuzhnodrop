@@ -64,6 +64,7 @@ const context = vm.createContext({
   lastWonCaseItems: [], lastWonUpgraderSkin: null,
   selectedInputSkin: null, selectedTargetSkin: null, multiInputSkins: [],
   pendingWager: null, isRolling: false, battleInProgress: false, royaleInProgress: false,
+  isCaseOpening: false, isFreeCaseOpening: false,
   battleStakeRequestInFlight: false, battleSearchTicket: null, battleAutoStartTimer: null,
   SELL_RATE: .9, gameState: { stats: {}, daily: {}, weekly: {}, battlePass: { premium: true, claimedFree: [], claimedPremium: [] } },
   ensureDailyState: noOp, ensureWeeklyState: noOp, updateAllTimeOnSell: noOp,
