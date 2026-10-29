@@ -2,6 +2,17 @@
 // Names, skin identifiers and user-authored content are deliberately not keys.
 import { caseBattleMessages } from './case-battle.mjs';
 import { partnerMessages } from './partners.mjs';
+import { guideNavigation } from '../content/public-guides.mjs';
+const guideMessages = [
+  ['Відкрита довідка', 'Public guides', 'Publiczne poradniki', 'Guías públicas', 'Öffentliche Anleitungen'],
+  ['Окремі сторінки про гру, режими та шанси п’ятьма мовами. Доступні до запуску симулятора, з прикладами й знімками справжнього інтерфейсу.', 'Separate pages about the game, modes and odds in five languages. Available before starting the simulator, with examples and real interface screenshots.', 'Osobne strony o grze, trybach i szansach w pięciu językach. Dostępne przed uruchomieniem symulatora, z przykładami i prawdziwymi zrzutami interfejsu.', 'Páginas sobre el juego, los modos y las probabilidades en cinco idiomas. Disponibles antes de iniciar el simulador, con ejemplos y capturas reales.', 'Eigene Seiten zu Spiel, Modi und Chancen in fünf Sprachen. Vor dem Start des Simulators lesbar, mit Beispielen und echten Bildschirmaufnahmen.'],
+  ['Навчальний калькулятор шансів', 'Educational odds calculator', 'Edukacyjny kalkulator szans', 'Calculadora educativa de probabilidades', 'Lernrechner für Chancen'],
+  ['Порівнюй внесок, ціль і кількість спроб без запуску гри та витрат PC. Калькулятор пояснює формулу апгрейду, незалежність спроб і відсутність гарантії виграшу.', 'Compare the input, target and number of attempts without playing or spending PC. The calculator explains the upgrade formula, independent attempts and why a win is not guaranteed.', 'Porównaj wkład, cel i liczbę prób bez grania ani wydawania PC. Kalkulator wyjaśnia wzór ulepszenia, niezależność prób i brak gwarancji wygranej.', 'Compara la aportación, el objetivo y los intentos sin jugar ni gastar PC. La calculadora explica la fórmula de mejora, los intentos independientes y la ausencia de ganancias garantizadas.', 'Vergleiche Einsatz, Ziel und Versuche ohne Spielstart oder PC-Ausgaben. Der Rechner erklärt die Upgrade-Formel, unabhängige Versuche und fehlende Gewinngarantien.'],
+  ['Реклама на доречних екранах', 'Ads on appropriate screens', 'Reklamy na odpowiednich ekranach', 'Anuncios en pantallas adecuadas', 'Werbung auf passenden Seiten'],
+  ['Бокові блоки доступні лише в заповнених каталогах кейсів і лобі Case Battle. Приховані на особистих і службових екранах, у бою та за відкритими вікнами. Повторна навігація не оновлює оголошення.', 'Side units are available only in populated case catalogues and the Case Battle lobby. Hidden on personal and service screens, during battles and behind open dialogs. Navigation does not refresh ads.', 'Boczne bloki są dostępne tylko w wypełnionych katalogach i lobby Case Battle. Ukryte na ekranach osobistych i technicznych, w walce oraz za oknami. Nawigacja nie odświeża reklam.', 'Los bloques laterales solo aparecen en catálogos con contenido y en el lobby de Case Battle. Se ocultan en pantallas personales y de servicio, durante las batallas y tras diálogos abiertos. Navegar no actualiza los anuncios.', 'Seitenanzeigen sind nur in gefüllten Katalogen und der Case-Battle-Lobby verfügbar. Auf persönlichen und Serviceseiten, im Kampf und hinter Dialogen bleiben sie verborgen. Navigation lädt Anzeigen nicht neu.'],
+  ...['about', 'guide', 'odds'].map(key => guideNavigation[key].map(text => text + ' ↗')),
+  ['Спершу дізнатися про гру', 'Learn about the game first', 'Najpierw poznaj grę', 'Conoce primero el juego', 'Zuerst das Spiel kennenlernen']
+];
 const baseMessages = [
   ['і', 'and', 'i', 'y', 'und'],
   ['Зручніше й надійніше', 'Clearer and more reliable', 'Wygodniej i pewniej', 'Más claro y fiable', 'Übersichtlicher und zuverlässiger'],
@@ -2138,4 +2149,4 @@ const baseMessages = [
   ['Оновлюємо каталог результатів. Предмети не витрачаються.', 'Updating the result catalogue. No items are consumed.', 'Aktualizowanie katalogu wyników. Przedmioty nie są zużywane.', 'Actualizando el catálogo de resultados. No se consume ningún objeto.', 'Ergebniskatalog wird aktualisiert. Keine Gegenstände werden verbraucht.'],
 ];
 const existingMessages = new Set(baseMessages.map(row => row[0]));
-export const messages = [...baseMessages, ...[...caseBattleMessages, ...partnerMessages].filter(row => { if (existingMessages.has(row[0])) return false; existingMessages.add(row[0]); return true; })];
+export const messages = [...baseMessages, ...[...caseBattleMessages, ...partnerMessages, ...guideMessages].filter(row => { if (existingMessages.has(row[0])) return false; existingMessages.add(row[0]); return true; })];

@@ -13,8 +13,11 @@ export async function createReleaseMetadata(projectRoot) {
   const hash = createHash('sha256');
   for (const path of ['release.json', 'index.html', 'admin.html', 'js/admin.js', 'css/admin.css', 'js/partners.js', 'locales/partners.mjs', 'js/app.js', 'js/case-battle.js', 'js/ads.js', 'js/mobile.js', 'js/i18n.js', 'locales/messages.mjs', 'locales/case-battle.mjs',
     'js/locales/uk.json', 'js/locales/en.json', 'js/locales/pl.json', 'js/locales/es.json', 'js/locales/de.json', 'css/style.css', 'css/tailwind.css',
-    'js/accessibility.js', 'assets/brand/telegram.svg', 'robots.txt', 'sitemap.xml', 'ads.txt', 'privacy.html', 'account-delete.html', '_headers']) {
+    'js/accessibility.js', 'assets/brand/telegram.svg', 'content/public-guides.mjs', 'scripts/build-public-guides.mjs', 'css/public-guide.css', 'js/public-guide.js', 'robots.txt', 'sitemap.xml', 'ads.txt', 'privacy.html', 'account-delete.html', '_headers']) {
     hash.update(path).update('\0').update((await readFile(join(projectRoot, path), 'utf8')).replace(/\r\n/g, '\n'));
+  }
+  for (const path of ['assets/guides/cases.jpg', 'assets/guides/battles.jpg']) {
+    hash.update(path).update('\0').update(await readFile(join(projectRoot, path)));
   }
   return { ...release, buildId: hash.digest('hex'), builtAt: new Date().toISOString() };
 }

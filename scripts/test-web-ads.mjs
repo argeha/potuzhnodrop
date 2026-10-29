@@ -18,6 +18,8 @@ function fixture(options = {}) {
     attrs = new Map();
     style = {};
     children = [];
+    classes = new Set();
+    classList = { add: name => this.classes.add(name), remove: name => this.classes.delete(name), contains: name => this.classes.has(name) };
     addEventListener(type, handler) { this[type] = handler; }
     appendChild(child) { this.children.push(child); child.parent = this; }
     setAttribute(key, value) { this.attrs.set(key, value); }
@@ -25,13 +27,17 @@ function fixture(options = {}) {
     getBoundingClientRect() { return { width: options.badWidth ? 0 : 160, height: 600 }; }
     remove() { this.parent.children = this.parent.children.filter(child => child !== this); }
   }
-  for (const id of ['webAdLeft', 'webAdRight', 'webAdLeftContent', 'webAdRightContent', 'adPrivacyButton']) nodes.set(id, new Element());
+  for (const id of ['webAdLeft', 'webAdRight', 'webAdLeftContent', 'webAdRightContent', 'adPrivacyButton', 'cbLobby', 'cbCatalog', 'casesCatalogGrid']) nodes.set(id, new Element());
   const media = { matches: options.wide !== false, addEventListener: listen };
   const storage = { value: options.accepted === false ? null : 'accepted', getItem() { return this.value; } };
-  const root = { dataset: { webAds: options.enabled === false ? '' : 'enabled' }, classList: { add() {} } };
+  const root = new Element(); root.dataset = { webAds: options.enabled === false ? '' : 'enabled' };
+  if (options.battleRunning) nodes.get('cbLobby').classList.add('hidden');
   const document = {
+    body: { dataset: { page: options.page || 'case' } }, modalOpen: Boolean(options.modalOpen), populated: options.populated !== false,
     documentElement: root, currentScript: { nonce: 'server-nonce' }, hidden: options.hidden || false,
     readyState: 'complete', getElementById: id => nodes.get(id), createElement: () => new Element(),
+    querySelector(selector) { return selector.startsWith('.modal-backdrop') ? (this.modalOpen ? {} : null) : (this.populated ? {} : null); },
+    querySelectorAll() { return []; },
     head: { appendChild: script => scripts.push(script) }, addEventListener: listen
   };
   const window = { matchMedia: () => media, addEventListener: listen,
@@ -61,7 +67,8 @@ function fixture(options = {}) {
 
 for (const options of [{ native: true }, { capacitor: true }, { ua: 'Android; wv)' }, { host: 'localhost' },
   { host: 'potuzhnodrop.argeha3.workers.dev' }, { host: 'example.com' }, { enabled: false }, { protocol: 'http:' },
-  { framed: true }, { wide: false }, { hidden: true }, { accepted: false }]) {
+  { framed: true }, { wide: false }, { hidden: true }, { accepted: false }, { page: 'hub' }, { page: 'profile' },
+  { page: 'about' }, { page: 'tasks' }, { page: 'casebattle', battleRunning: true }, { populated: false }, { modalOpen: true }]) {
   const test = fixture(options);
   assert.equal(test.scripts.length, 0, JSON.stringify(options));
   assert.equal(test.window.adsbygoogle, undefined, 'No request for an ineligible/blocked page');
@@ -96,14 +103,29 @@ for (let index = 0; index < 10; index++) {
 }
 assert.equal(test.scripts.length, 1);
 assert.equal(test.window.adsbygoogle.length, 2, 'At most two pushes per page, no refresh or navigation impressions');
-assert.equal(test.events.has('hashchange'), false);
+assert.equal(test.events.has('hashchange'), true);
+for (const page of ['hub', 'profile', 'tasks', 'about', 'case']) {
+  test.document.body.dataset.page = page; test.emit('hashchange');
+  assert.equal(test.nodes.get('webAdLeft').hidden, page !== 'case');
+}
+test.document.modalOpen = true; test.emit('potuzhno:modalchange');
+assert.equal(test.nodes.get('webAdLeft').hidden, true, 'Hide units behind a dialog immediately');
+test.document.modalOpen = false; test.emit('potuzhno:modalchange');
+assert.equal(test.nodes.get('webAdLeft').hidden, false);
+test.document.body.dataset.page = 'casebattle'; test.emit('hashchange');
+assert.equal(test.nodes.get('webAdLeft').hidden, false, 'Populated battle lobby can show the existing unit');
+test.nodes.get('cbLobby').classList.add('hidden'); test.observers[0].callback();
+assert.equal(test.nodes.get('webAdLeft').hidden, true, 'A battle arena never shows units');
+test.nodes.get('cbLobby').classList.remove('hidden'); test.observers[0].callback();
+assert.equal(test.window.adsbygoogle.length, 2, 'Restoring a unit does not request another ad');
 assert.doesNotMatch(runtime, /setInterval|setTimeout|\.balance\s*[+=]|consentGiven|gdprApplies\s*=/);
-const observer = test.observers[0];
+const observer = test.observers.find(item => item.element === test.nodes.get('webAdLeftContent').children[0]);
 observer.element.setAttribute('data-ad-status', 'unfilled'); observer.callback();
 assert.equal(test.nodes.get('webAdLeft').hidden, true);
 assert.equal(observer.disconnected, true);
 test.emit('change');
 assert.equal(test.window.adsbygoogle.length, 2, 'An unfilled unit is not retried');
+assert.equal(test.nodes.get('webAdLeft').hidden, true, 'An unfilled unit stays hidden after navigation');
 
 const failed = fixture(); failed.scripts[0].onerror(); failed.callback('CONSENT_DATA_READY'); failed.emit('change');
 assert.equal(failed.scripts.length, 1); assert.equal(failed.window.adsbygoogle, undefined);
@@ -111,6 +133,8 @@ const invalidWidth = fixture({ badWidth: true }); invalidWidth.callback('CONSENT
 assert.equal(invalidWidth.window.adsbygoogle, undefined, 'Never push a zero-width unit');
 const deferred = fixture({ wide: false }); deferred.media.matches = true; deferred.emit('change');
 assert.equal(deferred.scripts.length, 1);
+const empty = fixture({ populated: false }); empty.document.populated = true; empty.observers[0].callback();
+assert.equal(empty.scripts.length, 1, 'Start only after real catalogue cards appear');
 const notice = fixture({ accepted: false }); notice.storage.value = 'accepted'; notice.emit('potuzhno:simulator-ready');
 assert.equal(notice.scripts.length, 1, 'The simulator acknowledgement only starts the CMP loader, not ads');
 assert.equal(notice.window.adsbygoogle, undefined);

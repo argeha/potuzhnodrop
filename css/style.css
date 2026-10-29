@@ -2107,3 +2107,10 @@ body.reduce-motion *,body.reduce-motion *::before,body.reduce-motion *::after{an
 .partner-links{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:12px}.partner-links input{font-size:12px}.partner-metrics{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin-top:18px}.partner-metrics>div{padding:12px 10px;border:1px solid #243247;border-radius:10px;background:#0f1a28}.partner-metrics span{display:block;font-size:10px;color:#a5b9cf}.partner-metrics strong{display:block;margin-top:6px;font-size:23px;font-weight:800;overflow-wrap:anywhere}
 .partner-topup{width:100%;text-align:left;color:#a9e7f8;background:#102831;border-color:#2b6679}
 @media(max-width:700px){.partner-panel{padding:17px}.partner-metrics{grid-template-columns:repeat(3,minmax(0,1fr))}.partner-code-form{align-items:stretch;flex-direction:column}.partner-links{grid-template-columns:minmax(0,1fr)}.partner-heading{align-items:start}.partner-heading h3{font-size:21px}.partner-period{min-width:104px}}
+/* Small public-document links keep the established game layout intact. */
+.public-guide-links{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 12px;margin:12px auto;color:#a9c0d5;font-size:12px;line-height:1.5}
+.public-guide-links a{display:inline-flex;align-items:center;min-height:44px;border:1px solid #334155;border-radius:10px;padding:8px 12px;color:#a5edf8;background:#101a25;text-decoration:none}
+.public-guide-links a:hover{border-color:#67e8f9;color:#fff}
+.public-guide-links a:focus-visible{outline:3px solid #67e8f9;outline-offset:3px}
+.public-guide-links--notice{justify-content:flex-start;margin:18px 0 0}
+.public-guide-links--notice>span{width:100%;color:#c0cbd9;font-weight:700}

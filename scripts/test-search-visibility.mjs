@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
+import { publicGuideUrls, renderPublicGuide } from './build-public-guides.mjs';
+import { guideLanguages, guideIds, guidePath } from '../content/public-guides.mjs';
 
 const read = path => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8');
 const origin = 'https://potuzhnodrop.com';
@@ -11,6 +13,9 @@ const publicPages = new Map([
   ['privacy.html', `${origin}/privacy`],
   ['account-delete.html', `${origin}/account-delete`]
 ]);
+for (const lang of guideLanguages) for (const id of guideIds) {
+  publicPages.set(`${guidePath(id, lang).slice(1)}.html`, `${origin}${guidePath(id, lang)}`);
+}
 const app = read('js/app.js');
 const titleDeclaration = app.match(/^const SITE_SEARCH_TITLE = [^\n]+/m)?.[0];
 assert.ok(titleDeclaration, 'One consistent title for the home page');
@@ -18,7 +23,9 @@ assert.ok(titleDeclaration, 'One consistent title for the home page');
 function verifyPublicFiles(prefix = '') {
   const home = read(`${prefix}index.html`);
   for (const [file, url] of publicPages) {
-    const page = read(`${prefix}${file}`);
+    const guide = publicGuideUrls().includes(url);
+    const path = new URL(url).pathname.split('/').filter(Boolean);
+    const page = guide && !prefix ? renderPublicGuide(path.at(-1), path.length > 1 ? path[0] : 'uk') : read(`${prefix}${file}`);
     const head = page.match(/<head>([\s\S]*?)<\/head>/i)?.[1];
     assert.ok(head, file);
     const adsenseTags = [...head.matchAll(/<meta name="google-adsense-account" content="(ca-pub-\d{16})">/g)];

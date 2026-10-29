@@ -16,20 +16,44 @@
   let failed = false;
   let privacyOpened = false;
   const initialized = new Set();
+  const unavailable = new Set();
   const gameReady = () => {
     try { return localStorage.getItem('potuzhno_v5_notice') === 'accepted'; }
     catch { return false; }
   };
 
+  function contentReady() {
+    // Only populated catalogues, never personal/service screens, a running
+    // battle, or controls behind an open dialog. No private game state read.
+    if (document.querySelector('.modal-backdrop:not(.hidden), #riskNotice:not(.hidden)')) return false;
+    const page = document.body?.dataset.page;
+    if (page === 'case') return Boolean(document.querySelector('#casesCatalogGrid .case-catalog-card'));
+    if (page === 'casebattle') {
+      const lobby = document.getElementById('cbLobby');
+      return Boolean(lobby && !lobby.classList.contains('hidden') && document.querySelector('#cbCatalog article'));
+    }
+    return false;
+  }
+
+  function hideSlots() {
+    root.classList.remove('web-ads-enabled');
+    for (const id of ['webAdLeft', 'webAdRight']) {
+      const rail = document.getElementById(id);
+      if (rail) rail.hidden = true;
+    }
+  }
+
   function renderSlots() {
-    if (!consentKnown || failed || !viewport.matches || document.hidden || !gameReady()) return;
+    if (!consentKnown || failed || !viewport.matches || document.hidden || !gameReady() || !contentReady()) { hideSlots(); return; }
     root.classList.add('web-ads-enabled');
     for (const id of ['webAdLeft', 'webAdRight']) {
-      if (initialized.has(id)) continue;
       const rail = document.getElementById(id);
       const content = document.getElementById(`${id}Content`);
       if (!rail || !content) continue;
+      if (unavailable.has(id)) { rail.hidden = true; continue; }
       rail.hidden = false;
+      // Restore an existing unit after navigation without requesting another ad.
+      if (initialized.has(id)) continue;
       const unit = document.createElement('ins');
       unit.className = 'adsbygoogle side-ad-unit';
       unit.style.cssText = 'display:block;width:160px;height:600px';
@@ -47,6 +71,7 @@
       const observer = new MutationObserver(() => {
         if (unit.getAttribute('data-ad-status') === 'unfilled') {
           rail.hidden = true;
+          unavailable.add(id);
           observer.disconnect();
         }
       });
@@ -54,6 +79,7 @@
       try { (window.adsbygoogle = window.adsbygoogle || []).push({}); }
       catch {
         rail.hidden = true;
+        unavailable.add(id);
         observer.disconnect();
       }
     }
@@ -66,7 +92,7 @@
   }
 
   function start() {
-    if (scriptStarted || failed || document.hidden || (!privacyRequested && (!viewport.matches || !gameReady()))) return;
+    if (scriptStarted || failed || document.hidden || (!privacyRequested && (!viewport.matches || !gameReady() || !contentReady()))) return;
     scriptStarted = true;
     const googlefc = window.googlefc = window.googlefc || {};
     googlefc.callbackQueue = googlefc.callbackQueue || [];
@@ -94,6 +120,7 @@
     script.src = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5100179483730394';
     script.onerror = () => {
       failed = true;
+      hideSlots();
       for (const id of ['webAdLeft', 'webAdRight', 'adPrivacyButton']) {
         const element = document.getElementById(id);
         if (element) element.hidden = true;
@@ -104,10 +131,26 @@
   }
 
   function update() { start(); renderSlots(); }
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', update, { once: true });
-  else update();
+  function watchContent() {
+    // Observe only catalogue additions, lobby visibility and dialog visibility.
+    // Avoid observing the live feed, wheel frames or the entire document tree.
+    const observer = new MutationObserver(update);
+    for (const id of ['cbLobby', 'cbCatalog', 'casesCatalogGrid']) {
+      const element = document.getElementById(id);
+      if (element) observer.observe(element, id === 'cbLobby'
+        ? { attributes: true, attributeFilter: ['class'] } : { childList: true });
+    }
+    for (const dialog of document.querySelectorAll('.modal-backdrop, #riskNotice')) {
+      observer.observe(dialog, { attributes: true, attributeFilter: ['class'] });
+    }
+    update();
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', watchContent, { once: true });
+  else watchContent();
   viewport.addEventListener('change', update);
   document.addEventListener('visibilitychange', update);
   window.addEventListener('potuzhno:simulator-ready', update);
-  // No hash/navigation listener, interval, refresh or automatic reward credit.
+  window.addEventListener('hashchange', update);
+  window.addEventListener('potuzhno:modalchange', update);
+  // No interval, ad refresh or automatic reward credit.
 })();

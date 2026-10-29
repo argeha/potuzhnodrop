@@ -8664,6 +8664,7 @@ function openModal(id) {
   if (!modalReturnFocus.has(id)) modalReturnFocus.set(id, document.activeElement);
   el.classList.remove('hidden');
   el.classList.add('flex');
+  window.dispatchEvent?.(new Event('potuzhno:modalchange'));
   if (id === 'inventoryModal') {
     recordStarterTaskVisit('inventoryViews');
     refreshInventoryModal();
@@ -8691,6 +8692,7 @@ function closeModal(id) {
   if (!el) return;
   el.classList.add('hidden');
   el.classList.remove('flex');
+  window.dispatchEvent?.(new Event('potuzhno:modalchange'));
   const returnTarget = modalReturnFocus.get(id);
   modalReturnFocus.delete(id);
   window.setTimeout(() => {
