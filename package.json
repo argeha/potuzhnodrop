@@ -10,6 +10,9 @@
   "scripts": {
     "build:styles": "tailwindcss -c tailwind.config.cjs -i css/tailwind.input.css -o css/tailwind.css --minify",
     "build:assets": "node scripts/build-assets.mjs",
+    "build:roblox-catalog": "node scripts/build-roblox-catalog.mjs",
+    "build:roblox": "node scripts/extract-roblox-strings.mjs && node scripts/build-roblox-locales.mjs && node scripts/build-roblox-place.mjs",
+    "upload:roblox-assets": "node scripts/upload-roblox-assets.mjs",
     "test:case-battle-motion": "node scripts/test-case-battle-motion.mjs",
     "test:partners": "node --check js/partners.js && node --check src/partners.mjs && node scripts/test-partners.mjs",
     "test:midnight-rift": "node scripts/test-midnight-rift.mjs",

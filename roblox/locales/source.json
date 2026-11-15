@@ -1,0 +1,3990 @@
+[
+ {
+  "text": "Case Battle · арена",
+  "file": "roblox/src/client/BattleRoom.luau"
+ },
+ {
+  "text": "Вартість входу",
+  "file": "roblox/src/client/BattleRoom.luau"
+ },
+ {
+  "text": "Очікуємо гравця",
+  "file": "roblox/src/client/BattleRoom.luau"
+ },
+ {
+  "text": "ТИ",
+  "file": "roblox/src/client/BattleRoom.luau"
+ },
+ {
+  "text": "МІСЦЕ {1}",
+  "file": "roblox/src/client/BattleRoom.luau"
+ },
+ {
+  "text": "Сума дропу",
+  "file": "roblox/src/client/BattleRoom.luau"
+ },
+ {
+  "text": "Сід не збігається з опублікованим хешем!",
+  "file": "roblox/src/client/BattleRoom.luau"
+ },
+ {
+  "text": "Дроп {1} у {2} не відтворюється із сіда.",
+  "file": "roblox/src/client/BattleRoom.luau"
+ },
+ {
+  "text": "Перевірено: хеш збігається, усі дропи відтворюються із сіда.",
+  "file": "roblox/src/client/BattleRoom.luau"
+ },
+ {
+  "text": "Вийти й повернути внесок",
+  "file": "roblox/src/client/BattleRoom.luau"
+ },
+ {
+  "text": "Внесок повернуто.",
+  "file": "roblox/src/client/BattleRoom.luau"
+ },
+ {
+  "text": "Не вдалося вийти.",
+  "file": "roblox/src/client/BattleRoom.luau"
+ },
+ {
+  "text": "Перевірити сід",
+  "file": "roblox/src/client/BattleRoom.luau"
+ },
+ {
+  "text": "Повторити набір",
+  "file": "roblox/src/client/BattleRoom.luau"
+ },
+ {
+  "text": "До лобі",
+  "file": "roblox/src/client/BattleRoom.luau"
+ },
+ {
+  "text": "Кімнату закрито",
+  "file": "roblox/src/client/BattleRoom.luau"
+ },
+ {
+  "text": "Якщо внесок не було використано, його повернуто.",
+  "file": "roblox/src/client/BattleRoom.luau"
+ },
+ {
+  "text": "Очікуємо гравців · {1} / {2}",
+  "file": "roblox/src/client/BattleRoom.luau"
+ },
+ {
+  "text": "Старт через 5 с після заповнення. Закриється через {1}:{2} без повного складу.",
+  "file": "roblox/src/client/BattleRoom.luau"
+ },
+ {
+  "text": "Старт через {1}",
+  "file": "roblox/src/client/BattleRoom.luau"
+ },
+ {
+  "text": "{1} кейсів · внесок {2} · найбільша сума забирає всі скіни",
+  "file": "roblox/src/client/BattleRoom.luau"
+ },
+ {
+  "text": "Раунд {1} / {2} · {3}",
+  "file": "roblox/src/client/BattleRoom.luau"
+ },
+ {
+  "text": "Внесок {1} · найбільша сума забирає всі скіни",
+  "file": "roblox/src/client/BattleRoom.luau"
+ },
+ {
+  "text": "Переможець: {1}",
+  "file": "roblox/src/client/BattleRoom.luau"
+ },
+ {
+  "text": "Нічия серед {1} лідерів — переможця обрано лише серед них за сідом.",
+  "file": "roblox/src/client/BattleRoom.luau"
+ },
+ {
+  "text": "Забирає всі {1} скінів.",
+  "file": "roblox/src/client/BattleRoom.luau"
+ },
+ {
+  "text": "Сід: {1}",
+  "file": "roblox/src/client/BattleRoom.luau"
+ },
+ {
+  "text": "SHA-256 сіда: {1}",
+  "file": "roblox/src/client/BattleRoom.luau"
+ },
+ {
+  "text": "Перевірка чесності · {1}",
+  "file": "roblox/src/client/BattleRoom.luau"
+ },
+ {
+  "text": "Щоденний кейс",
+  "file": "roblox/src/client/CaseView.luau"
+ },
+ {
+  "text": "{1} · ТВІЙ ДРОП",
+  "file": "roblox/src/client/CaseView.luau"
+ },
+ {
+  "text": "Вартість відкриття: {1}",
+  "file": "roblox/src/client/CaseView.luau"
+ },
+ {
+  "text": "Продаж: {1}",
+  "file": "roblox/src/client/CaseView.luau"
+ },
+ {
+  "text": "Продати · {1}",
+  "file": "roblox/src/client/CaseView.luau"
+ },
+ {
+  "text": "Продано {1} шт. за {2}",
+  "file": "roblox/src/client/CaseView.luau"
+ },
+ {
+  "text": "Не вдалося продати.",
+  "file": "roblox/src/client/CaseView.luau"
+ },
+ {
+  "text": "Забрати в інвентар",
+  "file": "roblox/src/client/CaseView.luau"
+ },
+ {
+  "text": "↻  Ще раз ×{1}",
+  "file": "roblox/src/client/CaseView.luau"
+ },
+ {
+  "text": "Не вдалося відкрити кейс.",
+  "file": "roblox/src/client/CaseView.luau"
+ },
+ {
+  "text": "Відкриваємо кейс",
+  "file": "roblox/src/client/CaseView.luau"
+ },
+ {
+  "text": "Пропустити анімацію",
+  "file": "roblox/src/client/CaseView.luau"
+ },
+ {
+  "text": "▤  ПАСПОРТ КОЛЕКЦІЇ",
+  "file": "roblox/src/client/CaseView.luau"
+ },
+ {
+  "text": "{1} / {2} предметів",
+  "file": "roblox/src/client/CaseView.luau"
+ },
+ {
+  "text": "🏆 Трофей отримано",
+  "file": "roblox/src/client/CaseView.luau"
+ },
+ {
+  "text": "Нагорода: +{1} XP",
+  "file": "roblox/src/client/CaseView.luau"
+ },
+ {
+  "text": "✓ Є",
+  "file": "roblox/src/client/CaseView.luau"
+ },
+ {
+  "text": "🔒 Не знайдено",
+  "file": "roblox/src/client/CaseView.luau"
+ },
+ {
+  "text": "Забрати трофей · +{1} XP",
+  "file": "roblox/src/client/CaseView.luau"
+ },
+ {
+  "text": "◎  Відкривай саме цей кейс, щоб зібрати набір.",
+  "file": "roblox/src/client/CaseView.luau"
+ },
+ {
+  "text": "Раз на 24 години",
+  "file": "roblox/src/client/CaseView.luau"
+ },
+ {
+  "text": "Лише найдешевший рівень каталогу, до 6 PC.",
+  "file": "roblox/src/client/CaseView.luau"
+ },
+ {
+  "text": "ВІДКРИТИ БЕЗКОШТОВНО",
+  "file": "roblox/src/client/CaseView.luau"
+ },
+ {
+  "text": "ВІДКРИТИ ×{1} · {2} КВИТОК(И)",
+  "file": "roblox/src/client/CaseView.luau"
+ },
+ {
+  "text": "ВІДКРИТИ ×{1} · {2}",
+  "file": "roblox/src/client/CaseView.luau"
+ },
+ {
+  "text": "🎟  Квитки: {1}",
+  "file": "roblox/src/client/CaseView.luau"
+ },
+ {
+  "text": "ЩЕ ПЕРЕЗАРЯДЖАЄТЬСЯ",
+  "file": "roblox/src/client/CaseView.luau"
+ },
+ {
+  "text": "☰  Склад і шанси",
+  "file": "roblox/src/client/CaseView.luau"
+ },
+ {
+  "text": "Шанси ігрові, не офіційні CS2. PC — віртуальна валюта без грошової цінності.",
+  "file": "roblox/src/client/CaseView.luau"
+ },
+ {
+  "text": "Вміст кейсу ({1} скінів)",
+  "file": "roblox/src/client/CaseView.luau"
+ },
+ {
+  "text": "Спочатку скін, потім незалежний знос. Базові ваги FN / MW / FT / WW / BS: 10 / 18 / 47 / 15 / 10%; тільки доступні стани, із перерахунком до 100%. Вартість — лише ігрова оцінка.",
+  "file": "roblox/src/client/CaseView.luau"
+ },
+ {
+  "text": "▣  ВІДКРИТИ",
+  "file": "roblox/src/client/CaseView.luau"
+ },
+ {
+  "text": "▣  ВІДКРИТИ ЦЕЙ КЕЙС",
+  "file": "roblox/src/client/CaseView.luau"
+ },
+ {
+  "text": "ОКУПНІСТЬ",
+  "file": "roblox/src/client/CaseView.luau"
+ },
+ {
+  "text": "предмет не дешевший за кейс, не гарантується",
+  "file": "roblox/src/client/CaseView.luau"
+ },
+ {
+  "text": "РИЗИК ВТРАТИ",
+  "file": "roblox/src/client/CaseView.luau"
+ },
+ {
+  "text": "предмет дешевший за ціну кейсу",
+  "file": "roblox/src/client/CaseView.luau"
+ },
+ {
+  "text": "ОЧІКУВАНЕ ПОВЕРНЕННЯ",
+  "file": "roblox/src/client/CaseView.luau"
+ },
+ {
+  "text": "ціль економіки: 88%",
+  "file": "roblox/src/client/CaseView.luau"
+ },
+ {
+  "text": "РІДКІСНИЙ ДРОП",
+  "file": "roblox/src/client/CaseView.luau"
+ },
+ {
+  "text": "вартість від 3× ціни кейсу",
+  "file": "roblox/src/client/CaseView.luau"
+ },
+ {
+  "text": "НАЙВИЩА ОЦІНКА",
+  "file": "roblox/src/client/CaseView.luau"
+ },
+ {
+  "text": "серед доступних предметів",
+  "file": "roblox/src/client/CaseView.luau"
+ },
+ {
+  "text": "▸ Знос і шанси",
+  "file": "roblox/src/client/CaseView.luau"
+ },
+ {
+  "text": "Українська",
+  "file": "roblox/src/client/I18n.luau"
+ },
+ {
+  "text": "ПОТУЖНО",
+  "file": "roblox/src/client/Main.client.luau"
+ },
+ {
+  "text": "БАЛАНС",
+  "file": "roblox/src/client/Main.client.luau"
+ },
+ {
+  "text": "●  СТРІЧКА СПІЛЬНОТИ",
+  "file": "roblox/src/client/Main.client.luau"
+ },
+ {
+  "text": "●  {1} онлайн",
+  "file": "roblox/src/client/Main.client.luau"
+ },
+ {
+  "text": "Головна",
+  "file": "roblox/src/client/Main.client.luau"
+ },
+ {
+  "text": "Колекція",
+  "file": "roblox/src/client/Main.client.luau"
+ },
+ {
+  "text": "Профіль",
+  "file": "roblox/src/client/Main.client.luau"
+ },
+ {
+  "text": "Кейси",
+  "file": "roblox/src/client/Main.client.luau"
+ },
+ {
+  "text": "Апгрейд",
+  "file": "roblox/src/client/Main.client.luau"
+ },
+ {
+  "text": "Контракт",
+  "file": "roblox/src/client/Main.client.luau"
+ },
+ {
+  "text": "Дуелі 1v1",
+  "file": "roblox/src/client/Main.client.luau"
+ },
+ {
+  "text": "Ракетка",
+  "file": "roblox/src/client/Main.client.luau"
+ },
+ {
+  "text": "Завдання",
+  "file": "roblox/src/client/Main.client.luau"
+ },
+ {
+  "text": "Івенти",
+  "file": "roblox/src/client/Main.client.luau"
+ },
+ {
+  "text": "Статистика",
+  "file": "roblox/src/client/Main.client.luau"
+ },
+ {
+  "text": "Про гру",
+  "file": "roblox/src/client/Main.client.luau"
+ },
+ {
+  "text": "Магазин",
+  "file": "roblox/src/client/Main.client.luau"
+ },
+ {
+  "text": "Режими  ▾",
+  "file": "roblox/src/client/Main.client.luau"
+ },
+ {
+  "text": "🌐  Language · Мова · Idioma",
+  "file": "roblox/src/client/Main.client.luau"
+ },
+ {
+  "text": "⚙  Меню",
+  "file": "roblox/src/client/Main.client.luau"
+ },
+ {
+  "text": "ЗАРОБИТИ POTUZHNO COIN",
+  "file": "roblox/src/client/Main.client.luau"
+ },
+ {
+  "text": "Лише віртуальні кредити для цієї гри — оплат, депозитів і виведення немає.",
+  "file": "roblox/src/client/Main.client.luau"
+ },
+ {
+  "text": "Купити PC за Robux",
+  "file": "roblox/src/client/Main.client.luau"
+ },
+ {
+  "text": "Подарунки за час у грі",
+  "file": "roblox/src/client/Main.client.luau"
+ },
+ {
+  "text": "Бонус за рівень · +50 PC",
+  "file": "roblox/src/client/Main.client.luau"
+ },
+ {
+  "text": "Щоденний календар · до +30 PC",
+  "file": "roblox/src/client/Main.client.luau"
+ },
+ {
+  "text": "Завдання дня й тижня",
+  "file": "roblox/src/client/Main.client.luau"
+ },
+ {
+  "text": "Елітний тир · до 150%",
+  "file": "roblox/src/client/Main.client.luau"
+ },
+ {
+  "text": "Важлива інформація",
+  "file": "roblox/src/client/Main.client.luau"
+ },
+ {
+  "text": "ЦЕ ЛИШЕ СИМУЛЯТОР",
+  "file": "roblox/src/client/Main.client.luau"
+ },
+ {
+  "text": "ПОТУЖНО DROP — цифрова CS2-колекція з ігровими режимами. Тут немає реальних виграшів, депозитів, трейдів або виведення скінів. Усі предмети та кредити існують лише в профілі й не мають грошової цінності.",
+  "file": "roblox/src/client/Main.client.luau"
+ },
+ {
+  "text": "PC і скіни не можна вивести чи обміняти на реальні гроші або речі поза грою. Покупки за Robux не повертаються. Не передавай нікому свій пароль Roblox.",
+  "file": "roblox/src/client/Main.client.luau"
+ },
+ {
+  "text": "☐   Я розумію, що це лише гра без реальних грошей, скінів і призів.",
+  "file": "roblox/src/client/Main.client.luau"
+ },
+ {
+  "text": "Почати гру",
+  "file": "roblox/src/client/Main.client.luau"
+ },
+ {
+  "text": "☑   Я розумію, що це лише гра без реальних грошей, скінів і призів.",
+  "file": "roblox/src/client/Main.client.luau"
+ },
+ {
+  "text": "ЩО ЦЕ ЗА ГРА",
+  "file": "roblox/src/client/Pages/About.luau"
+ },
+ {
+  "text": "ПОТУЖНО DROP — симулятор кейсів зі скінами CS2. Відкривай кейси, апгрейдь предмети, укладай контракти, грай Case Battle, дуелі та Royale з іншими гравцями цього сервера, виконуй завдання й збирай колекції.",
+  "file": "roblox/src/client/Pages/About.luau"
+ },
+ {
+  "text": "ВІРТУАЛЬНА ВАЛЮТА",
+  "file": "roblox/src/client/Pages/About.luau"
+ },
+ {
+  "text": "PC — ігровий баланс. Його можна заробити в грі або поповнити за Robux у магазині, але не можна вивести чи обміняти на будь-що поза грою. Скіни — віртуальні предмети без грошової цінності і не пов’язані зі Steam.",
+  "file": "roblox/src/client/Pages/About.luau"
+ },
+ {
+  "text": "ШАНСИ",
+  "file": "roblox/src/client/Pages/About.luau"
+ },
+ {
+  "text": "Ціна кожного кейсу розрахована так, щоб очікуване повернення було близько 88% (не більше 90%), і в кожному кейсі є програшний результат. Шанси кожного предмета видно у вікні кейсу. Зноси FN/MW/FT/WW/BS випадають з вагами 10/18/47/15/10. Шанси ігрові, не офіційні CS2.",
+  "file": "roblox/src/client/Pages/About.luau"
+ },
+ {
+  "text": "АПГРЕЙД І КОНТРАКТИ",
+  "file": "roblox/src/client/Pages/About.luau"
+ },
+ {
+  "text": "Шанс апгрейду = (внесок ÷ ціль) × 90%, від 0.5% до 80%. Контракт: 5 предметів → 1; з шансом 30% дорожчий (1.05–1.80×), інакше дешевший (0.55–0.95×).",
+  "file": "roblox/src/client/Pages/About.luau"
+ },
+ {
+  "text": "ЧЕСНІСТЬ",
+  "file": "roblox/src/client/Pages/About.luau"
+ },
+ {
+  "text": "Усі ролли робить сервер Roblox; клієнт лише показує результат. У Case Battle сід публікується як SHA-256 до старту, а після бою його можна перевірити кнопкою «Перевірити сід». Очки тиру рахує сервер за кожним влучанням.",
+  "file": "roblox/src/client/Pages/About.luau"
+ },
+ {
+  "text": "ЗБЕРЕЖЕННЯ",
+  "file": "roblox/src/client/Pages/About.luau"
+ },
+ {
+  "text": "Профіль зберігається в Roblox і відкритий лише на одному сервері одночасно. Якщо ти вийдеш посеред бою, нагорода чекатиме до наступного входу.",
+  "file": "roblox/src/client/Pages/About.luau"
+ },
+ {
+  "text": "Правила й безпека",
+  "file": "roblox/src/client/Pages/About.luau"
+ },
+ {
+  "text": "ПРО <font color=\"#f6c64a\">ГРУ</font>",
+  "file": "roblox/src/client/Pages/About.luau"
+ },
+ {
+  "text": "ЦЕ ЛИШЕ СИМУЛЯТОР: виграші не виводяться і не мають реальної цінності.",
+  "file": "roblox/src/client/Pages/About.luau"
+ },
+ {
+  "text": "Зброя",
+  "file": "roblox/src/client/Pages/CaseBattle.luau"
+ },
+ {
+  "text": "Ножі",
+  "file": "roblox/src/client/Pages/CaseBattle.luau"
+ },
+ {
+  "text": "Рукавиці",
+  "file": "roblox/src/client/Pages/CaseBattle.luau"
+ },
+ {
+  "text": "СКЛАД І ШАНСИ ({1} СКІНІВ)",
+  "file": "roblox/src/client/Pages/CaseBattle.luau"
+ },
+ {
+  "text": "Шанси Case Battle: покращені рівні, до 96% очікуваної вартості.",
+  "file": "roblox/src/client/Pages/CaseBattle.luau"
+ },
+ {
+  "text": "Однакові кейси · різні дропи",
+  "file": "roblox/src/client/Pages/CaseBattle.luau"
+ },
+ {
+  "text": "Збери набір кейсів. Найбільша сума дропів забирає всю колекцію бою.",
+  "file": "roblox/src/client/Pages/CaseBattle.luau"
+ },
+ {
+  "text": "{1} XP за кожен свій кейс після завершеного бою. Діє бонус престижу.",
+  "file": "roblox/src/client/Pages/CaseBattle.luau"
+ },
+ {
+  "text": "До списку кімнат",
+  "file": "roblox/src/client/Pages/CaseBattle.luau"
+ },
+ {
+  "text": "01 · Обери кейси",
+  "file": "roblox/src/client/Pages/CaseBattle.luau"
+ },
+ {
+  "text": "Твій набір",
+  "file": "roblox/src/client/Pages/CaseBattle.luau"
+ },
+ {
+  "text": "Однаковий для всіх учасників",
+  "file": "roblox/src/client/Pages/CaseBattle.luau"
+ },
+ {
+  "text": "02 · Налаштуй бій",
+  "file": "roblox/src/client/Pages/CaseBattle.luau"
+ },
+ {
+  "text": "Кошик кейсів",
+  "file": "roblox/src/client/Pages/CaseBattle.luau"
+ },
+ {
+  "text": "Гравців у кімнаті",
+  "file": "roblox/src/client/Pages/CaseBattle.luau"
+ },
+ {
+  "text": "Участь для кожного",
+  "file": "roblox/src/client/Pages/CaseBattle.luau"
+ },
+ {
+  "text": "Створити Case Battle",
+  "file": "roblox/src/client/Pages/CaseBattle.luau"
+ },
+ {
+  "text": "Очистити кошик",
+  "file": "roblox/src/client/Pages/CaseBattle.luau"
+ },
+ {
+  "text": "Сума всіх обраних кейсів. До старту можна вийти й повернути внесок.",
+  "file": "roblox/src/client/Pages/CaseBattle.luau"
+ },
+ {
+  "text": "У бою до {1} кейсів.",
+  "file": "roblox/src/client/Pages/CaseBattle.luau"
+ },
+ {
+  "text": "Не вдалося приєднатися.",
+  "file": "roblox/src/client/Pages/CaseBattle.luau"
+ },
+ {
+  "text": "Кімнати на сервері · {1}",
+  "file": "roblox/src/client/Pages/CaseBattle.luau"
+ },
+ {
+  "text": "Поки немає кімнат. Збери набір і створи першу!",
+  "file": "roblox/src/client/Pages/CaseBattle.luau"
+ },
+ {
+  "text": "Очікує · {1} / {2}",
+  "file": "roblox/src/client/Pages/CaseBattle.luau"
+ },
+ {
+  "text": "Завершено",
+  "file": "roblox/src/client/Pages/CaseBattle.luau"
+ },
+ {
+  "text": "Іде бій",
+  "file": "roblox/src/client/Pages/CaseBattle.luau"
+ },
+ {
+  "text": "{1} кейсів · {2}",
+  "file": "roblox/src/client/Pages/CaseBattle.luau"
+ },
+ {
+  "text": "Приєднатися",
+  "file": "roblox/src/client/Pages/CaseBattle.luau"
+ },
+ {
+  "text": "Моя кімната",
+  "file": "roblox/src/client/Pages/CaseBattle.luau"
+ },
+ {
+  "text": "Дивитися",
+  "file": "roblox/src/client/Pages/CaseBattle.luau"
+ },
+ {
+  "text": "Склад і шанси",
+  "file": "roblox/src/client/Pages/CaseBattle.luau"
+ },
+ {
+  "text": "Не вдалося створити бій.",
+  "file": "roblox/src/client/Pages/CaseBattle.luau"
+ },
+ {
+  "text": "← До набору",
+  "file": "roblox/src/client/Pages/CaseBattle.luau"
+ },
+ {
+  "text": "{1} гравці",
+  "file": "roblox/src/client/Pages/CaseBattle.luau"
+ },
+ {
+  "text": "{1} / {2} · Це порядок раундів бою",
+  "file": "roblox/src/client/Pages/CaseBattle.luau"
+ },
+ {
+  "text": "Додай перший кейс ліворуч.",
+  "file": "roblox/src/client/Pages/CaseBattle.luau"
+ },
+ {
+  "text": "Всі кейси",
+  "file": "roblox/src/client/Pages/Cases.luau"
+ },
+ {
+  "text": "Лімітовані",
+  "file": "roblox/src/client/Pages/Cases.luau"
+ },
+ {
+  "text": "Зброя та AWP",
+  "file": "roblox/src/client/Pages/Cases.luau"
+ },
+ {
+  "text": "Доступні",
+  "file": "roblox/src/client/Pages/Cases.luau"
+ },
+ {
+  "text": "КЕЙСИ",
+  "file": "roblox/src/client/Pages/Cases.luau"
+ },
+ {
+  "text": "Авторські добірки для твоєї CS2-колекції.",
+  "file": "roblox/src/client/Pages/Cases.luau"
+ },
+ {
+  "text": "ЩОДЕННИЙ КЕЙС",
+  "file": "roblox/src/client/Pages/Cases.luau"
+ },
+ {
+  "text": "ЗАБРАТИ",
+  "file": "roblox/src/client/Pages/Cases.luau"
+ },
+ {
+  "text": "Каталог   {1}",
+  "file": "roblox/src/client/Pages/Cases.luau"
+ },
+ {
+  "text": "Фіксовані ціни · склад і шанси відкриті",
+  "file": "roblox/src/client/Pages/Cases.luau"
+ },
+ {
+  "text": "{1} скінів",
+  "file": "roblox/src/client/Pages/Cases.luau"
+ },
+ {
+  "text": "◈  Фіксована ціна",
+  "file": "roblox/src/client/Pages/Cases.luau"
+ },
+ {
+  "text": "🏆  Колекцію завершено",
+  "file": "roblox/src/client/Pages/Cases.luau"
+ },
+ {
+  "text": "▤  {1}/{2} колекції",
+  "file": "roblox/src/client/Pages/Cases.luau"
+ },
+ {
+  "text": "▣  Відкрити",
+  "file": "roblox/src/client/Pages/Cases.luau"
+ },
+ {
+  "text": "☰  Склад",
+  "file": "roblox/src/client/Pages/Cases.luau"
+ },
+ {
+  "text": "Раз на 24 години · фіксований стабільний каталог",
+  "file": "roblox/src/client/Pages/Cases.luau"
+ },
+ {
+  "text": "Наступний через {1} · фіксований стабільний каталог",
+  "file": "roblox/src/client/Pages/Cases.luau"
+ },
+ {
+  "text": "СКЛАД",
+  "file": "roblox/src/client/Pages/Cases.luau"
+ },
+ {
+  "text": "Обмін колекції",
+  "file": "roblox/src/client/Pages/Contract.luau"
+ },
+ {
+  "text": "КОНТРАКТ",
+  "file": "roblox/src/client/Pages/Contract.luau"
+ },
+ {
+  "text": "Обмінюй {1} скінів на 1 новий. Є шанс отримати скін дорожчий за весь внесок, дорожчий результат не гарантований.",
+  "file": "roblox/src/client/Pages/Contract.luau"
+ },
+ {
+  "text": "Обери 5 скінів",
+  "file": "roblox/src/client/Pages/Contract.luau"
+ },
+ {
+  "text": "Перевір умови",
+  "file": "roblox/src/client/Pages/Contract.luau"
+ },
+ {
+  "text": "Отримай 1 скін",
+  "file": "roblox/src/client/Pages/Contract.luau"
+ },
+ {
+  "text": "ВКЛАДЕНО",
+  "file": "roblox/src/client/Pages/Contract.luau"
+ },
+ {
+  "text": "ОЧІКУВАНИЙ ДІАПАЗОН",
+  "file": "roblox/src/client/Pages/Contract.luau"
+ },
+ {
+  "text": "Дорожчий скін",
+  "file": "roblox/src/client/Pages/Contract.luau"
+ },
+ {
+  "text": "{1}–{2}× від внеску",
+  "file": "roblox/src/client/Pages/Contract.luau"
+ },
+ {
+  "text": "Дешевший скін",
+  "file": "roblox/src/client/Pages/Contract.luau"
+ },
+ {
+  "text": "Очистити",
+  "file": "roblox/src/client/Pages/Contract.luau"
+ },
+ {
+  "text": "▣  ОБМІНЯТИ 5 СКІНІВ",
+  "file": "roblox/src/client/Pages/Contract.luau"
+ },
+ {
+  "text": "Усі 5 предметів буде списано. Вартості стосуються віртуального скіна, не суми його продажу.",
+  "file": "roblox/src/client/Pages/Contract.luau"
+ },
+ {
+  "text": "Інвентар порожній",
+  "file": "roblox/src/client/Pages/Contract.luau"
+ },
+ {
+  "text": "СЛОТ {1}: ОБЕРИ ПРЕДМЕТ",
+  "file": "roblox/src/client/Pages/Contract.luau"
+ },
+ {
+  "text": "Пошук за назвою…",
+  "file": "roblox/src/client/Pages/Contract.luau"
+ },
+ {
+  "text": "Прибрати",
+  "file": "roblox/src/client/Pages/Contract.luau"
+ },
+ {
+  "text": "Показати ще",
+  "file": "roblox/src/client/Pages/Contract.luau"
+ },
+ {
+  "text": "Показано {1} із {2}",
+  "file": "roblox/src/client/Pages/Contract.luau"
+ },
+ {
+  "text": "Нічого не знайдено. Спробуй іншу назву.",
+  "file": "roblox/src/client/Pages/Contract.luau"
+ },
+ {
+  "text": "Немає доступних предметів.",
+  "file": "roblox/src/client/Pages/Contract.luau"
+ },
+ {
+  "text": "Натисни, щоб замінити",
+  "file": "roblox/src/client/Pages/Contract.luau"
+ },
+ {
+  "text": "Обрано {1} із {2}",
+  "file": "roblox/src/client/Pages/Contract.luau"
+ },
+ {
+  "text": "Усі 5 предметів готові. Перевір внесок і шанс перед обміном.",
+  "file": "roblox/src/client/Pages/Contract.luau"
+ },
+ {
+  "text": "Для цієї суми немає обох діапазонів результату. Зміни внесок — предмети не витрачено.",
+  "file": "roblox/src/client/Pages/Contract.luau"
+ },
+ {
+  "text": "Додай ще {1} предмет(и). Натисни на слот, щоб обрати або замінити скін.",
+  "file": "roblox/src/client/Pages/Contract.luau"
+ },
+ {
+  "text": "Обмінюємо…",
+  "file": "roblox/src/client/Pages/Contract.luau"
+ },
+ {
+  "text": "Контракт не вдався.",
+  "file": "roblox/src/client/Pages/Contract.luau"
+ },
+ {
+  "text": "КОНТРАКТ ОБМІНУ",
+  "file": "roblox/src/client/Pages/Contract.luau"
+ },
+ {
+  "text": "ДОРОЖЧИЙ ПРЕДМЕТ!",
+  "file": "roblox/src/client/Pages/Contract.luau"
+ },
+ {
+  "text": "ОБМІН ЗАВЕРШЕНО",
+  "file": "roblox/src/client/Pages/Contract.luau"
+ },
+ {
+  "text": "Внесок {1} → {2}",
+  "file": "roblox/src/client/Pages/Contract.luau"
+ },
+ {
+  "text": "ВНЕСОК",
+  "file": "roblox/src/client/Pages/Contract.luau"
+ },
+ {
+  "text": "РЕЗУЛЬТАТ",
+  "file": "roblox/src/client/Pages/Contract.luau"
+ },
+ {
+  "text": "КОЕФІЦІЄНТ",
+  "file": "roblox/src/client/Pages/Contract.luau"
+ },
+ {
+  "text": "Продано за {1}",
+  "file": "roblox/src/client/Pages/Contract.luau"
+ },
+ {
+  "text": "Забрати",
+  "file": "roblox/src/client/Pages/Contract.luau"
+ },
+ {
+  "text": "1v1 · синхронний раунд",
+  "file": "roblox/src/client/Pages/Duels.luau"
+ },
+ {
+  "text": "ПОТУЖНИЙ БІЙ",
+  "file": "roblox/src/client/Pages/Duels.luau"
+ },
+ {
+  "text": "Обери віртуальний предмет для відкритого 1v1 або прийми виклик іншого гравця. Жереб і результат сервер фіксує для обох профілів.",
+  "file": "roblox/src/client/Pages/Duels.luau"
+ },
+ {
+  "text": "⚔  Відкриті бої",
+  "file": "roblox/src/client/Pages/Duels.luau"
+ },
+ {
+  "text": "+  Створити бій",
+  "file": "roblox/src/client/Pages/Duels.luau"
+ },
+ {
+  "text": "Твій предмет",
+  "file": "roblox/src/client/Pages/Duels.luau"
+ },
+ {
+  "text": "Монетка",
+  "file": "roblox/src/client/Pages/Duels.luau"
+ },
+ {
+  "text": "Вітрина 1v1",
+  "file": "roblox/src/client/Pages/Duels.luau"
+ },
+ {
+  "text": "ВІДКРИТІ БОЇ",
+  "file": "roblox/src/client/Pages/Duels.luau"
+ },
+ {
+  "text": "Прийми виклик, обери предмет у межах 65–145% — сервер зафіксує прозорий результат.",
+  "file": "roblox/src/client/Pages/Duels.luau"
+ },
+ {
+  "text": "Обери свій предмет",
+  "file": "roblox/src/client/Pages/Duels.luau"
+ },
+ {
+  "text": "предмет",
+  "file": "roblox/src/client/Pages/Duels.luau"
+ },
+ {
+  "text": "ДУЕЛЬ",
+  "file": "roblox/src/client/Pages/Duels.luau"
+ },
+ {
+  "text": "ПЕРЕМОГА!",
+  "file": "roblox/src/client/Pages/Duels.luau"
+ },
+ {
+  "text": "НЕВДАЧА",
+  "file": "roblox/src/client/Pages/Duels.luau"
+ },
+ {
+  "text": "🪙 Монетка впала на ТВОЮ сторону! Ти забираєш «{1}».",
+  "file": "roblox/src/client/Pages/Duels.luau"
+ },
+ {
+  "text": "🪙 Монетка впала на сторону {1}. Твій предмет вибуває з раунду.",
+  "file": "roblox/src/client/Pages/Duels.luau"
+ },
+ {
+  "text": "ТВІЙ ПРЕДМЕТ",
+  "file": "roblox/src/client/Pages/Duels.luau"
+ },
+ {
+  "text": "СУПЕРНИК",
+  "file": "roblox/src/client/Pages/Duels.luau"
+ },
+ {
+  "text": "Закрити",
+  "file": "roblox/src/client/Pages/Duels.luau"
+ },
+ {
+  "text": "ОБЕРИ ПРЕДМЕТ ДЛЯ БОЮ",
+  "file": "roblox/src/client/Pages/Duels.luau"
+ },
+ {
+  "text": "Потрібен предмет за {1} – {2}",
+  "file": "roblox/src/client/Pages/Duels.luau"
+ },
+ {
+  "text": "Шанс завжди 50%",
+  "file": "roblox/src/client/Pages/Duels.luau"
+ },
+ {
+  "text": "Бот не знайшов предмет.",
+  "file": "roblox/src/client/Pages/Duels.luau"
+ },
+ {
+  "text": "Бій не почався.",
+  "file": "roblox/src/client/Pages/Duels.luau"
+ },
+ {
+  "text": "Монетка в повітрі…",
+  "file": "roblox/src/client/Pages/Duels.luau"
+ },
+ {
+  "text": "Твій бій у вітрині. Чекаємо суперника.",
+  "file": "roblox/src/client/Pages/Duels.luau"
+ },
+ {
+  "text": "Не вдалося виставити бій.",
+  "file": "roblox/src/client/Pages/Duels.luau"
+ },
+ {
+  "text": "Спочатку обери свій предмет.",
+  "file": "roblox/src/client/Pages/Duels.luau"
+ },
+ {
+  "text": "Не вдалося прийняти бій.",
+  "file": "roblox/src/client/Pages/Duels.luau"
+ },
+ {
+  "text": "Заблоковано в бою",
+  "file": "roblox/src/client/Pages/Duels.luau"
+ },
+ {
+  "text": "+ Обрати предмет",
+  "file": "roblox/src/client/Pages/Duels.luau"
+ },
+ {
+  "text": "Змінити предмет",
+  "file": "roblox/src/client/Pages/Duels.luau"
+ },
+ {
+  "text": "Виставити у вітрину",
+  "file": "roblox/src/client/Pages/Duels.luau"
+ },
+ {
+  "text": "Суперник ставить предмет за {1} – {2}. Заявка діє 10 хв.",
+  "file": "roblox/src/client/Pages/Duels.luau"
+ },
+ {
+  "text": "Твій бій у вітрині. Чекаємо суперника · {1}:{2}",
+  "file": "roblox/src/client/Pages/Duels.luau"
+ },
+ {
+  "text": "Скасувати й забрати скін",
+  "file": "roblox/src/client/Pages/Duels.luau"
+ },
+ {
+  "text": "Не вдалося скасувати.",
+  "file": "roblox/src/client/Pages/Duels.luau"
+ },
+ {
+  "text": "Суперник: {1}. Монетка через {2}",
+  "file": "roblox/src/client/Pages/Duels.luau"
+ },
+ {
+  "text": "Суперник: {1} (бот). Шанс 50%.",
+  "file": "roblox/src/client/Pages/Duels.luau"
+ },
+ {
+  "text": "Битися з ботом",
+  "file": "roblox/src/client/Pages/Duels.luau"
+ },
+ {
+  "text": "Інший бот",
+  "file": "roblox/src/client/Pages/Duels.luau"
+ },
+ {
+  "text": "Прийми бій із вітрини, вистав свій або грай із ботом.",
+  "file": "roblox/src/client/Pages/Duels.luau"
+ },
+ {
+  "text": "Знайти бота",
+  "file": "roblox/src/client/Pages/Duels.luau"
+ },
+ {
+  "text": " (ти)",
+  "file": "roblox/src/client/Pages/Duels.luau"
+ },
+ {
+  "text": "чекає",
+  "file": "roblox/src/client/Pages/Duels.luau"
+ },
+ {
+  "text": "монетка…",
+  "file": "roblox/src/client/Pages/Duels.luau"
+ },
+ {
+  "text": "Прийняти",
+  "file": "roblox/src/client/Pages/Duels.luau"
+ },
+ {
+  "text": "Обрати предмет",
+  "file": "roblox/src/client/Pages/Duels.luau"
+ },
+ {
+  "text": "✦  Поки немає відкритих боїв. Створи перший у вкладці «Створити бій».",
+  "file": "roblox/src/client/Pages/Duels.luau"
+ },
+ {
+  "text": "Не вдалося.",
+  "file": "roblox/src/client/Pages/Events.luau"
+ },
+ {
+  "text": "СКАНУВАННЯ ЛІНІЇ...",
+  "file": "roblox/src/client/Pages/Events.luau"
+ },
+ {
+  "text": "  ·  Обманка скидає стрік. Влучання додають час (до +5 с).",
+  "file": "roblox/src/client/Pages/Events.luau"
+ },
+ {
+  "text": "ХИБНИЙ СИГНАЛ · {1}",
+  "file": "roblox/src/client/Pages/Events.luau"
+ },
+ {
+  "text": "ХИБНИЙ СИГНАЛ · стрік скинуто",
+  "file": "roblox/src/client/Pages/Events.luau"
+ },
+ {
+  "text": "ТОЧНО · очки: +{1}",
+  "file": "roblox/src/client/Pages/Events.luau"
+ },
+ {
+  "text": "%.1f с · очки %d · влучань %d · стрік ×%d · %s",
+  "file": "roblox/src/client/Pages/Events.luau"
+ },
+ {
+  "text": "тренування без PC",
+  "file": "roblox/src/client/Pages/Events.luau"
+ },
+ {
+  "text": "Запам’ятай траєкторію…",
+  "file": "roblox/src/client/Pages/Events.luau"
+ },
+ {
+  "text": "Проведи сигнал крізь заметіль.",
+  "file": "roblox/src/client/Pages/Events.luau"
+ },
+ {
+  "text": "БУРЯ %.1f · СИГНАЛИ %d",
+  "file": "roblox/src/client/Pages/Events.luau"
+ },
+ {
+  "text": "Події та сезони",
+  "file": "roblox/src/client/Pages/Events.luau"
+ },
+ {
+  "text": "ІВЕНТИ<font color=\"#f6c64a\">.</font>",
+  "file": "roblox/src/client/Pages/Events.luau"
+ },
+ {
+  "text": "Сигнал, Елітний тир і сезонні експедиції. Нагороди — лише косметика та ігрові PC.",
+  "file": "roblox/src/client/Pages/Events.luau"
+ },
+ {
+  "text": "Постійна кампанія · лише косметика | Сезон: Сигнал  {1}/{2}",
+  "file": "roblox/src/client/Pages/Events.luau"
+ },
+ {
+  "text": "Постійна кампанія з косметичними нагородами: вони не впливають на баланс чи шанси.",
+  "file": "roblox/src/client/Pages/Events.luau"
+ },
+ {
+  "text": "ВУЗОЛ {1}",
+  "file": "roblox/src/client/Pages/Events.luau"
+ },
+ {
+  "text": "СИГНАЛ ЗАФІКСОВАНО",
+  "file": "roblox/src/client/Pages/Events.luau"
+ },
+ {
+  "text": "НАСТУПНИЙ СИГНАЛ",
+  "file": "roblox/src/client/Pages/Events.luau"
+ },
+ {
+  "text": "ОЧІКУЄ МАРШРУТУ",
+  "file": "roblox/src/client/Pages/Events.luau"
+ },
+ {
+  "text": "{1} вузли: {2}",
+  "file": "roblox/src/client/Pages/Events.luau"
+ },
+ {
+  "text": "Zero-Sight · основний полігон | ЕЛІТНИЙ ТИР",
+  "file": "roblox/src/client/Pages/Events.luau"
+ },
+ {
+  "text": "15 секунд, три лінії: ближня +1, середня +2, дальня +3; еліта ще +1, обманка скидає стрік. Спроб сьогодні: {1} / {2}. Найкращий рахунок: {3}.",
+  "file": "roblox/src/client/Pages/Events.luau"
+ },
+ {
+  "text": "{1}+ очок → {2}%",
+  "file": "roblox/src/client/Pages/Events.luau"
+ },
+ {
+  "text": "Почати · {1}",
+  "file": "roblox/src/client/Pages/Events.luau"
+ },
+ {
+  "text": "Тренування без PC",
+  "file": "roblox/src/client/Pages/Events.luau"
+ },
+ {
+  "text": "Усього спроб: {1} · витрачено {2} · повернуто {3}",
+  "file": "roblox/src/client/Pages/Events.luau"
+ },
+ {
+  "text": "Сезонний івент | ",
+  "file": "roblox/src/client/Pages/Events.luau"
+ },
+ {
+  "text": "12 грудня 2026 — 17 січня 2027 · Київ. Заряджай Ядро полярного сяйва разом з усіма гравцями.",
+  "file": "roblox/src/client/Pages/Events.luau"
+ },
+ {
+  "text": "СПІЛЬНИЙ РЕАКТОР: {1} / {2} енергії{3}",
+  "file": "roblox/src/client/Pages/Events.luau"
+ },
+ {
+  "text": "Свіжі сигнали: ",
+  "file": "roblox/src/client/Pages/Events.luau"
+ },
+ {
+  "text": "Станція чекає на перший сигнал.",
+  "file": "roblox/src/client/Pages/Events.luau"
+ },
+ {
+  "text": "Frost Shards: {1} · сьогодні: кейси {2}/{3}, дуелі {4}/{5}, тир 13+ {6}/{7}",
+  "file": "roblox/src/client/Pages/Events.luau"
+ },
+ {
+  "text": "Ядро заряджено до завтра",
+  "file": "roblox/src/client/Pages/Events.luau"
+ },
+ {
+  "text": "Провести сигнал · {1}/{2}",
+  "file": "roblox/src/client/Pages/Events.luau"
+ },
+ {
+  "text": "Маршрути на сьогодні завершено",
+  "file": "roblox/src/client/Pages/Events.luau"
+ },
+ {
+  "text": "Кращий маршрут: {1} сигналів. 12+ — титул «Провідник сяйва», 13 уламків — «Той, хто пережив заметіль», 24 — рамка Aurora.",
+  "file": "roblox/src/client/Pages/Events.luau"
+ },
+ {
+  "text": "Зимова експедиція стартує 12 грудня 2026 (Київ) і триватиме до 17 січня 2027: Frost Shards, маршрути крізь заметіль і спільний реактор.",
+  "file": "roblox/src/client/Pages/Events.luau"
+ },
+ {
+  "text": "Зимова експедиція 2026/27 завершилась. Отримані титули й рамки лишаються у профілі.",
+  "file": "roblox/src/client/Pages/Events.luau"
+ },
+ {
+  "text": "Nightfall триває до 3 листопада.",
+  "file": "roblox/src/client/Pages/Events.luau"
+ },
+ {
+  "text": "Nightfall стартує 18 жовтня.",
+  "file": "roblox/src/client/Pages/Events.luau"
+ },
+ {
+  "text": "Nightfall 2026 завершився 3 листопада. Отримані титули й рамки лишаються у профілі.",
+  "file": "roblox/src/client/Pages/Events.luau"
+ },
+ {
+  "text": "Відкривай добірки за фіксованою ціною",
+  "file": "roblox/src/client/Pages/Hub.luau"
+ },
+ {
+  "text": "Обери ціль за видимим шансом",
+  "file": "roblox/src/client/Pages/Hub.luau"
+ },
+ {
+  "text": "Відкритий бій",
+  "file": "roblox/src/client/Pages/Hub.luau"
+ },
+ {
+  "text": "1v1 з гравцем сервера або ботом",
+  "file": "roblox/src/client/Pages/Hub.luau"
+ },
+ {
+  "text": "Спільний раунд та один переможець",
+  "file": "roblox/src/client/Pages/Hub.luau"
+ },
+ {
+  "text": "Онлайн-режим",
+  "file": "roblox/src/client/Pages/Hub.luau"
+ },
+ {
+  "text": "Кейси наввипередки, найбільша сума забирає все",
+  "file": "roblox/src/client/Pages/Hub.luau"
+ },
+ {
+  "text": "Збери п’ять у новий предмет",
+  "file": "roblox/src/client/Pages/Hub.luau"
+ },
+ {
+  "text": "Щоденні цілі й сезонний прогрес",
+  "file": "roblox/src/client/Pages/Hub.luau"
+ },
+ {
+  "text": "Елітний тир, сезон «Сигнал», ICEWIRE",
+  "file": "roblox/src/client/Pages/Hub.luau"
+ },
+ {
+  "text": "★  Твій простір колекції",
+  "file": "roblox/src/client/Pages/Hub.luau"
+ },
+ {
+  "text": "Твоя <font color=\"#f6c64a\">колекція</font>",
+  "file": "roblox/src/client/Pages/Hub.luau"
+ },
+ {
+  "text": "готова нагорода",
+  "file": "roblox/src/client/Pages/Hub.luau"
+ },
+ {
+  "text": "готові нагороди",
+  "file": "roblox/src/client/Pages/Hub.luau"
+ },
+ {
+  "text": "{1}, у тебе {2} {3} на сьогодні.",
+  "file": "roblox/src/client/Pages/Hub.luau"
+ },
+ {
+  "text": "{1}, обери режим або продовжуй збирати колекцію.",
+  "file": "roblox/src/client/Pages/Hub.luau"
+ },
+ {
+  "text": "{1}, почни з кейса — перший предмет з’явиться у вітрині.",
+  "file": "roblox/src/client/Pages/Hub.luau"
+ },
+ {
+  "text": "Прозорі шанси",
+  "file": "roblox/src/client/Pages/Hub.luau"
+ },
+ {
+  "text": "Без реальних призів",
+  "file": "roblox/src/client/Pages/Hub.luau"
+ },
+ {
+  "text": "▣  Відкрити кейс",
+  "file": "roblox/src/client/Pages/Hub.luau"
+ },
+ {
+  "text": "Мій інвентар",
+  "file": "roblox/src/client/Pages/Hub.luau"
+ },
+ {
+  "text": "РІВЕНЬ",
+  "file": "roblox/src/client/Pages/Hub.luau"
+ },
+ {
+  "text": "ВАРТІСТЬ КОЛЕКЦІЇ",
+  "file": "roblox/src/client/Pages/Hub.luau"
+ },
+ {
+  "text": "СЕРІЯ",
+  "file": "roblox/src/client/Pages/Hub.luau"
+ },
+ {
+  "text": "{1} ДН.",
+  "file": "roblox/src/client/Pages/Hub.luau"
+ },
+ {
+  "text": "ДУБЛІ",
+  "file": "roblox/src/client/Pages/Hub.luau"
+ },
+ {
+  "text": "Обери режим",
+  "file": "roblox/src/client/Pages/Hub.luau"
+ },
+ {
+  "text": "Наступний хід",
+  "file": "roblox/src/client/Pages/Hub.luau"
+ },
+ {
+  "text": "▤  Вся статистика",
+  "file": "roblox/src/client/Pages/Hub.luau"
+ },
+ {
+  "text": "Сьогоднішній фокус",
+  "file": "roblox/src/client/Pages/Hub.luau"
+ },
+ {
+  "text": "◎  Три кроки",
+  "file": "roblox/src/client/Pages/Hub.luau"
+ },
+ {
+  "text": "Усі завдання",
+  "file": "roblox/src/client/Pages/Hub.luau"
+ },
+ {
+  "text": "✓  На сьогодні все готово. Повернись завтра за новими цілями.",
+  "file": "roblox/src/client/Pages/Hub.luau"
+ },
+ {
+  "text": "До цілі",
+  "file": "roblox/src/client/Pages/Hub.luau"
+ },
+ {
+  "text": "Інвентар",
+  "file": "roblox/src/client/Pages/Hub.luau"
+ },
+ {
+  "text": "▣  Твої предмети",
+  "file": "roblox/src/client/Pages/Hub.luau"
+ },
+ {
+  "text": "Відкрити",
+  "file": "roblox/src/client/Pages/Hub.luau"
+ },
+ {
+  "text": "Інвентар ще порожній — перший предмет з’явиться тут.",
+  "file": "roblox/src/client/Pages/Hub.luau"
+ },
+ {
+  "text": "Завершено колекцій  {1} / {2}",
+  "file": "roblox/src/client/Pages/Hub.luau"
+ },
+ {
+  "text": "Усі",
+  "file": "roblox/src/client/Pages/Inventory.luau"
+ },
+ {
+  "text": "Гвинтівки",
+  "file": "roblox/src/client/Pages/Inventory.luau"
+ },
+ {
+  "text": "Пістолети",
+  "file": "roblox/src/client/Pages/Inventory.luau"
+ },
+ {
+  "text": "Снайперські",
+  "file": "roblox/src/client/Pages/Inventory.luau"
+ },
+ {
+  "text": "ПП",
+  "file": "roblox/src/client/Pages/Inventory.luau"
+ },
+ {
+  "text": "Важкі",
+  "file": "roblox/src/client/Pages/Inventory.luau"
+ },
+ {
+  "text": "Ціна ↓",
+  "file": "roblox/src/client/Pages/Inventory.luau"
+ },
+ {
+  "text": "Ціна ↑",
+  "file": "roblox/src/client/Pages/Inventory.luau"
+ },
+ {
+  "text": "Нові",
+  "file": "roblox/src/client/Pages/Inventory.luau"
+ },
+ {
+  "text": "▣  Мої скіни",
+  "file": "roblox/src/client/Pages/Inventory.luau"
+ },
+ {
+  "text": "Багато предметів? Натисни «Продати кілька», познач скіни й продай їх одним підтвердженням.",
+  "file": "roblox/src/client/Pages/Inventory.luau"
+ },
+ {
+  "text": "💰  ПРОДАТИ ВСЕ",
+  "file": "roblox/src/client/Pages/Inventory.luau"
+ },
+ {
+  "text": "ТОЧНО ПРОДАТИ ВСЕ?",
+  "file": "roblox/src/client/Pages/Inventory.luau"
+ },
+ {
+  "text": "ПРОДАТИ КІЛЬКА",
+  "file": "roblox/src/client/Pages/Inventory.luau"
+ },
+ {
+  "text": "♻  ПРОДАТИ ДУБЛІ",
+  "file": "roblox/src/client/Pages/Inventory.luau"
+ },
+ {
+  "text": "Пошуку інвентарі…",
+  "file": "roblox/src/client/Pages/Inventory.luau"
+ },
+ {
+  "text": "Колекційний · лише продаж",
+  "file": "roblox/src/client/Pages/Inventory.luau"
+ },
+ {
+  "text": "✓ Позначено",
+  "file": "roblox/src/client/Pages/Inventory.luau"
+ },
+ {
+  "text": "Натисни, щоб позначити",
+  "file": "roblox/src/client/Pages/Inventory.luau"
+ },
+ {
+  "text": "ПРЕДМЕТІВ",
+  "file": "roblox/src/client/Pages/Inventory.luau"
+ },
+ {
+  "text": "СУМА PC",
+  "file": "roblox/src/client/Pages/Inventory.luau"
+ },
+ {
+  "text": "НАЙДОРОЖЧИЙ",
+  "file": "roblox/src/client/Pages/Inventory.luau"
+ },
+ {
+  "text": "УНІКАЛЬНИХ",
+  "file": "roblox/src/client/Pages/Inventory.luau"
+ },
+ {
+  "text": "КОЛЕКЦІЇ",
+  "file": "roblox/src/client/Pages/Inventory.luau"
+ },
+ {
+  "text": "ПРОДАТИ ПОЗНАЧЕНІ ({1})",
+  "file": "roblox/src/client/Pages/Inventory.luau"
+ },
+ {
+  "text": "СКАСУВАТИ ВИБІР",
+  "file": "roblox/src/client/Pages/Inventory.luau"
+ },
+ {
+  "text": "Інвентар порожній. Відкрий кейс, щоб отримати перший скін.",
+  "file": "roblox/src/client/Pages/Inventory.luau"
+ },
+ {
+  "text": "Нічого не знайдено.",
+  "file": "roblox/src/client/Pages/Inventory.luau"
+ },
+ {
+  "text": "🎒  Інвентар",
+  "file": "roblox/src/client/Pages/Profile.luau"
+ },
+ {
+  "text": "💎  Вітрина",
+  "file": "roblox/src/client/Pages/Profile.luau"
+ },
+ {
+  "text": "🏅  Досягнення",
+  "file": "roblox/src/client/Pages/Profile.luau"
+ },
+ {
+  "text": "🎨  Стиль",
+  "file": "roblox/src/client/Pages/Profile.luau"
+ },
+ {
+  "text": "⚔  Історія",
+  "file": "roblox/src/client/Pages/Profile.luau"
+ },
+ {
+  "text": "Профіль гри",
+  "file": "roblox/src/client/Pages/Profile.luau"
+ },
+ {
+  "text": "♛  ПРЕСТИЖ",
+  "file": "roblox/src/client/Pages/Profile.luau"
+ },
+ {
+  "text": "ДОСВІД",
+  "file": "roblox/src/client/Pages/Profile.luau"
+ },
+ {
+  "text": "РОЛЛИ",
+  "file": "roblox/src/client/Pages/Profile.luau"
+ },
+ {
+  "text": "ВИГРАШІ",
+  "file": "roblox/src/client/Pages/Profile.luau"
+ },
+ {
+  "text": "НАЙКРАЩИЙ PC",
+  "file": "roblox/src/client/Pages/Profile.luau"
+ },
+ {
+  "text": "Зберегти вітрину",
+  "file": "roblox/src/client/Pages/Profile.luau"
+ },
+ {
+  "text": "Вітрина: {1} / {2}",
+  "file": "roblox/src/client/Pages/Profile.luau"
+ },
+ {
+  "text": "Твої скіни · {1}",
+  "file": "roblox/src/client/Pages/Profile.luau"
+ },
+ {
+  "text": "Вартість інвентарю: {1}. Найдорожчі предмети зверху.",
+  "file": "roblox/src/client/Pages/Profile.luau"
+ },
+ {
+  "text": "Інвентар порожній. Відкрий перший кейс!",
+  "file": "roblox/src/client/Pages/Profile.luau"
+ },
+ {
+  "text": "Відкрити весь інвентар  →",
+  "file": "roblox/src/client/Pages/Profile.luau"
+ },
+ {
+  "text": "Вітрина",
+  "file": "roblox/src/client/Pages/Profile.luau"
+ },
+ {
+  "text": "Вітрина · {1} / {2}",
+  "file": "roblox/src/client/Pages/Profile.luau"
+ },
+ {
+  "text": "Обери до трьох скінів, якими пишаєшся найбільше.",
+  "file": "roblox/src/client/Pages/Profile.luau"
+ },
+ {
+  "text": "+  Вільне місце",
+  "file": "roblox/src/client/Pages/Profile.luau"
+ },
+ {
+  "text": "Налаштувати вітрину",
+  "file": "roblox/src/client/Pages/Profile.luau"
+ },
+ {
+  "text": "Досягнення",
+  "file": "roblox/src/client/Pages/Profile.luau"
+ },
+ {
+  "text": "Відкрито {1} / {2}",
+  "file": "roblox/src/client/Pages/Profile.luau"
+ },
+ {
+  "text": "Нараховуються автоматично: PC і +{1} XP.",
+  "file": "roblox/src/client/Pages/Profile.luau"
+ },
+ {
+  "text": "Стиль",
+  "file": "roblox/src/client/Pages/Profile.luau"
+ },
+ {
+  "text": "Оформлення профілю",
+  "file": "roblox/src/client/Pages/Profile.luau"
+ },
+ {
+  "text": "Колір рамки й акцентів профілю. Нові стилі відкриваються з прогресом.",
+  "file": "roblox/src/client/Pages/Profile.luau"
+ },
+ {
+  "text": "Косметика сезонів",
+  "file": "roblox/src/client/Pages/Profile.luau"
+ },
+ {
+  "text": "Титули й рамки відкриваються в івентах та сезоні «Сигнал».",
+  "file": "roblox/src/client/Pages/Profile.luau"
+ },
+ {
+  "text": "Титул",
+  "file": "roblox/src/client/Pages/Profile.luau"
+ },
+ {
+  "text": "Рамка",
+  "file": "roblox/src/client/Pages/Profile.luau"
+ },
+ {
+  "text": "Історія",
+  "file": "roblox/src/client/Pages/Profile.luau"
+ },
+ {
+  "text": "Статистика й останні бої",
+  "file": "roblox/src/client/Pages/Profile.luau"
+ },
+ {
+  "text": "ВІДКРИТО КЕЙСІВ",
+  "file": "roblox/src/client/Pages/Profile.luau"
+ },
+ {
+  "text": "ВИГРАНО ЗАГАЛОМ",
+  "file": "roblox/src/client/Pages/Profile.luau"
+ },
+ {
+  "text": "ПРОДАНО НА",
+  "file": "roblox/src/client/Pages/Profile.luau"
+ },
+ {
+  "text": "КОНТРАКТИ",
+  "file": "roblox/src/client/Pages/Profile.luau"
+ },
+ {
+  "text": "CASE BATTLE · ПЕРЕМОГИ",
+  "file": "roblox/src/client/Pages/Profile.luau"
+ },
+ {
+  "text": "ROYALE · ПЕРЕМОГИ",
+  "file": "roblox/src/client/Pages/Profile.luau"
+ },
+ {
+  "text": "ДУЕЛІ · ПЕРЕМОГИ",
+  "file": "roblox/src/client/Pages/Profile.luau"
+ },
+ {
+  "text": "НАЙКРАЩА СЕРІЯ",
+  "file": "roblox/src/client/Pages/Profile.luau"
+ },
+ {
+  "text": "Дуель",
+  "file": "roblox/src/client/Pages/Profile.luau"
+ },
+ {
+  "text": "Останні бої, Royale та дуелі",
+  "file": "roblox/src/client/Pages/Profile.luau"
+ },
+ {
+  "text": "Ще немає зіграних боїв.",
+  "file": "roblox/src/client/Pages/Profile.luau"
+ },
+ {
+  "text": "{1} · {2} · внесок {3}",
+  "file": "roblox/src/client/Pages/Profile.luau"
+ },
+ {
+  "text": "{1} дн.",
+  "file": "roblox/src/client/Pages/Profile.luau"
+ },
+ {
+  "text": "↻  Онлайн-режим",
+  "file": "roblox/src/client/Pages/Rocket.luau"
+ },
+ {
+  "text": "РАКЕТКА<font color=\"#f6c64a\">.</font>",
+  "file": "roblox/src/client/Pages/Rocket.luau"
+ },
+ {
+  "text": "Обери внесок до старту. Зафіксуй множник під час польоту, щоб отримати PC.",
+  "file": "roblox/src/client/Pages/Rocket.luau"
+ },
+ {
+  "text": "Приймаємо внески",
+  "file": "roblox/src/client/Pages/Rocket.luau"
+ },
+ {
+  "text": "ДО СТАРТУ",
+  "file": "roblox/src/client/Pages/Rocket.luau"
+ },
+ {
+  "text": "Траєкторія польоту",
+  "file": "roblox/src/client/Pages/Rocket.luau"
+ },
+ {
+  "text": "Пульт запуску",
+  "file": "roblox/src/client/Pages/Rocket.luau"
+ },
+ {
+  "text": "Ігровий баланс",
+  "file": "roblox/src/client/Pages/Rocket.luau"
+ },
+ {
+  "text": "Внесок",
+  "file": "roblox/src/client/Pages/Rocket.luau"
+ },
+ {
+  "text": "Ціла кількість PC",
+  "file": "roblox/src/client/Pages/Rocket.luau"
+ },
+ {
+  "text": "Усе",
+  "file": "roblox/src/client/Pages/Rocket.luau"
+ },
+ {
+  "text": "Виплата",
+  "file": "roblox/src/client/Pages/Rocket.luau"
+ },
+ {
+  "text": "Зробити внесок",
+  "file": "roblox/src/client/Pages/Rocket.luau"
+ },
+ {
+  "text": "Можна внести будь-яку цілу суму PC в межах балансу.",
+  "file": "roblox/src/client/Pages/Rocket.luau"
+ },
+ {
+  "text": "Останні польоти",
+  "file": "roblox/src/client/Pages/Rocket.luau"
+ },
+ {
+  "text": "Учасники раунду",
+  "file": "roblox/src/client/Pages/Rocket.luau"
+ },
+ {
+  "text": "Зафіксовано {1} · +{2}",
+  "file": "roblox/src/client/Pages/Rocket.luau"
+ },
+ {
+  "text": "Учасники раунду · {1} / {2}",
+  "file": "roblox/src/client/Pages/Rocket.luau"
+ },
+ {
+  "text": "Поки немає внесків.",
+  "file": "roblox/src/client/Pages/Rocket.luau"
+ },
+ {
+  "text": "Внесок втрачено",
+  "file": "roblox/src/client/Pages/Rocket.luau"
+ },
+ {
+  "text": "У польоті",
+  "file": "roblox/src/client/Pages/Rocket.luau"
+ },
+ {
+  "text": "Очікує старту",
+  "file": "roblox/src/client/Pages/Rocket.luau"
+ },
+ {
+  "text": "Ще не було польотів.",
+  "file": "roblox/src/client/Pages/Rocket.luau"
+ },
+ {
+  "text": "%.1f с",
+  "file": "roblox/src/client/Pages/Rocket.luau"
+ },
+ {
+  "text": "ПРИЙМАЄМО ВНЕСКИ",
+  "file": "roblox/src/client/Pages/Rocket.luau"
+ },
+ {
+  "text": "РАКЕТА В ПОЛЬОТІ",
+  "file": "roblox/src/client/Pages/Rocket.luau"
+ },
+ {
+  "text": "МНОЖНИК ПОЛЬОТУ",
+  "file": "roblox/src/client/Pages/Rocket.luau"
+ },
+ {
+  "text": "ПОЛІТ ЗАВЕРШЕНО",
+  "file": "roblox/src/client/Pages/Rocket.luau"
+ },
+ {
+  "text": "НАСТУПНИЙ РАУНД ЧЕРЕЗ %.1f С",
+  "file": "roblox/src/client/Pages/Rocket.luau"
+ },
+ {
+  "text": "Внесок прийнято",
+  "file": "roblox/src/client/Pages/Rocket.luau"
+ },
+ {
+  "text": "Недостатньо PC",
+  "file": "roblox/src/client/Pages/Rocket.luau"
+ },
+ {
+  "text": "внесок {1}",
+  "file": "roblox/src/client/Pages/Rocket.luau"
+ },
+ {
+  "text": "Зафіксувати · {1}",
+  "file": "roblox/src/client/Pages/Rocket.luau"
+ },
+ {
+  "text": "Поточна виплата {1}",
+  "file": "roblox/src/client/Pages/Rocket.luau"
+ },
+ {
+  "text": "Зафіксовано",
+  "file": "roblox/src/client/Pages/Rocket.luau"
+ },
+ {
+  "text": "Чекай на наступний раунд",
+  "file": "roblox/src/client/Pages/Rocket.luau"
+ },
+ {
+  "text": "Спільний раунд · синхронно",
+  "file": "roblox/src/client/Pages/Royale.luau"
+ },
+ {
+  "text": "Збери спільну добірку з гравцями сервера або запусти миттєвий раунд із ботами. Відлік і результат синхронізує сервер.",
+  "file": "roblox/src/client/Pages/Royale.luau"
+ },
+ {
+  "text": "Кімнати гравців",
+  "file": "roblox/src/client/Pages/Royale.luau"
+ },
+ {
+  "text": "2–8 місць · старт після заповнення · без ботів",
+  "file": "roblox/src/client/Pages/Royale.luau"
+ },
+ {
+  "text": "Швидкий VS ботів",
+  "file": "roblox/src/client/Pages/Royale.luau"
+ },
+ {
+  "text": "Збалансований раунд без очікування",
+  "file": "roblox/src/client/Pages/Royale.luau"
+ },
+ {
+  "text": "● ЗБІР УЧАСНИКІВ",
+  "file": "roblox/src/client/Pages/Royale.luau"
+ },
+ {
+  "text": "Обери кімнату або створи свою. Відлік почнеться, коли зайняті всі місця.",
+  "file": "roblox/src/client/Pages/Royale.luau"
+ },
+ {
+  "text": "Місць у твоїй кімнаті",
+  "file": "roblox/src/client/Pages/Royale.luau"
+ },
+ {
+  "text": "Твій внесок",
+  "file": "roblox/src/client/Pages/Royale.luau"
+ },
+ {
+  "text": "Арсенал раунду",
+  "file": "roblox/src/client/Pages/Royale.luau"
+ },
+ {
+  "text": "Кімната гравців",
+  "file": "roblox/src/client/Pages/Royale.luau"
+ },
+ {
+  "text": "СПІЛЬНИЙ ФОНД",
+  "file": "roblox/src/client/Pages/Royale.luau"
+ },
+ {
+  "text": "ТВІЙ ШАНС",
+  "file": "roblox/src/client/Pages/Royale.luau"
+ },
+ {
+  "text": "додай скіни",
+  "file": "roblox/src/client/Pages/Royale.luau"
+ },
+ {
+  "text": "Коло претендентів",
+  "file": "roblox/src/client/Pages/Royale.luau"
+ },
+ {
+  "text": "✦  Створи кімнату на 2–8 гравців або обери наявну. Без ботів.",
+  "file": "roblox/src/client/Pages/Royale.luau"
+ },
+ {
+  "text": "{1} скін(ів) · {2}",
+  "file": "roblox/src/client/Pages/Royale.luau"
+ },
+ {
+  "text": "РАУНД ЗАВЕРШЕНО! 👑",
+  "file": "roblox/src/client/Pages/Royale.luau"
+ },
+ {
+  "text": "РАУНД ЗАВЕРШЕНО",
+  "file": "roblox/src/client/Pages/Royale.luau"
+ },
+ {
+  "text": "Ти забираєш {1} · {2} віртуальних скінів.",
+  "file": "roblox/src/client/Pages/Royale.luau"
+ },
+ {
+  "text": "{1} завершує раунд із добіркою {2}. Наступний раунд може бути твоїм.",
+  "file": "roblox/src/client/Pages/Royale.luau"
+ },
+ {
+  "text": "ТВІЙ ВНЕСОК",
+  "file": "roblox/src/client/Pages/Royale.luau"
+ },
+ {
+  "text": "ШАНС",
+  "file": "roblox/src/client/Pages/Royale.luau"
+ },
+ {
+  "text": "БАНК",
+  "file": "roblox/src/client/Pages/Royale.luau"
+ },
+ {
+  "text": "У сховищі немає доступних скінів.",
+  "file": "roblox/src/client/Pages/Royale.luau"
+ },
+ {
+  "text": "Максимум {1} скінів для цього режиму",
+  "file": "roblox/src/client/Pages/Royale.luau"
+ },
+ {
+  "text": "Вибрано {1} із {2}",
+  "file": "roblox/src/client/Pages/Royale.luau"
+ },
+ {
+  "text": "Додати {1}",
+  "file": "roblox/src/client/Pages/Royale.luau"
+ },
+ {
+  "text": "Обери скіни",
+  "file": "roblox/src/client/Pages/Royale.luau"
+ },
+ {
+  "text": "Можна додати ще {1} скін(ів) у цей раунд.",
+  "file": "roblox/src/client/Pages/Royale.luau"
+ },
+ {
+  "text": "+  Додати скіни",
+  "file": "roblox/src/client/Pages/Royale.luau"
+ },
+ {
+  "text": "Не вдалося підібрати суперників.",
+  "file": "roblox/src/client/Pages/Royale.luau"
+ },
+ {
+  "text": "Раунд не почався.",
+  "file": "roblox/src/client/Pages/Royale.luau"
+ },
+ {
+  "text": "Обертання…",
+  "file": "roblox/src/client/Pages/Royale.luau"
+ },
+ {
+  "text": "Додай хоча б один скін до раунду.",
+  "file": "roblox/src/client/Pages/Royale.luau"
+ },
+ {
+  "text": "Не вдалося створити кімнату.",
+  "file": "roblox/src/client/Pages/Royale.luau"
+ },
+ {
+  "text": "Додай від 1 до 10 скінів. Більший внесок — більша частка банку.",
+  "file": "roblox/src/client/Pages/Royale.luau"
+ },
+ {
+  "text": "Кімнати гравців · {1}",
+  "file": "roblox/src/client/Pages/Royale.luau"
+ },
+ {
+  "text": "Вільних кімнат поки немає. Створи першу.",
+  "file": "roblox/src/client/Pages/Royale.luau"
+ },
+ {
+  "text": "Ти вже в кімнаті",
+  "file": "roblox/src/client/Pages/Royale.luau"
+ },
+ {
+  "text": "Створити кімнату на {1}",
+  "file": "roblox/src/client/Pages/Royale.luau"
+ },
+ {
+  "text": "Старт…",
+  "file": "roblox/src/client/Pages/Royale.luau"
+ },
+ {
+  "text": "Банк {1}",
+  "file": "roblox/src/client/Pages/Royale.luau"
+ },
+ {
+  "text": "● РАУНД З БОТАМИ",
+  "file": "roblox/src/client/Pages/Royale.luau"
+ },
+ {
+  "text": "● ВІДЛІК",
+  "file": "roblox/src/client/Pages/Royale.luau"
+ },
+ {
+  "text": "● РАУНД ЗАВЕРШЕНО",
+  "file": "roblox/src/client/Pages/Royale.luau"
+ },
+ {
+  "text": "Старт через 5 с після заповнення. Закриється через {1}:{2}.",
+  "file": "roblox/src/client/Pages/Royale.luau"
+ },
+ {
+  "text": "Переможця вже визначено сервером — колесо зупиниться на ньому.",
+  "file": "roblox/src/client/Pages/Royale.luau"
+ },
+ {
+  "text": "Раунд завершено",
+  "file": "roblox/src/client/Pages/Royale.luau"
+ },
+ {
+  "text": "Вийти й забрати скіни",
+  "file": "roblox/src/client/Pages/Royale.luau"
+ },
+ {
+  "text": "Скіни повернуто в інвентар.",
+  "file": "roblox/src/client/Pages/Royale.luau"
+ },
+ {
+  "text": "Закрити перегляд",
+  "file": "roblox/src/client/Pages/Royale.luau"
+ },
+ {
+  "text": "Обери або створи кімнату",
+  "file": "roblox/src/client/Pages/Royale.luau"
+ },
+ {
+  "text": "Шанс забрати банк = частка твого внеску. Переможець забирає всі скіни.",
+  "file": "roblox/src/client/Pages/Royale.luau"
+ },
+ {
+  "text": "Збалансований спільний раунд",
+  "file": "roblox/src/client/Pages/Royale.luau"
+ },
+ {
+  "text": "Кожен твій скін додає по скіну кожному боту; їхні ставки ростуть повільніше за твою.",
+  "file": "roblox/src/client/Pages/Royale.luau"
+ },
+ {
+  "text": "Почати раунд",
+  "file": "roblox/src/client/Pages/Royale.luau"
+ },
+ {
+  "text": "Додай скіни",
+  "file": "roblox/src/client/Pages/Royale.luau"
+ },
+ {
+  "text": "Інші суперники",
+  "file": "roblox/src/client/Pages/Royale.luau"
+ },
+ {
+  "text": "Покупки з’являться незабаром.",
+  "file": "roblox/src/client/Pages/Shop.luau"
+ },
+ {
+  "text": "ще %d:%02d",
+  "file": "roblox/src/client/Pages/Shop.luau"
+ },
+ {
+  "text": "Бонуси та покупки",
+  "file": "roblox/src/client/Pages/Shop.luau"
+ },
+ {
+  "text": "МАГАЗИН<font color=\"#f6c64a\">.</font>",
+  "file": "roblox/src/client/Pages/Shop.luau"
+ },
+ {
+  "text": "Баланс: {1} · бонус XP ×{2}",
+  "file": "roblox/src/client/Pages/Shop.luau"
+ },
+ {
+  "text": "Щодня",
+  "file": "roblox/src/client/Pages/Shop.luau"
+ },
+ {
+  "text": "Грай — і щодня забирай подарунки. Таймер іде, поки ти активний у грі. VIP отримує подвійний XP.",
+  "file": "roblox/src/client/Pages/Shop.luau"
+ },
+ {
+  "text": "{1} хв",
+  "file": "roblox/src/client/Pages/Shop.luau"
+ },
+ {
+  "text": "✓ Забрано",
+  "file": "roblox/src/client/Pages/Shop.luau"
+ },
+ {
+  "text": "Поповнити баланс PC",
+  "file": "roblox/src/client/Pages/Shop.luau"
+ },
+ {
+  "text": "PC зараховуються одразу після покупки. Великі пакети — з бонусом.",
+  "file": "roblox/src/client/Pages/Shop.luau"
+ },
+ {
+  "text": "+{1}% бонус",
+  "file": "roblox/src/client/Pages/Shop.luau"
+ },
+ {
+  "text": "Стартовий пакет",
+  "file": "roblox/src/client/Pages/Shop.luau"
+ },
+ {
+  "text": "Назавжди",
+  "file": "roblox/src/client/Pages/Shop.luau"
+ },
+ {
+  "text": "Пропуски та підтримка",
+  "file": "roblox/src/client/Pages/Shop.luau"
+ },
+ {
+  "text": "✓ Придбано",
+  "file": "roblox/src/client/Pages/Shop.luau"
+ },
+ {
+  "text": "Разом веселіше",
+  "file": "roblox/src/client/Pages/Shop.luau"
+ },
+ {
+  "text": "Бонуси за друзів і групу",
+  "file": "roblox/src/client/Pages/Shop.luau"
+ },
+ {
+  "text": "Кожен друг на сервері: +{1}% XP (до +{2}%). Учасник групи: +{3}% XP і разово +{4}.",
+  "file": "roblox/src/client/Pages/Shop.luau"
+ },
+ {
+  "text": "👥  Запросити друзів · зараз тут: {1}",
+  "file": "roblox/src/client/Pages/Shop.luau"
+ },
+ {
+  "text": "Запрошення зараз недоступні.",
+  "file": "roblox/src/client/Pages/Shop.luau"
+ },
+ {
+  "text": "✓ Ти в групі",
+  "file": "roblox/src/client/Pages/Shop.luau"
+ },
+ {
+  "text": "⭐  Вступити в групу",
+  "file": "roblox/src/client/Pages/Shop.luau"
+ },
+ {
+  "text": "Після вступу перезайди в гру, щоб отримати бонус.",
+  "file": "roblox/src/client/Pages/Shop.luau"
+ },
+ {
+  "text": "Кейс",
+  "file": "roblox/src/client/Pages/Stats.luau"
+ },
+ {
+  "text": "Прозора історія",
+  "file": "roblox/src/client/Pages/Stats.luau"
+ },
+ {
+  "text": "СТАТИСТИКА <font color=\"#f6c64a\">ГРИ</font>",
+  "file": "roblox/src/client/Pages/Stats.luau"
+ },
+ {
+  "text": "Тільки факти з твого профілю: колекція, режими та останні зафіксовані раунди.",
+  "file": "roblox/src/client/Pages/Stats.luau"
+ },
+ {
+  "text": "ВИГРАШІ АПГРЕЙДУ",
+  "file": "roblox/src/client/Pages/Stats.luau"
+ },
+ {
+  "text": "НАЙКРАЩА ЦІЛЬ",
+  "file": "roblox/src/client/Pages/Stats.luau"
+ },
+ {
+  "text": "ПРОДАНО",
+  "file": "roblox/src/client/Pages/Stats.luau"
+ },
+ {
+  "text": "{1} · {2} шт.",
+  "file": "roblox/src/client/Pages/Stats.luau"
+ },
+ {
+  "text": "ЗАПАС ДУБЛІВ",
+  "file": "roblox/src/client/Pages/Stats.luau"
+ },
+ {
+  "text": "Режими · Кар'єра",
+  "file": "roblox/src/client/Pages/Stats.luau"
+ },
+ {
+  "text": "{1} безкоштовних",
+  "file": "roblox/src/client/Pages/Stats.luau"
+ },
+ {
+  "text": "Апгрейди",
+  "file": "roblox/src/client/Pages/Stats.luau"
+ },
+ {
+  "text": "{1} перемог",
+  "file": "roblox/src/client/Pages/Stats.luau"
+ },
+ {
+  "text": "Бої",
+  "file": "roblox/src/client/Pages/Stats.luau"
+ },
+ {
+  "text": "перемог у спільних раундах",
+  "file": "roblox/src/client/Pages/Stats.luau"
+ },
+ {
+  "text": "Контракти",
+  "file": "roblox/src/client/Pages/Stats.luau"
+ },
+ {
+  "text": "укладено",
+  "file": "roblox/src/client/Pages/Stats.luau"
+ },
+ {
+  "text": "Колекції",
+  "file": "roblox/src/client/Pages/Stats.luau"
+ },
+ {
+  "text": "завершено",
+  "file": "roblox/src/client/Pages/Stats.luau"
+ },
+ {
+  "text": "Останні раунди · Журнал ({1})",
+  "file": "roblox/src/client/Pages/Stats.luau"
+ },
+ {
+  "text": "Зіграний раунд з’явиться тут.",
+  "file": "roblox/src/client/Pages/Stats.luau"
+ },
+ {
+  "text": " · шанс ",
+  "file": "roblox/src/client/Pages/Stats.luau"
+ },
+ {
+  "text": "Усі сервери · Топ гравців (престиж, потім XP)",
+  "file": "roblox/src/client/Pages/Stats.luau"
+ },
+ {
+  "text": "Рейтинг з’явиться після першого збереження в опублікованій грі.",
+  "file": "roblox/src/client/Pages/Stats.luau"
+ },
+ {
+  "text": "Перепустка",
+  "file": "roblox/src/client/Pages/Tasks.luau"
+ },
+ {
+  "text": "Щодня + щотижня",
+  "file": "roblox/src/client/Pages/Tasks.luau"
+ },
+ {
+  "text": "ЗАВДАННЯ Й ЦІЛІ",
+  "file": "roblox/src/client/Pages/Tasks.luau"
+ },
+ {
+  "text": "Щодня {1} завдань, щотижня {2} місії. Power Run, пропуск і {3} досягнення.",
+  "file": "roblox/src/client/Pages/Tasks.luau"
+ },
+ {
+  "text": "☰  Виконано {1} / {2}",
+  "file": "roblox/src/client/Pages/Tasks.luau"
+ },
+ {
+  "text": "✓ Готово",
+  "file": "roblox/src/client/Pages/Tasks.luau"
+ },
+ {
+  "text": "Забрати {1}",
+  "file": "roblox/src/client/Pages/Tasks.luau"
+ },
+ {
+  "text": "ДЕНЬ {1}",
+  "file": "roblox/src/client/Pages/Tasks.luau"
+ },
+ {
+  "text": "Щоденний календар · 7 днів повернення",
+  "file": "roblox/src/client/Pages/Tasks.luau"
+ },
+ {
+  "text": "Серія: {1} дн. · найкраща {2}. Пропустив день — серія починається знову; на 7-й день чекає колекційний скін.",
+  "file": "roblox/src/client/Pages/Tasks.luau"
+ },
+ {
+  "text": "+{1} + скін",
+  "file": "roblox/src/client/Pages/Tasks.luau"
+ },
+ {
+  "text": "Наступна нагорода завтра",
+  "file": "roblox/src/client/Pages/Tasks.luau"
+ },
+ {
+  "text": "Забрати день {1}",
+  "file": "roblox/src/client/Pages/Tasks.luau"
+ },
+ {
+  "text": "Повернення в гру · POWER RUN",
+  "file": "roblox/src/client/Pages/Tasks.luau"
+ },
+ {
+  "text": "Забирай одну нагороду щодня. Пропустиш день — серія починається знову. Квиток на 7-й день.",
+  "file": "roblox/src/client/Pages/Tasks.luau"
+ },
+ {
+  "text": "Уже забрано сьогодні",
+  "file": "roblox/src/client/Pages/Tasks.luau"
+ },
+ {
+  "text": "Забрати Power Run",
+  "file": "roblox/src/client/Pages/Tasks.luau"
+ },
+ {
+  "text": "Стартові · Перші кроки",
+  "file": "roblox/src/client/Pages/Tasks.luau"
+ },
+ {
+  "text": "Щоденні · Завдання",
+  "file": "roblox/src/client/Pages/Tasks.luau"
+ },
+ {
+  "text": "Оновлюються щодня (UTC). Кожне дає PC і +{1} XP.",
+  "file": "roblox/src/client/Pages/Tasks.luau"
+ },
+ {
+  "text": "Скидання щодня о 00:00 UTC",
+  "file": "roblox/src/client/Pages/Tasks.luau"
+ },
+ {
+  "text": "Щотижневі · Місії тижня",
+  "file": "roblox/src/client/Pages/Tasks.luau"
+ },
+ {
+  "text": "Скидання в понеділок · через {1} д. Кожна дає PC і +{2} XP.",
+  "file": "roblox/src/client/Pages/Tasks.luau"
+ },
+ {
+  "text": "Скидання в понеділок",
+  "file": "roblox/src/client/Pages/Tasks.luau"
+ },
+ {
+  "text": "Прогрес · Рівень і престиж",
+  "file": "roblox/src/client/Pages/Tasks.luau"
+ },
+ {
+  "text": "LVL {1} · престиж P{2} (+{3}% XP)",
+  "file": "roblox/src/client/Pages/Tasks.luau"
+ },
+ {
+  "text": "Забрати +{1} за LVL {2}",
+  "file": "roblox/src/client/Pages/Tasks.luau"
+ },
+ {
+  "text": "Бонус за рівень уже отримано",
+  "file": "roblox/src/client/Pages/Tasks.luau"
+ },
+ {
+  "text": "Престиж: скинути XP за +10% XP назавжди",
+  "file": "roblox/src/client/Pages/Tasks.luau"
+ },
+ {
+  "text": "Престиж відкривається на LVL {1}",
+  "file": "roblox/src/client/Pages/Tasks.luau"
+ },
+ {
+  "text": "Точно скинути рівень? Натисни ще раз",
+  "file": "roblox/src/client/Pages/Tasks.luau"
+ },
+ {
+  "text": "Рівень {1} / {2} · {3} XP · {4} / {5} XP до наступного. Кожен ігровий XP іде в пропуск. Квитків: {6}.",
+  "file": "roblox/src/client/Pages/Tasks.luau"
+ },
+ {
+  "text": "POTUZHNO PASS АКТИВНИЙ",
+  "file": "roblox/src/client/Pages/Tasks.luau"
+ },
+ {
+  "text": "Відкрити POTUZHNO PASS за {1}",
+  "file": "roblox/src/client/Pages/Tasks.luau"
+ },
+ {
+  "text": "Без реальних оплат: пропуск купується лише за ігрові PC.",
+  "file": "roblox/src/client/Pages/Tasks.luau"
+ },
+ {
+  "text": "Потужний квиток",
+  "file": "roblox/src/client/Pages/Tasks.luau"
+ },
+ {
+  "text": "✓ отримано",
+  "file": "roblox/src/client/Pages/Tasks.luau"
+ },
+ {
+  "text": "🔒 преміум",
+  "file": "roblox/src/client/Pages/Tasks.luau"
+ },
+ {
+  "text": "Відкрий Potuzhno Pass за {1}.",
+  "file": "roblox/src/client/Pages/Tasks.luau"
+ },
+ {
+  "text": "Цілі · Досягнення  {1} / {2}",
+  "file": "roblox/src/client/Pages/Tasks.luau"
+ },
+ {
+  "text": "Зібрані предмети · {1}  {2} / {3}",
+  "file": "roblox/src/client/Pages/Tasks.luau"
+ },
+ {
+  "text": "✓ Нагороду отримано",
+  "file": "roblox/src/client/Pages/Tasks.luau"
+ },
+ {
+  "text": "Забрати таємничу нагороду",
+  "file": "roblox/src/client/Pages/Tasks.luau"
+ },
+ {
+  "text": "Нагорода: ??? (приховано, поки не збереш усі 5)",
+  "file": "roblox/src/client/Pages/Tasks.luau"
+ },
+ {
+  "text": "Скін",
+  "file": "roblox/src/client/Pages/Upgrader.luau"
+ },
+ {
+  "text": "Мульти",
+  "file": "roblox/src/client/Pages/Upgrader.luau"
+ },
+ {
+  "text": "Кредити",
+  "file": "roblox/src/client/Pages/Upgrader.luau"
+ },
+ {
+  "text": "АПГРЕЙД",
+  "file": "roblox/src/client/Pages/Upgrader.luau"
+ },
+ {
+  "text": "Обери внесок і ціль. Перевір шанс до запуску.",
+  "file": "roblox/src/client/Pages/Upgrader.luau"
+ },
+ {
+  "text": "▣  Інвентар",
+  "file": "roblox/src/client/Pages/Upgrader.luau"
+ },
+ {
+  "text": "Ціль",
+  "file": "roblox/src/client/Pages/Upgrader.luau"
+ },
+ {
+  "text": "▤  Каталог",
+  "file": "roblox/src/client/Pages/Upgrader.luau"
+ },
+ {
+  "text": "ШАНС ВИГРАШУ",
+  "file": "roblox/src/client/Pages/Upgrader.luau"
+ },
+ {
+  "text": "Швидко: вимк.",
+  "file": "roblox/src/client/Pages/Upgrader.luau"
+ },
+ {
+  "text": "Швидко: увімк.",
+  "file": "roblox/src/client/Pages/Upgrader.luau"
+ },
+ {
+  "text": "МНОЖНИК",
+  "file": "roblox/src/client/Pages/Upgrader.luau"
+ },
+ {
+  "text": "ОБЕРИ ВНЕСОК",
+  "file": "roblox/src/client/Pages/Upgrader.luau"
+ },
+ {
+  "text": "Шанс = (внесок ÷ ціль) × 90%. Межі: 0.5–80%.",
+  "file": "roblox/src/client/Pages/Upgrader.luau"
+ },
+ {
+  "text": "⚡  ОБЕРИ ВНЕСОК",
+  "file": "roblox/src/client/Pages/Upgrader.luau"
+ },
+ {
+  "text": "ДОДАЙ ЩЕ {1}",
+  "file": "roblox/src/client/Pages/Upgrader.luau"
+ },
+ {
+  "text": "ОБЕРИ ЦІЛЬ",
+  "file": "roblox/src/client/Pages/Upgrader.luau"
+ },
+ {
+  "text": "ЦІЛЬ МАЄ БУТИ ДОРОЖЧА",
+  "file": "roblox/src/client/Pages/Upgrader.luau"
+ },
+ {
+  "text": "Готово",
+  "file": "roblox/src/client/Pages/Upgrader.luau"
+ },
+ {
+  "text": "Обери предмет",
+  "file": "roblox/src/client/Pages/Upgrader.luau"
+ },
+ {
+  "text": "Обрано {1} / {2}",
+  "file": "roblox/src/client/Pages/Upgrader.luau"
+ },
+ {
+  "text": "Можна додати до {1} скінів.",
+  "file": "roblox/src/client/Pages/Upgrader.luau"
+ },
+ {
+  "text": "КАТАЛОГ ЦІЛЕЙ",
+  "file": "roblox/src/client/Pages/Upgrader.luau"
+ },
+ {
+  "text": "Дорожчі за внесок {1} · шанс на кожній картці",
+  "file": "roblox/src/client/Pages/Upgrader.luau"
+ },
+ {
+  "text": "Спершу можна обрати внесок, тоді видно шанс",
+  "file": "roblox/src/client/Pages/Upgrader.luau"
+ },
+ {
+  "text": "Пошук скіна…",
+  "file": "roblox/src/client/Pages/Upgrader.luau"
+ },
+ {
+  "text": "Шанс %.2f%%",
+  "file": "roblox/src/client/Pages/Upgrader.luau"
+ },
+ {
+  "text": "Спочатку обери вхідний предмет",
+  "file": "roblox/src/client/Pages/Upgrader.luau"
+ },
+ {
+  "text": "Скін не знайдено",
+  "file": "roblox/src/client/Pages/Upgrader.luau"
+ },
+ {
+  "text": "СУМА ВНЕСКУ",
+  "file": "roblox/src/client/Pages/Upgrader.luau"
+ },
+ {
+  "text": "Кредити списуються з балансу незалежно від результату.",
+  "file": "roblox/src/client/Pages/Upgrader.luau"
+ },
+ {
+  "text": "Обери 2–10 предметів",
+  "file": "roblox/src/client/Pages/Upgrader.luau"
+ },
+ {
+  "text": "З твого інвентарю",
+  "file": "roblox/src/client/Pages/Upgrader.luau"
+ },
+ {
+  "text": "Натисни, щоб змінити",
+  "file": "roblox/src/client/Pages/Upgrader.luau"
+ },
+ {
+  "text": "Обери скін",
+  "file": "roblox/src/client/Pages/Upgrader.luau"
+ },
+ {
+  "text": "Дорожчий за внесок",
+  "file": "roblox/src/client/Pages/Upgrader.luau"
+ },
+ {
+  "text": "ШАНС %.2f%%",
+  "file": "roblox/src/client/Pages/Upgrader.luau"
+ },
+ {
+  "text": "ВНЕСОК · PC",
+  "file": "roblox/src/client/Pages/Upgrader.luau"
+ },
+ {
+  "text": "ВНЕСОК · СКІНИ",
+  "file": "roblox/src/client/Pages/Upgrader.luau"
+ },
+ {
+  "text": "ОТРИМАНО",
+  "file": "roblox/src/client/Pages/Upgrader.luau"
+ },
+ {
+  "text": "ЦІЛЬ · НЕ ОТРИМАНО",
+  "file": "roblox/src/client/Pages/Upgrader.luau"
+ },
+ {
+  "text": "ЗМІНА БАЛАНСУ PC",
+  "file": "roblox/src/client/Pages/Upgrader.luau"
+ },
+ {
+  "text": "АПГРЕЙД ПІДТВЕРДЖЕНО",
+  "file": "roblox/src/client/Pages/Upgrader.luau"
+ },
+ {
+  "text": "Скін уже у твоєму інвентарі.",
+  "file": "roblox/src/client/Pages/Upgrader.luau"
+ },
+ {
+  "text": "Апгрейднути далі",
+  "file": "roblox/src/client/Pages/Upgrader.luau"
+ },
+ {
+  "text": "Цільовий скін не отримано. Внесок списано.",
+  "file": "roblox/src/client/Pages/Upgrader.luau"
+ },
+ {
+  "text": "⚡  ОБЕРТАННЯ…",
+  "file": "roblox/src/client/Pages/Upgrader.luau"
+ },
+ {
+  "text": "ОБЕРТАННЯ…",
+  "file": "roblox/src/client/Pages/Upgrader.luau"
+ },
+ {
+  "text": "Апгрейд не вдався.",
+  "file": "roblox/src/client/Pages/Upgrader.luau"
+ },
+ {
+  "text": "ВИГРАШ!",
+  "file": "roblox/src/client/Pages/Upgrader.luau"
+ },
+ {
+  "text": "Немає зв'язку із сервером.",
+  "file": "roblox/src/client/State.luau"
+ },
+ {
+  "text": "Спочатку заверши поточний Case Battle.",
+  "file": "roblox/src/server/Battles.luau"
+ },
+ {
+  "text": "Звільни місце в інвентарі перед боєм.",
+  "file": "roblox/src/server/Battles.luau"
+ },
+ {
+  "text": "Недостатньо монет для участі.",
+  "file": "roblox/src/server/Battles.luau"
+ },
+ {
+  "text": "Некоректний запит.",
+  "file": "roblox/src/server/Battles.luau"
+ },
+ {
+  "text": "Обери 2–4 гравців і від 1 до 50 кейсів.",
+  "file": "roblox/src/server/Battles.luau"
+ },
+ {
+  "text": "Ціна набору змінилася. Перевір кошик ще раз.",
+  "file": "roblox/src/server/Battles.luau"
+ },
+ {
+  "text": "Усі кімнати зайняті. Приєднайся до наявної.",
+  "file": "roblox/src/server/Battles.luau"
+ },
+ {
+  "text": "Кімната вже заповнена або закрита.",
+  "file": "roblox/src/server/Battles.luau"
+ },
+ {
+  "text": "Перевір актуальну ціну кімнати.",
+  "file": "roblox/src/server/Battles.luau"
+ },
+ {
+  "text": "Ти не береш участі в бою.",
+  "file": "roblox/src/server/Battles.luau"
+ },
+ {
+  "text": "Бій уже почався — участь не можна скасувати.",
+  "file": "roblox/src/server/Battles.luau"
+ },
+ {
+  "text": "У тебе вже є відкритий бій.",
+  "file": "roblox/src/server/Duels.luau"
+ },
+ {
+  "text": "Вітрина заповнена. Прийми один із наявних боїв.",
+  "file": "roblox/src/server/Duels.luau"
+ },
+ {
+  "text": "Обраного скіна вже немає в інвентарі.",
+  "file": "roblox/src/server/Duels.luau"
+ },
+ {
+  "text": "Немає відкритого бою для скасування.",
+  "file": "roblox/src/server/Duels.luau"
+ },
+ {
+  "text": "Цей бій уже недоступний.",
+  "file": "roblox/src/server/Duels.luau"
+ },
+ {
+  "text": "Спочатку заверши свій поточний бій.",
+  "file": "roblox/src/server/Duels.luau"
+ },
+ {
+  "text": "Потрібен предмет вартістю 65–145% від ставки суперника.",
+  "file": "roblox/src/server/Duels.luau"
+ },
+ {
+  "text": "Немає предмета для бота.",
+  "file": "roblox/src/server/Duels.luau"
+ },
+ {
+  "text": "Суперник змінився. Перевір бій ще раз.",
+  "file": "roblox/src/server/Duels.luau"
+ },
+ {
+  "text": "ICEWIRE зараз не активний.",
+  "file": "roblox/src/server/Events.luau"
+ },
+ {
+  "text": "Маршрути на сьогодні завершено.",
+  "file": "roblox/src/server/Events.luau"
+ },
+ {
+  "text": "Ядро заряджено до завтра.",
+  "file": "roblox/src/server/Events.luau"
+ },
+ {
+  "text": "Маршрут не знайдено.",
+  "file": "roblox/src/server/Events.luau"
+ },
+ {
+  "text": "Некоректний маршрут.",
+  "file": "roblox/src/server/Events.luau"
+ },
+ {
+  "text": "Маршрут: {1} сигналів · +{2} енергії реактору · +{3} XP",
+  "file": "roblox/src/server/Events.luau"
+ },
+ {
+  "text": "Спроба вже триває.",
+  "file": "roblox/src/server/Events.luau"
+ },
+ {
+  "text": "Невідомий внесок.",
+  "file": "roblox/src/server/Events.luau"
+ },
+ {
+  "text": "Ліміт {1} спроб на сьогодні вичерпано.",
+  "file": "roblox/src/server/Events.luau"
+ },
+ {
+  "text": "Для Елітного тиру потрібно {1}.",
+  "file": "roblox/src/server/Events.luau"
+ },
+ {
+  "text": "Тренування завершено · очки: {1}. Баланс і прогрес не змінювалися.",
+  "file": "roblox/src/server/Events.luau"
+ },
+ {
+  "text": "прибуток +{1}",
+  "file": "roblox/src/server/Events.luau"
+ },
+ {
+  "text": "втрачено {1}",
+  "file": "roblox/src/server/Events.luau"
+ },
+ {
+  "text": "повернення внеску",
+  "file": "roblox/src/server/Events.luau"
+ },
+ {
+  "text": "Тир · очки: {1} · {2} · {3}",
+  "file": "roblox/src/server/Events.luau"
+ },
+ {
+  "text": "Спробу не знайдено.",
+  "file": "roblox/src/server/Events.luau"
+ },
+ {
+  "text": "Невідома нагорода.",
+  "file": "roblox/src/server/Events.luau"
+ },
+ {
+  "text": "Спочатку активуй потрібні вузли маршруту.",
+  "file": "roblox/src/server/Events.luau"
+ },
+ {
+  "text": "Ця нагорода вже у твоїй легенді.",
+  "file": "roblox/src/server/Events.luau"
+ },
+ {
+  "text": "Сезон «Сигнал»: «{1}» додано до профілю.",
+  "file": "roblox/src/server/Events.luau"
+ },
+ {
+  "text": "Обери до {1} предметів.",
+  "file": "roblox/src/server/Events.luau"
+ },
+ {
+  "text": "Вітрину оновлено.",
+  "file": "roblox/src/server/Events.luau"
+ },
+ {
+  "text": "Невідома косметика.",
+  "file": "roblox/src/server/Events.luau"
+ },
+ {
+  "text": "Цю косметику ще не відкрито.",
+  "file": "roblox/src/server/Events.luau"
+ },
+ {
+  "text": "Косметику вимкнено в профілі.",
+  "file": "roblox/src/server/Events.luau"
+ },
+ {
+  "text": "Косметику активовано в профілі.",
+  "file": "roblox/src/server/Events.luau"
+ },
+ {
+  "text": "Гравець",
+  "file": "roblox/src/server/Feed.luau"
+ },
+ {
+  "text": "Гравець {1}",
+  "file": "roblox/src/server/Leaderboard.luau"
+ },
+ {
+  "text": "Невідомий кейс.",
+  "file": "roblox/src/server/Main.server.luau"
+ },
+ {
+  "text": "Кейс тимчасово недоступний.",
+  "file": "roblox/src/server/Main.server.luau"
+ },
+ {
+  "text": "Інвентар заповнений. Продай частину предметів.",
+  "file": "roblox/src/server/Main.server.luau"
+ },
+ {
+  "text": "Недостатньо квитків.",
+  "file": "roblox/src/server/Main.server.luau"
+ },
+ {
+  "text": "Для цього кейсу бракує {1}",
+  "file": "roblox/src/server/Main.server.luau"
+ },
+ {
+  "text": "Безкоштовний кейс ще перезаряджається.",
+  "file": "roblox/src/server/Main.server.luau"
+ },
+ {
+  "text": "Немає предметів для продажу.",
+  "file": "roblox/src/server/Main.server.luau"
+ },
+ {
+  "text": "Некоректний набір предметів.",
+  "file": "roblox/src/server/Main.server.luau"
+ },
+ {
+  "text": "Потрібні різні предмети інвентарю.",
+  "file": "roblox/src/server/Main.server.luau"
+ },
+ {
+  "text": "Деяких предметів уже немає в інвентарі.",
+  "file": "roblox/src/server/Main.server.luau"
+ },
+ {
+  "text": "Захищені або колекційні предмети не можуть бути внеском.",
+  "file": "roblox/src/server/Main.server.luau"
+ },
+ {
+  "text": "Обери ціль.",
+  "file": "roblox/src/server/Main.server.luau"
+ },
+ {
+  "text": "Вкажи суму внеску.",
+  "file": "roblox/src/server/Main.server.luau"
+ },
+ {
+  "text": "Недостатньо кредитів.",
+  "file": "roblox/src/server/Main.server.luau"
+ },
+ {
+  "text": "Невідомий режим внеску.",
+  "file": "roblox/src/server/Main.server.luau"
+ },
+ {
+  "text": "Ціль має бути дорожчою за {1}",
+  "file": "roblox/src/server/Main.server.luau"
+ },
+ {
+  "text": "Невідома дія.",
+  "file": "roblox/src/server/Main.server.luau"
+ },
+ {
+  "text": "Профіль ще завантажується.",
+  "file": "roblox/src/server/Main.server.luau"
+ },
+ {
+  "text": "Дочекайся завершення попередньої дії.",
+  "file": "roblox/src/server/Main.server.luau"
+ },
+ {
+  "text": "Сервер не зміг виконати дію.",
+  "file": "roblox/src/server/Main.server.luau"
+ },
+ {
+  "text": "Профіль ще відкритий на іншому сервері або сховище недоступне. Спробуй зайти за хвилину.",
+  "file": "roblox/src/server/Main.server.luau"
+ },
+ {
+  "text": "Досягнення «{1}»: +{2}",
+  "file": "roblox/src/server/Progress.luau"
+ },
+ {
+  "text": "Завдання недоступне.",
+  "file": "roblox/src/server/Progress.luau"
+ },
+ {
+  "text": "Нагороду вже отримано.",
+  "file": "roblox/src/server/Progress.luau"
+ },
+ {
+  "text": "Завдання ще не виконано.",
+  "file": "roblox/src/server/Progress.luau"
+ },
+ {
+  "text": "Тижнева місія",
+  "file": "roblox/src/server/Progress.luau"
+ },
+ {
+  "text": "Завдання виконано",
+  "file": "roblox/src/server/Progress.luau"
+ },
+ {
+  "text": "Нагороду календаря на сьогодні вже отримано.",
+  "file": "roblox/src/server/Progress.luau"
+ },
+ {
+  "text": "{1}+{2} · серія {3} дн. · день {4}/7",
+  "file": "roblox/src/server/Progress.luau"
+ },
+ {
+  "text": "Нагороду Power Run на сьогодні вже забрано.",
+  "file": "roblox/src/server/Progress.luau"
+ },
+ {
+  "text": " · квиток",
+  "file": "roblox/src/server/Progress.luau"
+ },
+ {
+  "text": "Power Run: +{1}{2} і +{3} XP додано.",
+  "file": "roblox/src/server/Progress.luau"
+ },
+ {
+  "text": "Досягни нового рівня, щоб отримати бонус",
+  "file": "roblox/src/server/Progress.luau"
+ },
+ {
+  "text": "Уже отримано",
+  "file": "roblox/src/server/Progress.luau"
+ },
+ {
+  "text": "+{1} за LVL {2}",
+  "file": "roblox/src/server/Progress.luau"
+ },
+ {
+  "text": "Потрібен LVL {1}+",
+  "file": "roblox/src/server/Progress.luau"
+ },
+ {
+  "text": "Престиж P{1}! +10% XP назавжди.",
+  "file": "roblox/src/server/Progress.luau"
+ },
+ {
+  "text": "Невідома колекція.",
+  "file": "roblox/src/server/Progress.luau"
+ },
+ {
+  "text": "Нагороду вже отримано",
+  "file": "roblox/src/server/Progress.luau"
+ },
+ {
+  "text": "Спочатку заверши колекцію",
+  "file": "roblox/src/server/Progress.luau"
+ },
+ {
+  "text": "Трофей цієї колекції вже отримано.",
+  "file": "roblox/src/server/Progress.luau"
+ },
+ {
+  "text": "Спершу зберіть усі 5 предметів паспорта.",
+  "file": "roblox/src/server/Progress.luau"
+ },
+ {
+  "text": "Колекцію завершено: трофей і +{1} XP.",
+  "file": "roblox/src/server/Progress.luau"
+ },
+ {
+  "text": "Potuzhno Pass уже активний.",
+  "file": "roblox/src/server/Progress.luau"
+ },
+ {
+  "text": "Потрібно {1} для Potuzhno Pass.",
+  "file": "roblox/src/server/Progress.luau"
+ },
+ {
+  "text": "Potuzhno Pass активовано. Преміум-нагороди відкриті!",
+  "file": "roblox/src/server/Progress.luau"
+ },
+ {
+  "text": "Спершу відкрий Potuzhno Pass.",
+  "file": "roblox/src/server/Progress.luau"
+ },
+ {
+  "text": "Нагорода ще недоступна.",
+  "file": "roblox/src/server/Progress.luau"
+ },
+ {
+  "text": "Предмет нагороди недоступний.",
+  "file": "roblox/src/server/Progress.luau"
+ },
+ {
+  "text": "Нагорода рівня {1}: {2}",
+  "file": "roblox/src/server/Progress.luau"
+ },
+ {
+  "text": "Стиль відкривається: {1}",
+  "file": "roblox/src/server/Progress.luau"
+ },
+ {
+  "text": "Стиль «{1}» встановлено.",
+  "file": "roblox/src/server/Progress.luau"
+ },
+ {
+  "text": "Невідомий стиль.",
+  "file": "roblox/src/server/Progress.luau"
+ },
+ {
+  "text": "{1} · перемога",
+  "file": "roblox/src/server/Rewards.luau"
+ },
+ {
+  "text": "{1} · переміг {2}",
+  "file": "roblox/src/server/Rewards.luau"
+ },
+ {
+  "text": "Раунд уже змінився.",
+  "file": "roblox/src/server/Rocket.luau"
+ },
+ {
+  "text": "Старт уже відбувся.",
+  "file": "roblox/src/server/Rocket.luau"
+ },
+ {
+  "text": "Внесок прийнято.",
+  "file": "roblox/src/server/Rocket.luau"
+ },
+ {
+  "text": "У цьому раунді всі місця зайняті.",
+  "file": "roblox/src/server/Rocket.luau"
+ },
+ {
+  "text": "Введи цілу кількість PC.",
+  "file": "roblox/src/server/Rocket.luau"
+ },
+ {
+  "text": "Недостатньо PC для цього внеску.",
+  "file": "roblox/src/server/Rocket.luau"
+ },
+ {
+  "text": "У тебе немає внеску в цьому раунді.",
+  "file": "roblox/src/server/Rocket.luau"
+ },
+ {
+  "text": "Зафіксовано.",
+  "file": "roblox/src/server/Rocket.luau"
+ },
+ {
+  "text": "Ракета вже зупинилась.",
+  "file": "roblox/src/server/Rocket.luau"
+ },
+ {
+  "text": "Дочекайся старту ракети.",
+  "file": "roblox/src/server/Rocket.luau"
+ },
+ {
+  "text": "Ракетка · {1}",
+  "file": "roblox/src/server/Rocket.luau"
+ },
+ {
+  "text": "Ракетка · краш {1}",
+  "file": "roblox/src/server/Rocket.luau"
+ },
+ {
+  "text": "Обери від 1 до {1} віртуальних скінів.",
+  "file": "roblox/src/server/Royale.luau"
+ },
+ {
+  "text": "Деяких скінів уже немає в інвентарі.",
+  "file": "roblox/src/server/Royale.luau"
+ },
+ {
+  "text": "Спочатку заверши участь у поточному раунді.",
+  "file": "roblox/src/server/Royale.luau"
+ },
+ {
+  "text": "Кімната має вміщувати від 2 до 8 гравців.",
+  "file": "roblox/src/server/Royale.luau"
+ },
+ {
+  "text": "Кімната вже заповнена або закрита. Обери іншу.",
+  "file": "roblox/src/server/Royale.luau"
+ },
+ {
+  "text": "Ти не береш участі в раунді.",
+  "file": "roblox/src/server/Royale.luau"
+ },
+ {
+  "text": "Раунд уже почався — участь не можна скасувати.",
+  "file": "roblox/src/server/Royale.luau"
+ },
+ {
+  "text": "Склад раунду змінився. Перевір суперників ще раз.",
+  "file": "roblox/src/server/Royale.luau"
+ },
+ {
+  "text": "{1} активовано. Дякуємо!",
+  "file": "roblox/src/server/Shop.luau"
+ },
+ {
+  "text": "+{1} зараховано на баланс.",
+  "file": "roblox/src/server/Shop.luau"
+ },
+ {
+  "text": "{1} підтримав(-ла) ПОТУЖНО DROP. Дякуємо! 💛",
+  "file": "roblox/src/server/Shop.luau"
+ },
+ {
+  "text": "🎁 Подарунок за {1} хв онлайну готовий!",
+  "file": "roblox/src/server/Shop.luau"
+ },
+ {
+  "text": "Дякуємо, що ти в групі! +{1} і титул «Своя людина».",
+  "file": "roblox/src/server/Shop.luau"
+ },
+ {
+  "text": "Невідомий подарунок.",
+  "file": "roblox/src/server/Shop.luau"
+ },
+ {
+  "text": "Цей подарунок уже забрано сьогодні.",
+  "file": "roblox/src/server/Shop.luau"
+ },
+ {
+  "text": "Ще треба пограти до {1} хв.",
+  "file": "roblox/src/server/Shop.luau"
+ },
+ {
+  "text": "Подарунок: +{1} і +{2} XP.",
+  "file": "roblox/src/server/Shop.luau"
+ },
+ {
+  "text": "Контейнер з чорного льоду: Ice Coaled, Whiteout, Asiimov та полярні сигнали",
+  "file": "roblox/src/shared/Cases.luau"
+ },
+ {
+  "text": "Нічний кейс",
+  "file": "roblox/src/shared/Cases.luau"
+ },
+ {
+  "text": "Темна добірка: Atheris, Neo-Noir, Wildfire та рідкісні дропи",
+  "file": "roblox/src/shared/Cases.luau"
+ },
+ {
+  "text": "AWP Dragon Lore, Fire Serpent та топові скіни",
+  "file": "roblox/src/shared/Cases.luau"
+ },
+ {
+  "text": "Тільки таємна зброя найвищого рангу",
+  "file": "roblox/src/shared/Cases.luau"
+ },
+ {
+  "text": "Hyper Beast, Asiimov, Neo-Noir та неонові скіни",
+  "file": "roblox/src/shared/Cases.luau"
+ },
+ {
+  "text": "Шанс на Butterfly Knife: Doppler, Fade, Marble",
+  "file": "roblox/src/shared/Cases.luau"
+ },
+ {
+  "text": "Легендарні керамбіти від Fade до Autotronic",
+  "file": "roblox/src/shared/Cases.luau"
+ },
+ {
+  "text": "Ножі різної цінності та рідкісний шанс на топ-дроп",
+  "file": "roblox/src/shared/Cases.luau"
+ },
+ {
+  "text": "Рідкісні Sport Gloves: Vice, Pandora, Amphibious",
+  "file": "roblox/src/shared/Cases.luau"
+ },
+ {
+  "text": "Стильні рукавиці Moto, Specialist та Hand Wraps",
+  "file": "roblox/src/shared/Cases.luau"
+ },
+ {
+  "text": "Снайперська еліта: Dragon Lore, Gungnir, Asiimov",
+  "file": "roblox/src/shared/Cases.luau"
+ },
+ {
+  "text": "Збалансований пул зі зрозумілим ризиком та рідкісними дропами",
+  "file": "roblox/src/shared/Cases.luau"
+ },
+ {
+  "text": "Невеликий ризик з шансом на дроп за 5000+ PC",
+  "file": "roblox/src/shared/Cases.luau"
+ },
+ {
+  "text": "Швидкий фарм для щоденних місій та контрактів",
+  "file": "roblox/src/shared/Cases.luau"
+ },
+ {
+  "text": "ШИРВЖИТОК",
+  "file": "roblox/src/shared/Config.luau"
+ },
+ {
+  "text": "ПРОМИСЛОВЕ",
+  "file": "roblox/src/shared/Config.luau"
+ },
+ {
+  "text": "АРМІЙСЬКЕ",
+  "file": "roblox/src/shared/Config.luau"
+ },
+ {
+  "text": "ЗАБОРОНЕНЕ",
+  "file": "roblox/src/shared/Config.luau"
+ },
+ {
+  "text": "ЗАСЕКРЕЧЕНЕ",
+  "file": "roblox/src/shared/Config.luau"
+ },
+ {
+  "text": "ТАЄМНЕ",
+  "file": "roblox/src/shared/Config.luau"
+ },
+ {
+  "text": "КОНТРАБАНДА",
+  "file": "roblox/src/shared/Config.luau"
+ },
+ {
+  "text": "НАДЗВИЧАЙНЕ",
+  "file": "roblox/src/shared/Config.luau"
+ },
+ {
+  "text": "Гарячі",
+  "file": "roblox/src/shared/Config.luau"
+ },
+ {
+  "text": "Бюджетні",
+  "file": "roblox/src/shared/Config.luau"
+ },
+ {
+  "text": "Новачок",
+  "file": "roblox/src/shared/Config.luau"
+ },
+ {
+  "text": "Розвідник",
+  "file": "roblox/src/shared/Config.luau"
+ },
+ {
+  "text": "Оператор",
+  "file": "roblox/src/shared/Config.luau"
+ },
+ {
+  "text": "Еліта",
+  "file": "roblox/src/shared/Config.luau"
+ },
+ {
+  "text": "Легенда",
+  "file": "roblox/src/shared/Config.luau"
+ },
+ {
+  "text": "БЛИЖНЯ ЛІНІЯ",
+  "file": "roblox/src/shared/EventDefs.luau"
+ },
+ {
+  "text": "СЕРЕДНЯ ЛІНІЯ",
+  "file": "roblox/src/shared/EventDefs.luau"
+ },
+ {
+  "text": "ДАЛЬНЯ ЛІНІЯ",
+  "file": "roblox/src/shared/EventDefs.luau"
+ },
+ {
+  "text": "ТАКТИЧНА МІШЕНЬ",
+  "file": "roblox/src/shared/EventDefs.luau"
+ },
+ {
+  "text": "ЕЛІТНИЙ МАЯК",
+  "file": "roblox/src/shared/EventDefs.luau"
+ },
+ {
+  "text": "ХИБНИЙ СИГНАЛ",
+  "file": "roblox/src/shared/EventDefs.luau"
+ },
+ {
+  "text": "ЕЛІТА · 150%",
+  "file": "roblox/src/shared/EventDefs.luau"
+ },
+ {
+  "text": "МАЙСТЕР · 125%",
+  "file": "roblox/src/shared/EventDefs.luau"
+ },
+ {
+  "text": "ВНЕСОК ПОВЕРНУТО · 100%",
+  "file": "roblox/src/shared/EventDefs.luau"
+ },
+ {
+  "text": "ЧАСТКОВО · 30%",
+  "file": "roblox/src/shared/EventDefs.luau"
+ },
+ {
+  "text": "РОЗІГРІВ · 10%",
+  "file": "roblox/src/shared/EventDefs.luau"
+ },
+ {
+  "text": "ПРОМАХ · 0%",
+  "file": "roblox/src/shared/EventDefs.luau"
+ },
+ {
+  "text": "Нічний мисливець",
+  "file": "roblox/src/shared/EventDefs.luau"
+ },
+ {
+  "text": "Постійний титул Halloween 2026",
+  "file": "roblox/src/shared/EventDefs.luau"
+ },
+ {
+  "text": "Сторож опівночі",
+  "file": "roblox/src/shared/EventDefs.luau"
+ },
+ {
+  "text": "Постійний титул за ритуал",
+  "file": "roblox/src/shared/EventDefs.luau"
+ },
+ {
+  "text": "Руйнівник Розлому",
+  "file": "roblox/src/shared/EventDefs.luau"
+ },
+ {
+  "text": "Постійний титул за майстерний удар у Розломі",
+  "file": "roblox/src/shared/EventDefs.luau"
+ },
+ {
+  "text": "Гарбузова ніч",
+  "file": "roblox/src/shared/EventDefs.luau"
+ },
+ {
+  "text": "Постійна рамка профілю",
+  "file": "roblox/src/shared/EventDefs.luau"
+ },
+ {
+  "text": "Провідник сяйва",
+  "file": "roblox/src/shared/EventDefs.luau"
+ },
+ {
+  "text": "Постійний титул за майстерний маршрут крізь заметіль",
+  "file": "roblox/src/shared/EventDefs.luau"
+ },
+ {
+  "text": "Той, хто пережив заметіль",
+  "file": "roblox/src/shared/EventDefs.luau"
+ },
+ {
+  "text": "Постійний титул за сезонний прогрес",
+  "file": "roblox/src/shared/EventDefs.luau"
+ },
+ {
+  "text": "Провідник Сигналу",
+  "file": "roblox/src/shared/EventDefs.luau"
+ },
+ {
+  "text": "Постійний титул за 4 вузли кампанії",
+  "file": "roblox/src/shared/EventDefs.luau"
+ },
+ {
+  "text": "Резонанс",
+  "file": "roblox/src/shared/EventDefs.luau"
+ },
+ {
+  "text": "Постійна рамка за завершення маршруту",
+  "file": "roblox/src/shared/EventDefs.luau"
+ },
+ {
+  "text": "Титул власника VIP",
+  "file": "roblox/src/shared/EventDefs.luau"
+ },
+ {
+  "text": "Золота рамка власника VIP",
+  "file": "roblox/src/shared/EventDefs.luau"
+ },
+ {
+  "text": "Меценат ПОТУЖНО",
+  "file": "roblox/src/shared/EventDefs.luau"
+ },
+ {
+  "text": "Дякуємо за підтримку гри",
+  "file": "roblox/src/shared/EventDefs.luau"
+ },
+ {
+  "text": "Своя людина",
+  "file": "roblox/src/shared/EventDefs.luau"
+ },
+ {
+  "text": "Учасник групи гри",
+  "file": "roblox/src/shared/EventDefs.luau"
+ },
+ {
+  "text": "Перший імпульс",
+  "file": "roblox/src/shared/EventDefs.luau"
+ },
+ {
+  "text": "Зіграй раунд або відкрий кейс",
+  "file": "roblox/src/shared/EventDefs.luau"
+ },
+ {
+  "text": "Своя колекція",
+  "file": "roblox/src/shared/EventDefs.luau"
+ },
+ {
+  "text": "Май 3 предмети в інвентарі",
+  "file": "roblox/src/shared/EventDefs.luau"
+ },
+ {
+  "text": "Тримай темп",
+  "file": "roblox/src/shared/EventDefs.luau"
+ },
+ {
+  "text": "Зіграй 10 раундів",
+  "file": "roblox/src/shared/EventDefs.luau"
+ },
+ {
+  "text": "Знак майстерності",
+  "file": "roblox/src/shared/EventDefs.luau"
+ },
+ {
+  "text": "Відкрий 3 досягнення",
+  "file": "roblox/src/shared/EventDefs.luau"
+ },
+ {
+  "text": "Обери 3 предмети для показу",
+  "file": "roblox/src/shared/EventDefs.luau"
+ },
+ {
+  "text": "Високий сигнал",
+  "file": "roblox/src/shared/EventDefs.luau"
+ },
+ {
+  "text": "Досягни LVL 5 або заверши колекцію",
+  "file": "roblox/src/shared/EventDefs.luau"
+ },
+ {
+  "text": "Відбиток Сигналу",
+  "file": "roblox/src/shared/EventDefs.luau"
+ },
+ {
+  "text": "Знак у твоєму профілі",
+  "file": "roblox/src/shared/EventDefs.luau"
+ },
+ {
+  "text": "Титул для профілю",
+  "file": "roblox/src/shared/EventDefs.luau"
+ },
+ {
+  "text": "Рамка профілю",
+  "file": "roblox/src/shared/EventDefs.luau"
+ },
+ {
+  "text": "Переглянь каталог кейсів",
+  "file": "roblox/src/shared/ProgressDefs.luau"
+ },
+ {
+  "text": "Відкрий свій інвентар",
+  "file": "roblox/src/shared/ProgressDefs.luau"
+ },
+ {
+  "text": "Перевір склад і шанси кейсу",
+  "file": "roblox/src/shared/ProgressDefs.luau"
+ },
+ {
+  "text": "Спробуй 1 апгрейд",
+  "file": "roblox/src/shared/ProgressDefs.luau"
+ },
+ {
+  "text": "Зроби 3 ролли",
+  "file": "roblox/src/shared/ProgressDefs.luau"
+ },
+ {
+  "text": "Зроби 5 роллів",
+  "file": "roblox/src/shared/ProgressDefs.luau"
+ },
+ {
+  "text": "Зроби 10 роллів",
+  "file": "roblox/src/shared/ProgressDefs.luau"
+ },
+ {
+  "text": "Переможи 1 раз",
+  "file": "roblox/src/shared/ProgressDefs.luau"
+ },
+ {
+  "text": "Переможи 3 рази",
+  "file": "roblox/src/shared/ProgressDefs.luau"
+ },
+ {
+  "text": "Переможи 5 разів",
+  "file": "roblox/src/shared/ProgressDefs.luau"
+ },
+ {
+  "text": "Відкрий 1 кейс",
+  "file": "roblox/src/shared/ProgressDefs.luau"
+ },
+ {
+  "text": "Відкрий 3 кейси",
+  "file": "roblox/src/shared/ProgressDefs.luau"
+ },
+ {
+  "text": "Відкрий 5 кейсів",
+  "file": "roblox/src/shared/ProgressDefs.luau"
+ },
+ {
+  "text": "Виграй пістолет",
+  "file": "roblox/src/shared/ProgressDefs.luau"
+ },
+ {
+  "text": "Виграй гвинтівку",
+  "file": "roblox/src/shared/ProgressDefs.luau"
+ },
+ {
+  "text": "Виграй снайперську",
+  "file": "roblox/src/shared/ProgressDefs.luau"
+ },
+ {
+  "text": "Виграй ПП",
+  "file": "roblox/src/shared/ProgressDefs.luau"
+ },
+ {
+  "text": "Виграй важку зброю",
+  "file": "roblox/src/shared/ProgressDefs.luau"
+ },
+ {
+  "text": "Продай 1 предмет",
+  "file": "roblox/src/shared/ProgressDefs.luau"
+ },
+ {
+  "text": "Продай 3 предмети",
+  "file": "roblox/src/shared/ProgressDefs.luau"
+ },
+ {
+  "text": "Продай 5 предметів",
+  "file": "roblox/src/shared/ProgressDefs.luau"
+ },
+ {
+  "text": "Продай на 2 000 PC",
+  "file": "roblox/src/shared/ProgressDefs.luau"
+ },
+ {
+  "text": "Продай на 10 000 PC",
+  "file": "roblox/src/shared/ProgressDefs.luau"
+ },
+ {
+  "text": "Зіграй 1 бій",
+  "file": "roblox/src/shared/ProgressDefs.luau"
+ },
+ {
+  "text": "Переможи в бою",
+  "file": "roblox/src/shared/ProgressDefs.luau"
+ },
+ {
+  "text": "Переможи в 3 боях",
+  "file": "roblox/src/shared/ProgressDefs.luau"
+ },
+ {
+  "text": "Уклади 1 контракт",
+  "file": "roblox/src/shared/ProgressDefs.luau"
+ },
+ {
+  "text": "Уклади 3 контракти",
+  "file": "roblox/src/shared/ProgressDefs.luau"
+ },
+ {
+  "text": "Апгрейд кредитами",
+  "file": "roblox/src/shared/ProgressDefs.luau"
+ },
+ {
+  "text": "Мульти-апгрейд (2+)",
+  "file": "roblox/src/shared/ProgressDefs.luau"
+ },
+ {
+  "text": "Мульти-апгрейд 3 рази",
+  "file": "roblox/src/shared/ProgressDefs.luau"
+ },
+ {
+  "text": "Виграй предмет від 500 PC",
+  "file": "roblox/src/shared/ProgressDefs.luau"
+ },
+ {
+  "text": "Виграй предмет від 2 000 PC",
+  "file": "roblox/src/shared/ProgressDefs.luau"
+ },
+ {
+  "text": "Виграй предмет від 10 000 PC",
+  "file": "roblox/src/shared/ProgressDefs.luau"
+ },
+ {
+  "text": "Сума виграшів 3 000 PC",
+  "file": "roblox/src/shared/ProgressDefs.luau"
+ },
+ {
+  "text": "Сума виграшів 20 000 PC",
+  "file": "roblox/src/shared/ProgressDefs.luau"
+ },
+ {
+  "text": "Серія з 3 перемог",
+  "file": "roblox/src/shared/ProgressDefs.luau"
+ },
+ {
+  "text": "Серія з 5 перемог",
+  "file": "roblox/src/shared/ProgressDefs.luau"
+ },
+ {
+  "text": "20 роллів за тиждень",
+  "file": "roblox/src/shared/ProgressDefs.luau"
+ },
+ {
+  "text": "10 перемог за тиждень",
+  "file": "roblox/src/shared/ProgressDefs.luau"
+ },
+ {
+  "text": "10 кейсів за тиждень",
+  "file": "roblox/src/shared/ProgressDefs.luau"
+ },
+ {
+  "text": "5 боїв за тиждень",
+  "file": "roblox/src/shared/ProgressDefs.luau"
+ },
+ {
+  "text": "5 контрактів за тиждень",
+  "file": "roblox/src/shared/ProgressDefs.luau"
+ },
+ {
+  "text": "10 продажів за тиждень",
+  "file": "roblox/src/shared/ProgressDefs.luau"
+ },
+ {
+  "text": "Виграш на 5 000 PC за тиждень",
+  "file": "roblox/src/shared/ProgressDefs.luau"
+ },
+ {
+  "text": "Серія з 5 перемог за тиждень",
+  "file": "roblox/src/shared/ProgressDefs.luau"
+ },
+ {
+  "text": "Точний постріл",
+  "file": "roblox/src/shared/ProgressDefs.luau"
+ },
+ {
+  "text": "Збери 5 різних AWP",
+  "file": "roblox/src/shared/ProgressDefs.luau"
+ },
+ {
+  "text": "Основний склад",
+  "file": "roblox/src/shared/ProgressDefs.luau"
+ },
+ {
+  "text": "Збери 5 гвинтівок",
+  "file": "roblox/src/shared/ProgressDefs.luau"
+ },
+ {
+  "text": "Другий шанс",
+  "file": "roblox/src/shared/ProgressDefs.luau"
+ },
+ {
+  "text": "Збери 5 пістолетів",
+  "file": "roblox/src/shared/ProgressDefs.luau"
+ },
+ {
+  "text": "Перший крок",
+  "file": "roblox/src/shared/ProgressDefs.luau"
+ },
+ {
+  "text": "Зроби перший ролл",
+  "file": "roblox/src/shared/ProgressDefs.luau"
+ },
+ {
+  "text": "Є контакт",
+  "file": "roblox/src/shared/ProgressDefs.luau"
+ },
+ {
+  "text": "Здобудь першу перемогу",
+  "file": "roblox/src/shared/ProgressDefs.luau"
+ },
+ {
+  "text": "На потужному ходу",
+  "file": "roblox/src/shared/ProgressDefs.luau"
+ },
+ {
+  "text": "3 перемоги поспіль",
+  "file": "roblox/src/shared/ProgressDefs.luau"
+ },
+ {
+  "text": "Велика ціль",
+  "file": "roblox/src/shared/ProgressDefs.luau"
+ },
+ {
+  "text": "Кейсоман",
+  "file": "roblox/src/shared/ProgressDefs.luau"
+ },
+ {
+  "text": "Торговець",
+  "file": "roblox/src/shared/ProgressDefs.luau"
+ },
+ {
+  "text": "Боєць",
+  "file": "roblox/src/shared/ProgressDefs.luau"
+ },
+ {
+  "text": "Виграй 3 бої",
+  "file": "roblox/src/shared/ProgressDefs.luau"
+ },
+ {
+  "text": "Контрактер",
+  "file": "roblox/src/shared/ProgressDefs.luau"
+ },
+ {
+  "text": "Корона",
+  "file": "roblox/src/shared/ProgressDefs.luau"
+ },
+ {
+  "text": "Зроби перший престиж",
+  "file": "roblox/src/shared/ProgressDefs.luau"
+ },
+ {
+  "text": "Роллер-легенда",
+  "file": "roblox/src/shared/ProgressDefs.luau"
+ },
+ {
+  "text": "100 роллів за весь час",
+  "file": "roblox/src/shared/ProgressDefs.luau"
+ },
+ {
+  "text": "Невтомний",
+  "file": "roblox/src/shared/ProgressDefs.luau"
+ },
+ {
+  "text": "500 роллів за весь час",
+  "file": "roblox/src/shared/ProgressDefs.luau"
+ },
+ {
+  "text": "Нестримний",
+  "file": "roblox/src/shared/ProgressDefs.luau"
+ },
+ {
+  "text": "7 перемог поспіль",
+  "file": "roblox/src/shared/ProgressDefs.luau"
+ },
+ {
+  "text": "Багатій",
+  "file": "roblox/src/shared/ProgressDefs.luau"
+ },
+ {
+  "text": "Баланс 50 000 PC",
+  "file": "roblox/src/shared/ProgressDefs.luau"
+ },
+ {
+  "text": "Колекціонер",
+  "file": "roblox/src/shared/ProgressDefs.luau"
+ },
+ {
+  "text": "10 предметів в інвентарі",
+  "file": "roblox/src/shared/ProgressDefs.luau"
+ },
+ {
+  "text": "Скарбничка",
+  "file": "roblox/src/shared/ProgressDefs.luau"
+ },
+ {
+  "text": "25 предметів в інвентарі",
+  "file": "roblox/src/shared/ProgressDefs.luau"
+ },
+ {
+  "text": "Кейсоманія",
+  "file": "roblox/src/shared/ProgressDefs.luau"
+ },
+ {
+  "text": "10 кейсів за весь час",
+  "file": "roblox/src/shared/ProgressDefs.luau"
+ },
+ {
+  "text": "Маніяк кейсів",
+  "file": "roblox/src/shared/ProgressDefs.luau"
+ },
+ {
+  "text": "30 кейсів за весь час",
+  "file": "roblox/src/shared/ProgressDefs.luau"
+ },
+ {
+  "text": "Чемпіон боїв",
+  "file": "roblox/src/shared/ProgressDefs.luau"
+ },
+ {
+  "text": "10 перемог в боях",
+  "file": "roblox/src/shared/ProgressDefs.luau"
+ },
+ {
+  "text": "Король контрактів",
+  "file": "roblox/src/shared/ProgressDefs.luau"
+ },
+ {
+  "text": "10 контрактів",
+  "file": "roblox/src/shared/ProgressDefs.luau"
+ },
+ {
+  "text": "Профі-продавець",
+  "file": "roblox/src/shared/ProgressDefs.luau"
+ },
+ {
+  "text": "20 продажів",
+  "file": "roblox/src/shared/ProgressDefs.luau"
+ },
+ {
+  "text": "Майстер мульти",
+  "file": "roblox/src/shared/ProgressDefs.luau"
+ },
+ {
+  "text": "10 мульти-апгрейдів",
+  "file": "roblox/src/shared/ProgressDefs.luau"
+ },
+ {
+  "text": "Кредитний маг",
+  "file": "roblox/src/shared/ProgressDefs.luau"
+ },
+ {
+  "text": "20 апгрейдів кредитами",
+  "file": "roblox/src/shared/ProgressDefs.luau"
+ },
+ {
+  "text": "Мисливець за легендами",
+  "file": "roblox/src/shared/ProgressDefs.luau"
+ },
+ {
+  "text": "Отримай легендарний предмет з кейсу",
+  "file": "roblox/src/shared/ProgressDefs.luau"
+ },
+ {
+  "text": "Трійна корона",
+  "file": "roblox/src/shared/ProgressDefs.luau"
+ },
+ {
+  "text": "Престиж 3",
+  "file": "roblox/src/shared/ProgressDefs.luau"
+ },
+ {
+  "text": "Щасливчик",
+  "file": "roblox/src/shared/ProgressDefs.luau"
+ },
+ {
+  "text": "7 безкоштовних кейсів",
+  "file": "roblox/src/shared/ProgressDefs.luau"
+ },
+ {
+  "text": "Мега-колекціонер",
+  "file": "roblox/src/shared/ProgressDefs.luau"
+ },
+ {
+  "text": "Завершити всі 3 колекції",
+  "file": "roblox/src/shared/ProgressDefs.luau"
+ },
+ {
+  "text": "Король арени",
+  "file": "roblox/src/shared/ProgressDefs.luau"
+ },
+ {
+  "text": "Переможи в Battle Royale",
+  "file": "roblox/src/shared/ProgressDefs.luau"
+ },
+ {
+  "text": "Безсмертний",
+  "file": "roblox/src/shared/ProgressDefs.luau"
+ },
+ {
+  "text": "5 перемог у Royale",
+  "file": "roblox/src/shared/ProgressDefs.luau"
+ },
+ {
+  "text": "СЕЗОН 01",
+  "file": "roblox/src/shared/ProgressDefs.luau"
+ },
+ {
+  "text": "БОЙОВИЙ ПРОПУСК",
+  "file": "roblox/src/shared/ProgressDefs.luau"
+ },
+ {
+  "text": "Стандарт",
+  "file": "roblox/src/shared/ProgressDefs.luau"
+ },
+ {
+  "text": "Базове оформлення профілю",
+  "file": "roblox/src/shared/ProgressDefs.luau"
+ },
+ {
+  "text": "Досягни 5 рівня",
+  "file": "roblox/src/shared/ProgressDefs.luau"
+ },
+ {
+  "text": "Відкрий 10 кейсів",
+  "file": "roblox/src/shared/ProgressDefs.luau"
+ },
+ {
+  "text": "Заверши одну колекцію",
+  "file": "roblox/src/shared/ProgressDefs.luau"
+ },
+ {
+  "text": "Популярне",
+  "file": "roblox/src/shared/ShopDefs.luau"
+ },
+ {
+  "text": "Найвигідніше",
+  "file": "roblox/src/shared/ShopDefs.luau"
+ },
+ {
+  "text": "+25% XP за все",
+  "file": "roblox/src/shared/ShopDefs.luau"
+ },
+ {
+  "text": "Титул «VIP» і золота рамка профілю",
+  "file": "roblox/src/shared/ShopDefs.luau"
+ },
+ {
+  "text": "Золота корона в стрічці дропів",
+  "file": "roblox/src/shared/ShopDefs.luau"
+ },
+ {
+  "text": "×2 XP за подарунки онлайну",
+  "file": "roblox/src/shared/ShopDefs.luau"
+ },
+ {
+  "text": "Подвійний XP назавжди",
+  "file": "roblox/src/shared/ShopDefs.luau"
+ },
+ {
+  "text": "Швидше до престижу й нагород пропуску",
+  "file": "roblox/src/shared/ShopDefs.luau"
+ },
+ {
+  "text": "Складається з VIP і бонусами",
+  "file": "roblox/src/shared/ShopDefs.luau"
+ },
+ {
+  "text": "Підтримати гру",
+  "file": "roblox/src/shared/ShopDefs.luau"
+ },
+ {
+  "text": "Титул «Меценат ПОТУЖНО»",
+  "file": "roblox/src/shared/ShopDefs.luau"
+ },
+ {
+  "text": "Подяка всім гравцям на сервері",
+  "file": "roblox/src/shared/ShopDefs.luau"
+ },
+ {
+  "text": "Лише підтримка — без PC чи кейсів",
+  "file": "roblox/src/shared/ShopDefs.luau"
+ }
+]

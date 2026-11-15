@@ -13,3 +13,6 @@ android/*.keystore
 .env
 .env.*
 !.env.example
+roblox/build/
+roblox/media/raw/
+roblox/media/art/

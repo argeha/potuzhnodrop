@@ -1,0 +1,110 @@
+// Uploads the project's own artwork (assets/cases, assets/arena, assets/events,
+// assets/cosmetics) to Roblox with Open Cloud and writes the image ids to
+// roblox/src/shared/AssetIds.luau. Skin images (Steam/Valve) are not included.
+//
+//   ROBLOX_API_KEY=...  (Open Cloud key with "Assets: read & write")
+//   ROBLOX_USER_ID=...  (your Roblox user id; or ROBLOX_GROUP_ID for a group)
+//   node scripts/upload-roblox-assets.mjs
+//
+// Already uploaded files are skipped, so the script can be re-run.
+import { readFile, writeFile } from 'node:fs/promises';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const OUT = path.join(ROOT, 'roblox', 'src', 'shared', 'AssetIds.luau');
+const API = 'https://apis.roblox.com/assets/v1';
+
+const FILES = {
+  'case/icewire_cache': 'assets/cases/icewire-cache-v2.png',
+  'case/halloween_night': 'assets/cases/halloween-night-v1.png',
+  'case/dragon_lair': 'assets/cases/dragon-lair-v3.png',
+  'case/covert_ops': 'assets/cases/covert-ops-v3.png',
+  'case/beast_mode': 'assets/cases/beast-mode-v3.png',
+  'case/butterfly_fever': 'assets/cases/butterfly-fever-v3.png',
+  'case/karambit_rush': 'assets/cases/karambit-rush-v3.png',
+  'case/knife_club': 'assets/cases/knife-club-v3.png',
+  'case/sport_gloves': 'assets/cases/sport-gloves-v3.png',
+  'case/moto_special': 'assets/cases/moto-special-v3.png',
+  'case/awp_king': 'assets/cases/awp-king-v3.png',
+  'case/ak47_master': 'assets/cases/ak47-master-v3.png',
+  'case/m4_storm': 'assets/cases/m4-storm-v3.png',
+  'case/budget_covert': 'assets/cases/budget-covert-v3.png',
+  'case/lucky_strike': 'assets/cases/lucky-strike-v3.png',
+  'case/farm_rush': 'assets/cases/farm-rush-v3.png',
+  'arena/range': 'assets/arena/zero-sight-range-v1.png',
+  'arena/standard': 'assets/arena/zero-sight-standard-target-v1.png',
+  'arena/elite': 'assets/arena/zero-sight-elite-target-v1.png',
+  'arena/decoy': 'assets/arena/zero-sight-decoy-target-v1.png',
+  'arena/icewire-range': 'assets/arena/icewire-range-v1.png',
+  'arena/icewire-target': 'assets/arena/icewire-core-target-v1.png',
+  'event/icewire-reactor': 'assets/events/icewire-reactor-v1.png',
+  'cosmetic/signal-frame': 'assets/cosmetics/signal-forge-frame-v1.png',
+};
+
+const apiKey = process.env.ROBLOX_API_KEY;
+const userId = process.env.ROBLOX_USER_ID;
+const groupId = process.env.ROBLOX_GROUP_ID;
+if (!apiKey || (!userId && !groupId)) {
+  console.error('Set ROBLOX_API_KEY and ROBLOX_USER_ID (or ROBLOX_GROUP_ID).');
+  process.exit(1);
+}
+
+async function existing() {
+  try {
+    const text = await readFile(OUT, 'utf8');
+    return Object.fromEntries([...text.matchAll(/\["([^"]+)"\] = "rbxassetid:\/\/(\d+)"/g)].map(m => [m[1], m[2]]));
+  } catch {
+    return {};
+  }
+}
+
+const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
+
+async function upload(key, file) {
+  const form = new FormData();
+  const creator = userId ? { userId: String(userId) } : { groupId: String(groupId) };
+  form.append('request', JSON.stringify({
+    assetType: 'Decal',
+    displayName: `PotuzhnoDrop ${key}`.slice(0, 50),
+    description: 'ПОТУЖНО DROP artwork',
+    creationContext: { creator },
+  }));
+  form.append('fileContent', new Blob([await readFile(path.join(ROOT, file))], { type: 'image/png' }), path.basename(file));
+  const response = await fetch(`${API}/assets`, { method: 'POST', headers: { 'x-api-key': apiKey }, body: form });
+  if (!response.ok) throw new Error(`${key}: upload ${response.status} ${await response.text()}`);
+  let operation = await response.json();
+  for (let attempt = 0; !operation.done && attempt < 30; attempt++) {
+    await sleep(1500);
+    const poll = await fetch(`${API}/${operation.path}`, { headers: { 'x-api-key': apiKey } });
+    operation = await poll.json();
+  }
+  const decalId = operation.response?.assetId;
+  if (!decalId) throw new Error(`${key}: upload did not finish`);
+  return resolveImageId(decalId);
+}
+
+// An uploaded decal wraps an image asset; ImageLabel needs the image id.
+async function resolveImageId(decalId) {
+  for (let attempt = 0; attempt < 10; attempt++) {
+    const response = await fetch(`https://assetdelivery.roblox.com/v1/asset/?id=${decalId}`, { headers: { 'x-api-key': apiKey } });
+    if (response.ok) {
+      const xml = await response.text();
+      const match = xml.match(/asset\/\?id=(\d+)/);
+      if (match) return match[1];
+    }
+    await sleep(3000);
+  }
+  console.warn(`Could not resolve the image id of decal ${decalId}; using the decal id.`);
+  return String(decalId);
+}
+
+const ids = await existing();
+for (const [key, file] of Object.entries(FILES)) {
+  if (ids[key]) continue;
+  ids[key] = await upload(key, file);
+  console.log(`${key} → ${ids[key]}`);
+  const lines = Object.keys(ids).sort().map(name => `\t["${name}"] = "rbxassetid://${ids[name]}",`);
+  await writeFile(OUT, `-- Generated by scripts/upload-roblox-assets.mjs. Do not edit by hand.\n-- Roblox image ids for the project's own artwork in assets/.\nreturn {\n${lines.join('\n')}\n}\n`);
+}
+console.log(`Done: ${Object.keys(ids).length} images in ${path.relative(ROOT, OUT)}. Run npm run build:roblox.`);
