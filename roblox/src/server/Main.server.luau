@@ -727,6 +727,17 @@ local function onPlayerAdded(player: Player)
 	rocketChanged:FireClient(player, Rocket.view())
 end
 
+-- Studio only: game.ServerStorage.PotuzhnoSelfTest:Fire() (server command bar)
+-- drives every mode with two test players and prints a report.
+if game:GetService("RunService"):IsStudio() then
+	local trigger = Instance.new("BindableEvent")
+	trigger.Name = "PotuzhnoSelfTest"
+	trigger.Event:Connect(function()
+		require(script.Parent.SelfTest)({ actions = actions, grant = grant })
+	end)
+	trigger.Parent = game:GetService("ServerStorage")
+end
+
 Players.PlayerAdded:Connect(onPlayerAdded)
 for _, player in Players:GetPlayers() do
 	task.spawn(onPlayerAdded, player)
