@@ -10,5 +10,17 @@ export const uxPolishMessages = [
   ['Немає суперника?', 'No opponent?', 'Brak przeciwnika?', '¿Sin rival?', 'Kein Gegner?'],
   ['Battle Royale з ботами', 'Battle Royale with bots', 'Battle Royale z botami', 'Battle Royale con bots', 'Battle Royale mit Bots'],
   ['стартує одразу.', 'starts right away.', 'startuje od razu.', 'empieza al instante.', 'startet sofort.'],
-  ['Режими боїв', 'Battle modes', 'Tryby bitew', 'Modos de batalla', 'Kampfmodi']
+  ['Режими боїв', 'Battle modes', 'Tryby bitew', 'Modos de batalla', 'Kampfmodi'],
+  // Design pass «10/10»
+  ['Можна відкрити зараз', 'Open it now', 'Otwórz teraz', 'Ábrela ahora', 'Jetzt öffnen'],
+  ['Найдоступніший кейс', 'Most affordable case', 'Najtańsza skrzynka', 'Caja más asequible', 'Günstigste Kiste'],
+  ['Рекомендований кейс', 'Recommended case', 'Polecana skrzynka', 'Caja recomendada', 'Empfohlene Kiste'],
+  ['Склад кейсу та шанси', 'Case contents and odds', 'Zawartość skrzynki i szanse', 'Contenido y probabilidades', 'Kisteninhalt und Chancen'],
+  ['Грати з ботами зараз', 'Play with bots now', 'Graj z botami teraz', 'Jugar con bots ahora', 'Jetzt mit Bots spielen'],
+  ['Боти зайняли вільні місця. Бій стартує!', 'Bots took the free seats. The battle starts!', 'Boty zajęły wolne miejsca. Bitwa startuje!', 'Los bots ocuparon los asientos libres. ¡Empieza la batalla!', 'Bots haben die freien Plätze besetzt. Der Kampf beginnt!'],
+  ['Не вдалося додати ботів. Спробуй ще.', 'Could not add bots. Try again.', 'Nie udało się dodać botów. Spróbuj ponownie.', 'No se pudieron añadir bots. Inténtalo de nuevo.', 'Bots konnten nicht hinzugefügt werden. Versuche es erneut.'],
+  ['Спочатку створи кімнату або приєднайся до неї.', 'Create or join a room first.', 'Najpierw utwórz pokój lub dołącz do niego.', 'Primero crea una sala o únete a una.', 'Erstelle zuerst einen Raum oder tritt einem bei.'],
+  ['Кімната вже стартувала або закрилася.', 'The room has already started or closed.', 'Pokój już wystartował lub został zamknięty.', 'La sala ya empezó o se cerró.', 'Der Raum hat bereits begonnen oder ist geschlossen.'],
+  ['ПОТУЖНО DROP — головна', 'POTUZHNO DROP — home', 'POTUZHNO DROP — strona główna', 'POTUZHNO DROP — inicio', 'POTUZHNO DROP — Startseite'],
+  ['ПУБЛІЧНІ КІМНАТИ · АБО З БОТАМИ', 'PUBLIC ROOMS · OR WITH BOTS', 'POKOJE PUBLICZNE · LUB Z BOTAMI', 'SALAS PÚBLICAS · O CON BOTS', 'ÖFFENTLICHE RÄUME · ODER MIT BOTS']
 ];

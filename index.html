@@ -55,7 +55,7 @@
 <!-- Tailwind зібраний локально: інтерфейс не залежить від зовнішнього CDN. -->
 <link rel="stylesheet" href="/css/tailwind.css?v=8.0.0-rocket-balance.2">
 <link rel="stylesheet" href="/assets/fonts/fontawesome/6.4.0/css/all.min.css">
-<link rel="stylesheet" href="/assets/fonts/google/manrope-v23-teko-v23.css">
+<link rel="stylesheet" href="/assets/fonts/google/manrope-v23-teko-v23.css?v=cyr2">
 <!-- Основні стилі гри (зовнішній файл) -->
 <link rel="stylesheet" href="/css/style.css?v=8.0.0-rocket-balance.2">
 <style>
@@ -159,7 +159,7 @@
 <!-- HEADER -->
 <header id="siteHeader" class="sticky top-0 z-50 glass-panel border-b border-gray-800/80">
 <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between gap-3">
-<a href="#hub" onclick="showPage('hub');return false" class="header-brand flex items-center gap-3 shrink-0">
+<a href="#hub" onclick="showPage('hub');return false" aria-label="ПОТУЖНО DROP — головна" class="header-brand flex items-center gap-3 shrink-0">
 <div class="brand-emblem w-11 h-11 rounded-xl bg-brand-card border border-amber-400/30 flex items-center justify-center shadow-lg shadow-amber-500/10"><img src="/assets/brand/potuzhno-mark.svg?v=1" alt="" width="30" height="30" class="w-8 h-8" decoding="async"></div>
 <span class="brand-wordmark font-heading text-2xl sm:text-3xl font-extrabold tracking-wider text-transparent bg-clip-text bg-gradient-to-r from-amber-400 via-amber-200 to-yellow-500 uppercase leading-none"><span id="brandName">ПОТУЖНО DROP</span><b id="brandRelease" class="hidden sm:inline">COLLECTION</b></span>
 </a>
@@ -191,7 +191,7 @@
 <button id="giftBtn" onclick="openDailyCalendar()" title="Щоденний календар нагород" class="relative w-8 h-8 rounded-lg bg-amber-500 hover:bg-amber-400 text-black font-bold flex items-center justify-center transition"><i id="giftIcon" class="fa-solid fa-gift text-xs"></i><span id="giftTimer" class="absolute -bottom-2 -right-2 text-[8px] font-extrabold bg-black text-amber-300 border border-amber-500/50 rounded px-1 hidden"></span></button>
 <button onclick="openModal('topupModal')" title="Заробити віртуальні Potuzhno Coin" aria-label="Заробити віртуальні Potuzhno Coin" class="w-8 h-8 rounded-lg bg-brand-card border border-brand-border hover:bg-gray-800 text-amber-400 font-bold flex items-center justify-center transition"><i class="fa-solid fa-plus text-xs"></i></button>
 </div>
-<button id="steamAuthBtn" onclick="startSteamLogin()" class="flex items-center gap-2 bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 text-black font-bold px-3 sm:px-4 py-2.5 rounded-xl transition shadow-lg shadow-amber-500/20 text-sm"><i class="fa-brands fa-steam text-base"></i><span class="hidden md:inline">Steam</span></button>
+<button id="steamAuthBtn" onclick="startSteamLogin()" aria-label="Увійти через Steam" class="flex items-center gap-2 bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 text-black font-bold px-3 sm:px-4 py-2.5 rounded-xl transition shadow-lg shadow-amber-500/20 text-sm"><i class="fa-brands fa-steam text-base"></i><span class="hidden md:inline">Steam</span></button>
 <button id="userAvatarBox" type="button" class="hidden cursor-pointer relative rounded-xl focus:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300" title="Steam-профіль" aria-label="Відкрити Steam-профіль" onclick="showPage('profile')">
 <span id="headerAvatarShell" class="header-avatar-shell"><img id="userAvatarImg" alt="Steam-профіль" class="w-10 h-10 rounded-xl border-2 border-cyan-300/90 object-cover shadow-lg shadow-cyan-500/25" onerror="handleSteamAvatarError(this)"></span>
 <span class="header-steam-copy hidden xl:flex"><strong id="headerSteamName">Steam</strong><small id="headerSteamLevel">LVL 1</small></span>
@@ -272,27 +272,21 @@
       <button type="button" onclick="openInventoryPage()" class="command-hub-secondary" data-onboarding-target="showcase"><i class="fa-solid fa-boxes-stacked"></i> Мій інвентар</button>
     </div>
   </div>
+  <aside id="hubFeaturedCase" class="command-hub-featured hidden" aria-label="Рекомендований кейс"></aside>
   <div class="command-hub-level-orbit" aria-label="Поточний рівень"><span>РІВЕНЬ</span><strong id="hubLevel">LVL 1</strong><small id="hubXp">0 / 1 200 XP</small><i id="hubLevelRing"></i></div>
 </article>
 
 <section id="hubPulseStats" class="command-hub-pulse" aria-label="Стан профілю"></section>
 <section id="hubPromos" class="runtime-promo-grid" aria-live="polite"></section>
 
-<a id="hubTelegramLink" class="official-telegram-card" href="https://t.me/potuzhnodropp" target="_blank" rel="noopener noreferrer" title="Відкриється в новій вкладці">
-  <span class="official-telegram-icon"><img src="/assets/brand/telegram.svg" width="28" height="28" alt=""></span>
-  <span class="official-telegram-copy"><span class="official-telegram-eyebrow">НАША СПІЛЬНОТА</span><strong>Офіційний Telegram</strong><span>Новини, оновлення та промокоди — в одному місці.</span></span>
-  <span class="official-telegram-identity" data-i18n-ignore>@potuzhnodropp</span>
-  <span class="official-telegram-cta"><span>До каналу</span><span aria-hidden="true">↗</span></span>
-</a>
-
 <section class="command-hub-section-head"><div><p>ОБЕРИ РЕЖИМ</p><h2>Наступний хід</h2></div><button type="button" onclick="showPage('stats')"><i class="fa-solid fa-chart-simple"></i> Вся статистика</button></section>
 <section class="command-hub-mode-grid" aria-label="Ігрові режими">
   <button type="button" class="command-hub-mode is-case" onclick="showPage('case')" data-onboarding-target="case"><i class="fa-solid fa-box-open"></i><span><b>Кейси</b><small>Відкривай добірки за фіксованою ціною</small></span><em><i class="fa-solid fa-arrow-right"></i></em></button>
   <button type="button" class="command-hub-mode is-upgrade" onclick="showPage('upgrader')"><i class="fa-solid fa-bolt"></i><span><b>Апгрейд</b><small>Обери ціль за видимим шансом</small></span><em><i class="fa-solid fa-arrow-right"></i></em></button>
   <button type="button" class="command-hub-mode is-battle" onclick="showPage('battle')"><i class="fa-solid fa-swords"></i><span><b>Дуелі 1v1</b><small>1v1 з другом або спільнотою</small></span><em><i class="fa-solid fa-arrow-right"></i></em></button>
-  <button type="button" class="command-hub-mode is-battle" onclick="showPage('casebattle')"><i class="fa-solid fa-boxes-stacked"></i><span><b>Case Battle</b><small>Однакові кейси, найбільша сума забирає все</small></span><em><i class="fa-solid fa-arrow-right"></i></em></button>
+  <button type="button" class="command-hub-mode is-casebattle" onclick="showPage('casebattle')"><i class="fa-solid fa-boxes-stacked"></i><span><b>Case Battle</b><small>Однакові кейси, найбільша сума забирає все</small></span><em><i class="fa-solid fa-arrow-right"></i></em></button>
   <button type="button" class="command-hub-mode is-royale" onclick="showPage('royale')"><i class="fa-solid fa-crown"></i><span><b>Battle Royale</b><small>Спільний раунд та один переможець</small></span><em><i class="fa-solid fa-arrow-right"></i></em></button>
-  <button type="button" class="command-hub-mode is-upgrade" onclick="showPage('rocket')"><i class="fa-solid fa-rocket"></i><span><b>Ракетка</b><small>Онлайн-режим</small></span><em><i class="fa-solid fa-arrow-right"></i></em></button>
+  <button type="button" class="command-hub-mode is-rocket" onclick="showPage('rocket')"><i class="fa-solid fa-rocket"></i><span><b>Ракетка</b><small>Онлайн-режим</small></span><em><i class="fa-solid fa-arrow-right"></i></em></button>
   <button type="button" class="command-hub-mode is-contract" onclick="showPage('contract')"><i class="fa-solid fa-boxes-packing"></i><span><b>Контракт</b><small>Збери п’ять у новий предмет</small></span><em><i class="fa-solid fa-arrow-right"></i></em></button>
   <button type="button" class="command-hub-mode is-tasks" onclick="showPage('tasks')" data-onboarding-target="tasks"><i class="fa-solid fa-list-check"></i><span><b>Завдання</b><small>Щоденні цілі й сезонний прогрес</small></span><em><i class="fa-solid fa-arrow-right"></i></em></button>
 </section>
@@ -302,6 +296,12 @@
   <article class="command-hub-panel command-hub-collection-panel"><header><div><p>ІНВЕНТАР</p><h2><i class="fa-solid fa-boxes-stacked"></i> Твої предмети</h2></div><button type="button" onclick="openInventoryPage()">Відкрити</button></header><div id="hubCollectionPreview" class="command-hub-collection-preview"></div></article>
 </section>
 <section id="hubSignalSeason" aria-live="polite"></section>
+<a id="hubTelegramLink" class="official-telegram-card" href="https://t.me/potuzhnodropp" target="_blank" rel="noopener noreferrer" title="Відкриється в новій вкладці">
+  <span class="official-telegram-icon"><img src="/assets/brand/telegram.svg" width="28" height="28" alt=""></span>
+  <span class="official-telegram-copy"><span class="official-telegram-eyebrow">НАША СПІЛЬНОТА</span><strong>Офіційний Telegram</strong><span>Новини, оновлення та промокоди — в одному місці.</span></span>
+  <span class="official-telegram-identity" data-i18n-ignore>@potuzhnodropp</span>
+  <span class="official-telegram-cta"><span>До каналу</span><span aria-hidden="true">↗</span></span>
+</a>
 </section>
 
 <!-- UPGRADER -->
@@ -482,10 +482,10 @@
   <div id="cbLobby">
     <button type="button" id="cbMobileBasket" class="cb-mobile-basket" data-cb-action="basket">Кошик кейсів</button>
     <div class="cb-builder">
-      <section class="cb-panel"><div class="cb-section-head"><div><p class="cb-eyebrow">01 · ОБЕРИ КЕЙСИ</p><h2>Твій набір</h2></div><span>Однаковий для всіх учасників</span></div><div id="cbCatalog" class="cb-catalog"><p>Завантажуємо кейси…</p></div></section>
+      <section class="cb-panel"><div class="cb-section-head"><div><p class="cb-eyebrow">01 · ОБЕРИ КЕЙСИ</p><h2>Твій набір</h2></div><span>Однаковий для всіх учасників</span></div><div id="cbCatalog" class="cb-catalog"><p class="sr-only" role="status">Завантажуємо кейси…</p><div class="pd-skeleton pd-skeleton-row" aria-hidden="true"></div><div class="pd-skeleton pd-skeleton-row" aria-hidden="true"></div><div class="pd-skeleton pd-skeleton-row" aria-hidden="true"></div><div class="pd-skeleton pd-skeleton-row" aria-hidden="true"></div></div></section>
 <aside class="cb-panel cb-basket-panel"><p class="cb-eyebrow">02 · НАЛАШТУЙ БІЙ</p><h2>Кошик кейсів</h2><label class="cb-capacity-label" for="cbCapacity">Гравців у кімнаті</label><select id="cbCapacity"><option value="2">2 гравці</option><option value="3">3 гравці</option><option value="4">4 гравці</option></select><div class="cb-quote"><span>Участь для кожного</span><strong id="cbQuote" data-i18n-ignore>—</strong></div><p id="cbBasketCount" class="cb-muted"></p><button type="button" id="cbCreate" class="cb-primary" data-cb-action="create" disabled>Створити Case Battle</button><div id="cbBasket" class="cb-basket"><p>Додай перший кейс ліворуч.</p></div><button type="button" data-cb-action="clear" class="cb-text-button">Очистити кошик</button><p class="cb-muted">Сума всіх обраних кейсів. До старту можна вийти й повернути внесок.</p></aside>
     </div>
-    <section class="cb-panel cb-lobby-panel"><div class="cb-section-head"><div><p class="cb-eyebrow">ПУБЛІЧНІ КІМНАТИ · БЕЗ БОТІВ</p><h2>Приєднуйся до бою</h2></div><button type="button" data-cb-action="refresh" class="cb-secondary">Оновити</button></div><div id="cbRooms" class="cb-room-grid"><p>Завантажуємо кімнати…</p></div></section>
+    <section class="cb-panel cb-lobby-panel"><div class="cb-section-head"><div><p class="cb-eyebrow">ПУБЛІЧНІ КІМНАТИ · АБО З БОТАМИ</p><h2>Приєднуйся до бою</h2></div><button type="button" data-cb-action="refresh" class="cb-secondary">Оновити</button></div><div id="cbRooms" class="cb-room-grid"><p>Завантажуємо кімнати…</p></div></section>
   </div>
   <section class="cb-panel cb-history-panel"><div class="cb-section-head"><h2>Твої останні бої</h2></div><div id="cbHistory"></div></section>
   <details class="cb-rules"><summary>Правила та чесність Case Battle</summary><p>Усі учасники платять однакову суму й відкривають однакові кейси в тому самому порядку. Випадіння незалежні; ціни, склад і шанси фіксуються при створенні кімнати. Найбільша сума вартості дропів виграє всі предмети. За нічиєї сервер проводить жереб лише між лідерами. Відлік 5 секунд починається після заповнення кімнати. Незаповнена кімната закривається через 12 хвилин із поверненням внесків. До 50 кейсів за бій. Це лише віртуальні предмети й монети: без реальних ставок, виведення чи призів.</p><p>Результати та нагороди зберігаються на сервері. Поки твій бій активний, інші ігрові дії призупинені; до заповнення кімнати можна вийти. Для гостя при першій участі створюється хмарне збереження.</p></details>
@@ -685,14 +685,14 @@
 <div data-tasks-panel="daily" class="space-y-5">
 <article class="glass-panel rounded-2xl border border-brand-border p-5">
 <div class="flex items-center justify-between gap-3">
-<div><p class="text-xs font-bold uppercase tracking-widest text-gray-500">Щоденні</p><h3 class="mt-1 text-xl font-extrabold text-white"><i class="fa-solid fa-list-check mr-2 text-amber-400"></i>Завдання</h3></div>
+<div><p class="text-xs font-bold uppercase tracking-widest text-gray-500">Щоденні</p><h2 class="mt-1 text-xl font-extrabold text-white"><i class="fa-solid fa-list-check mr-2 text-amber-400"></i>Завдання</h2></div>
 <span id="dailyResetText" class="text-[11px] font-semibold text-gray-500 whitespace-nowrap">—</span>
 </div>
 <div id="dailyTasks" class="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3"></div>
 </article>
 <article class="glass-panel rounded-2xl border border-violet-500/25 p-5">
 <div class="flex items-center justify-between gap-3">
-<div><p class="text-xs font-bold uppercase tracking-widest text-violet-400">Щотижневі</p><h3 class="mt-1 text-xl font-extrabold text-white"><i class="fa-solid fa-calendar-week mr-2 text-violet-400"></i>Місії тижня</h3></div>
+<div><p class="text-xs font-bold uppercase tracking-widest text-violet-400">Щотижневі</p><h2 class="mt-1 text-xl font-extrabold text-white"><i class="fa-solid fa-calendar-week mr-2 text-violet-400"></i>Місії тижня</h2></div>
 <span id="weeklyResetText" class="text-[11px] font-semibold text-gray-500 whitespace-nowrap">—</span>
 </div>
 <div id="weeklyTasks" class="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3"></div>
@@ -708,11 +708,11 @@
 <div data-tasks-panel="goals" class="hidden">
 <div class="grid gap-5 lg:grid-cols-2">
 <article class="glass-panel rounded-2xl border border-brand-border p-5">
-<div class="flex items-center justify-between"><div><p class="text-xs font-bold uppercase tracking-widest text-gray-500">Цілі</p><h3 class="mt-1 text-xl font-extrabold text-white"><i class="fa-solid fa-medal mr-2 text-amber-400"></i>Досягнення</h3></div><span id="achievementCount" class="text-sm font-bold text-amber-300">0 / 0</span></div>
+<div class="flex items-center justify-between"><div><p class="text-xs font-bold uppercase tracking-widest text-gray-500">Цілі</p><h2 class="mt-1 text-xl font-extrabold text-white"><i class="fa-solid fa-medal mr-2 text-amber-400"></i>Досягнення</h2></div><span id="achievementCount" class="text-sm font-bold text-amber-300">0 / 0</span></div>
 <div id="achievementsGrid" class="mt-4 grid gap-3 sm:grid-cols-2"></div>
 </article>
 <article class="glass-panel rounded-2xl border border-brand-border p-5">
-<div class="flex items-center justify-between"><div><p class="text-xs font-bold uppercase tracking-widest text-gray-500">Зібрані предмети</p><h3 class="mt-1 text-xl font-extrabold text-white"><i class="fa-solid fa-layer-group mr-2 text-amber-400"></i>Колекції</h3></div><span id="collectionCount" class="text-sm font-bold text-amber-300">0 / 3</span></div>
+<div class="flex items-center justify-between"><div><p class="text-xs font-bold uppercase tracking-widest text-gray-500">Зібрані предмети</p><h2 class="mt-1 text-xl font-extrabold text-white"><i class="fa-solid fa-layer-group mr-2 text-amber-400"></i>Колекції</h2></div><span id="collectionCount" class="text-sm font-bold text-amber-300">0 / 3</span></div>
 <div id="collectionsGrid" class="mt-4 grid gap-3"></div>
 </article>
 </div>
@@ -720,7 +720,7 @@
 <div data-tasks-panel="rank" class="hidden">
 <article class="glass-panel rounded-2xl border border-brand-border p-5">
 <div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-<div><p id="leaderboardSeason" class="text-xs font-bold uppercase tracking-widest text-gray-500">Сезонний топ</p><h3 class="mt-1 text-xl font-extrabold text-white"><i class="fa-solid fa-ranking-star mr-2 text-amber-400"></i>Рейтинг</h3></div>
+<div><p id="leaderboardSeason" class="text-xs font-bold uppercase tracking-widest text-gray-500">Сезонний топ</p><h2 class="mt-1 text-xl font-extrabold text-white"><i class="fa-solid fa-ranking-star mr-2 text-amber-400"></i>Рейтинг</h2></div>
 <p class="text-[11px] text-gray-500">Лише Steam-профілі · Ти тут: <span id="myRankLabel" class="font-bold text-amber-300">#—</span></p>
 </div>
 <div id="leaderboardList" class="mt-4 space-y-2"></div>
@@ -835,6 +835,7 @@
 <i class="fa-solid fa-box-open text-3xl text-gray-600"></i>
 <p class="mt-3 text-sm font-bold text-gray-400">Інвентар порожній</p>
 <p class="text-xs text-gray-500 mt-1">Зроби апгрейд, відкрий кейс або підключи Steam</p>
+<button type="button" class="pd-empty-cta" onclick="showPage('case')"><i class="fa-solid fa-box-open" aria-hidden="true"></i> Відкрити кейс</button>
 </div>
 <div id="inventorySelectionBar" class="inventory-selection-bar" hidden><div><strong id="inventorySelectionSummary" role="status" aria-live="polite">Обрано 0</strong><small id="inventorySelectionNote">Познач скіни або обери всі за поточними фільтрами.</small></div><div class="inventory-selection-actions"><button type="button" id="inventorySelectVisible" onclick="selectVisibleInventory()">Обрати всі у фільтрі</button><button type="button" id="inventorySelectionClear" onclick="clearInventorySelection()" disabled>Скинути вибір</button><button type="button" id="inventorySelectionSell" class="selection-sell" onclick="requestSelectedInventorySale()" disabled>Продати вибране</button></div></div>
 </article>

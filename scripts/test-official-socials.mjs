@@ -12,7 +12,9 @@ for (const id of ['hubTelegramLink', 'menuTelegramLink', 'footerTelegramLink']) 
   assert.ok(!/onclick=|<script|<iframe/.test(link), 'Ordinary links need no remote widgets or scripts');
 }
 assert.ok(html.indexOf('id="hubTelegramLink"') > html.indexOf('id="hubPromos"'));
-assert.ok(html.indexOf('id="hubTelegramLink"') < html.indexOf('class="command-hub-mode-grid"'));
+// The first hub screen belongs to the game; the channel closes the hub page.
+assert.ok(html.indexOf('id="hubTelegramLink"') > html.indexOf('class="command-hub-mode-grid"'));
+assert.ok(html.indexOf('id="hubTelegramLink"') < html.indexOf('data-page="upgrader"'), 'Channel stays on the hub');
 assert.ok(html.indexOf('id="footerTelegramLink"') < html.indexOf('id="brandFooterText"'), 'Seasonal footer copy cannot erase the channel');
 assert.ok(css.includes('.official-telegram-card:focus-visible'));
 assert.ok(css.includes('@media(max-width:760px){.official-telegram-card{flex-wrap:wrap;'));

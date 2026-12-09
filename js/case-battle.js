@@ -411,7 +411,7 @@
     }
     renderScores(room, view, settled);
     setMarkup(el('cbArenaResult'), settled ? finaleMarkup(room, view) : '');
-    setMarkup(el('cbArenaActions'), `${active() ? `<button type="button" class="cb-secondary" data-cb-action="leave" ${state.busy || ['running', 'countdown'].includes(room.status) ? 'disabled' : ''}>Вийти й повернути внесок</button>` : settled ? `<button type="button" class="cb-primary" data-cb-action="repeat">${t('Повторити набір')}</button><button type="button" class="cb-secondary" data-cb-action="edit-lineup">${t('Змінити кейси')}</button><button type="button" class="cb-secondary" data-cb-action="rooms">${t('До кімнат')}</button>` : room.canJoin && !mine ? `<button type="button" class="cb-primary" data-cb-action="join" ${state.busy ? 'disabled' : ''}>${t('Приєднатися за')} ${credits(room.cost)}</button>` : '<button type="button" class="cb-primary" data-cb-action="lobby">Зібрати новий бій</button>'}<button type="button" class="cb-secondary" data-cb-action="share">Посилання на кімнату</button>`);
+    setMarkup(el('cbArenaActions'), `${active() && room.status === 'open' && mine ? `<button type="button" class="cb-primary" data-cb-action="bots" ${state.busy ? 'disabled' : ''}><i class="fa-solid fa-robot" aria-hidden="true"></i> ${t('Грати з ботами зараз')}</button>` : ''}${active() ? `<button type="button" class="cb-secondary" data-cb-action="leave" ${state.busy || ['running', 'countdown'].includes(room.status) ? 'disabled' : ''}>Вийти й повернути внесок</button>` : settled ? `<button type="button" class="cb-primary" data-cb-action="repeat">${t('Повторити набір')}</button><button type="button" class="cb-secondary" data-cb-action="edit-lineup">${t('Змінити кейси')}</button><button type="button" class="cb-secondary" data-cb-action="rooms">${t('До кімнат')}</button>` : room.canJoin && !mine ? `<button type="button" class="cb-primary" data-cb-action="join" ${state.busy ? 'disabled' : ''}>${t('Приєднатися за')} ${credits(room.cost)}</button>` : '<button type="button" class="cb-primary" data-cb-action="lobby">Зібрати новий бій</button>'}<button type="button" class="cb-secondary" data-cb-action="share">Посилання на кімнату</button>`);
     el('cbArenaActions').classList.toggle('is-final', settled);
     if (settled && el('cbArenaResult').nextElementSibling !== el('cbArenaActions')) el('cbArenaResult').after(el('cbArenaActions'));
     setMarkup(el('cbProofSeed'), settled ? `<p>Seed після завершення</p><code>${esc(room.seed)}</code><p>HMAC-SHA256: roomId:seatId:round:skin / wear. Жереб: roomId:tie. Перші 32 біти / 2³².</p>` : '<p>Seed буде розкрито після останнього раунду.</p>');
@@ -493,6 +493,17 @@
     catch (e) { state.error = e.message || 'Не вдалося підтвердити вихід. Спробуй ще.'; }
     finally { state.busy = false; render(); }
   }
+  // Fill the remaining seats of the player's own open room with bots and start now.
+  async function fillWithBots() {
+    if (state.busy || !active() || state.room?.status !== 'open') return;
+    state.busy = true; state.request++; render();
+    try {
+      const data = await api('bots');
+      accept(data);
+      showToast('Боти зайняли вільні місця. Бій стартує!', 'success');
+    } catch (e) { state.error = e.message || 'Не вдалося додати ботів. Спробуй ще.'; }
+    finally { state.busy = false; render(); }
+  }
   async function odds(id) {
     if (state.busy) return;
     try {
@@ -510,6 +521,7 @@
     if (action === 'more-loot') { state.finalLimit = Math.min(200, state.finalLimit + 24); renderArena(); return; }
     if (action === 'create' || action === 'join') return enter(action);
     if (action === 'leave') return leave();
+    if (action === 'bots') return fillWithBots();
     if (action === 'refresh') return refresh();
     if (action === 'toggle-motion') {
       motionChoice = reducedMotion() ? 'on' : 'off';

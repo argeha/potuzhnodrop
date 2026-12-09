@@ -3,6 +3,10 @@
 const UUID = /^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/i;
 const WAIT_MS = 12 * 60_000;
 export const CB_COUNTDOWN_MS = 5_000;
+// Bots fill empty seats on request so nobody waits for an opponent. Their drops
+// use the same seeded draw; a human winner receives them like any other loot,
+// so the expected value equals opening the same cases alone.
+export const CB_BOT_NAMES = Object.freeze(['Bot_Voxxa', 'Bot_Fennec', 'Bot_Raven']);
 export const CB_ROUND_MS = 4_000;
 export const CB_MAX_CASES = 50;
 export const CB_XP_PER_CASE = 30;
@@ -157,7 +161,7 @@ export function publicCaseBattle(room, accountId, now) {
     cases: room.cases.map(id => summary(room.pools[id])), revealed, startAt: room.startAt || 0, finishAt: room.finishAt || 0,
     seedHash: room.seedHash, seed: settled ? room.seed : '', winnerSeatId: settled ? room.winnerSeatId : '', tieSeatIds: settled ? room.tieSeatIds : [],
     canJoin: room.status === 'open' && room.players.length < room.capacity && now < room.createdAt + WAIT_MS,
-    players: room.players.map(p => ({ seatId: p.seatId, name: p.name, isMine: p.accountId === accountId,
+    players: room.players.map(p => ({ seatId: p.seatId, name: p.name, isBot: Boolean(p.bot), isMine: Boolean(accountId) && !p.bot && p.accountId === accountId,
       drops: (p.drops || []).slice(0, revealed), total: pc((p.drops || []).slice(0, revealed).reduce((sum, s) => sum + s.price, 0)) })) };
 }
 
@@ -259,6 +263,7 @@ export class CaseBattleService {
     if (room.status === 'cancelled' || (room.status === 'running' && now >= room.finishAt)) {
       room.paid ||= [];
       for (const p of room.players) if (!room.paid.includes(p.seatId)) {
+        if (p.bot) { room.paid.push(p.seatId); await this.putRoom(room); continue; }
         await this.wallet(p, { action: room.status === 'cancelled' ? 'refund' : 'settle', ticketId: p.ticketId, roomId: room.id,
           rounds: room.cases.length, winner: room.players.find(v => v.seatId === room.winnerSeatId)?.name || '',
           rewards: room.status !== 'cancelled' && p.seatId === room.winnerSeatId ? room.players.flatMap(v => v.drops) : [] });
@@ -281,7 +286,7 @@ export class CaseBattleService {
       if (!c) throw new CaseBattleError('Кейс зараз недоступний.', 404);
       return { case: summary(c), items: c.pool.map((s, i) => ({ ...s, chance: c.weights[i] * 100 })) };
     }
-    if (!['list', 'status', 'create', 'join', 'leave'].includes(action)) throw new CaseBattleError('Невідома дія Case Battle.', 400);
+    if (!['list', 'status', 'create', 'join', 'leave', 'bots'].includes(action)) throw new CaseBattleError('Невідома дія Case Battle.', 400);
     const index = await this.index(), rooms = [];
     for (const id of index) {
       let preview = await this.preview(id);
@@ -356,6 +361,21 @@ export class CaseBattleService {
         await this.storage.put('case-battle:index', [...new Set([...keep, room.id])]);
         }
       }
+    }
+    if (action === 'bots') {
+      if (!identity) throw new CaseBattleError('Потрібен серверний профіль.', 401);
+      const seated = room?.players.some(p => !p.bot && p.accountId === identity.accountId && p.ticketId === own?.lock?.ticketId);
+      if (!room || !seated) throw new CaseBattleError('Спочатку створи кімнату або приєднайся до неї.');
+      if (room.status !== 'open' || now >= room.createdAt + WAIT_MS || room.players.length >= room.capacity)
+        throw new CaseBattleError('Кімната вже стартувала або закрилася.');
+      const names = CB_BOT_NAMES.filter(name => !room.players.some(p => p.name === name));
+      while (room.players.length < room.capacity) {
+        const seatId = crypto.randomUUID();
+        room.players.push({ bot: true, accountId: `bot:${seatId}`, accountType: 'bot', ticketId: '', seatId, name: names.shift() || `Bot_${room.players.length + 1}` });
+      }
+      room.withBots = true;
+      await drawCaseBattle(room, Date.now());
+      await this.putRoom(room);
     }
     if (action === 'leave') {
       if (!identity || !UUID.test(String(body.ticketId || ''))) throw new CaseBattleError('Потрібен серверний профіль.', 401);

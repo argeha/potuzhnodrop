@@ -2430,5 +2430,15 @@
   "Немає суперника?": "Kein Gegner?",
   "Battle Royale з ботами": "Battle Royale mit Bots",
   "стартує одразу.": "startet sofort.",
-  "Режими боїв": "Kampfmodi"
+  "Режими боїв": "Kampfmodi",
+  "Можна відкрити зараз": "Jetzt öffnen",
+  "Найдоступніший кейс": "Günstigste Kiste",
+  "Рекомендований кейс": "Empfohlene Kiste",
+  "Грати з ботами зараз": "Jetzt mit Bots spielen",
+  "Боти зайняли вільні місця. Бій стартує!": "Bots haben die freien Plätze besetzt. Der Kampf beginnt!",
+  "Не вдалося додати ботів. Спробуй ще.": "Bots konnten nicht hinzugefügt werden. Versuche es erneut.",
+  "Спочатку створи кімнату або приєднайся до неї.": "Erstelle zuerst einen Raum oder tritt einem bei.",
+  "Кімната вже стартувала або закрилася.": "Der Raum hat bereits begonnen oder ist geschlossen.",
+  "ПОТУЖНО DROP — головна": "POTUZHNO DROP — Startseite",
+  "ПУБЛІЧНІ КІМНАТИ · АБО З БОТАМИ": "ÖFFENTLICHE RÄUME · ODER MIT BOTS"
 }

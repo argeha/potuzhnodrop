@@ -230,7 +230,8 @@ for (const [, path] of artworkPaths) {
 }
 assert.doesNotMatch(html, /https:\/\/(?:fonts\.googleapis\.com|fonts\.gstatic\.com|cdnjs\.cloudflare\.com)/,
   'The game entry must not depend on font CDNs');
-const fontSheets = [...html.matchAll(/href="(\/assets\/fonts\/[^"]+\.css)"/g)];
+// A ?v= suffix busts the year-long immutable cache when a sheet changes.
+const fontSheets = [...html.matchAll(/href="(\/assets\/fonts\/[^"?]+\.css)(?:\?v=[\w-]+)?"/g)];
 assert.equal(fontSheets.length, 2, 'Keep the game typefaces and icons on the site origin');
 for (const [, path] of fontSheets) {
   const url = new URL(path, 'https://example.test');

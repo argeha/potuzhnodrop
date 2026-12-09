@@ -7903,6 +7903,47 @@ function renderNewcomerGuide() {
   target.insertAdjacentHTML('beforeend', `<span id="${hintId}" class="newcomer-action-hint" role="status"><b>${guide.step}/3</b><span><i class="fa-solid ${escapeHtml(guide.icon)}"></i>${escapeHtml(guide.title)}</span></span>`);
 }
 
+// First screen of the hub: one real case the player can open right now, so the
+// way into the game is a single click instead of a menu.
+function pickHubFeaturedCase() {
+  const balance = Number(currentUser?.balance) || 0;
+  const priced = getVisibleCaseEntries()
+    .map(([id, config]) => ({ id, config, cost: getCaseCost(id) }))
+    .filter(entry => entry.cost > 0);
+  if (!priced.length) return null;
+  const affordable = priced.filter(entry => entry.cost <= balance).sort((left, right) => right.cost - left.cost);
+  return affordable[0] || priced.sort((left, right) => left.cost - right.cost)[0];
+}
+
+function renderHubFeaturedCase() {
+  const root = document.getElementById('hubFeaturedCase');
+  if (!root) return;
+  const featured = isRuntimeFeatureEnabled('cases') ? pickHubFeaturedCase() : null;
+  root.classList.toggle('hidden', !featured);
+  if (!featured) { root.replaceChildren(); return; }
+  const { id, config, cost } = featured;
+  const affordable = cost <= (Number(currentUser?.balance) || 0);
+  const key = `${id}:${cost}:${affordable}`;
+  if (root.dataset.key === key) return;
+  root.dataset.key = key;
+  root.innerHTML = `
+    <p class="command-hub-featured-label"><i class="fa-solid fa-star" aria-hidden="true"></i> ${affordable ? 'Можна відкрити зараз' : 'Найдоступніший кейс'}</p>
+    <div class="command-hub-featured-art">${createCaseArtwork(id, config.name, config.theme, config.artwork)}</div>
+    <strong data-i18n-ignore>${escapeHtml(config.name)}</strong>
+    <div class="command-hub-featured-actions">
+      <button type="button" class="command-hub-featured-open" data-hub-open-case="${escapeHtml(id)}"><i class="fa-solid fa-box-open" aria-hidden="true"></i> Відкрити · <span data-i18n-ignore>${formatCredits(cost)}</span></button>
+      <button type="button" class="command-hub-featured-odds" data-hub-case-odds="${escapeHtml(id)}" aria-label="Склад кейсу та шанси"><i class="fa-solid fa-list" aria-hidden="true"></i></button>
+    </div>`;
+  root.querySelector('[data-hub-open-case]')?.addEventListener('click', () => {
+    showPage('case');
+    void openCatalogCase(id);
+  });
+  root.querySelector('[data-hub-case-odds]')?.addEventListener('click', () => {
+    showPage('case');
+    void showCaseDetails(id);
+  });
+}
+
 function renderCommandHub() {
   if (!gameState || deferHiddenPageRender(document.getElementById('hubGreeting'), renderCommandHub)) return;
   ensureDailyState();
@@ -7927,6 +7968,8 @@ function renderCommandHub() {
     state: getCollectionProgress(definition, ownedSkins),
   }));
   const completedCollections = collectionProgress.filter(({ state }) => state.complete).length;
+
+  renderHubFeaturedCase();
 
   const greeting = document.getElementById('hubGreeting');
   if (greeting) greeting.textContent = pendingClaims
@@ -8073,7 +8116,7 @@ function renderSignalSeasonHub() {
   const claimed = progress.state.claimed.length;
   const phase = progress.completed >= progress.total ? 'ЛЕГЕНДА' : progress.completed >= 4 ? 'РЕЗОНАНС' : progress.completed >= 2 ? 'ПОСИЛЕННЯ' : 'СКАНУВАННЯ';
   const nodes = progress.nodes.map(node => `<i class="${node.done ? 'is-done' : next?.id === node.id ? 'is-next' : ''}" title="${escapeHtml(node.title)}"></i>`).join('');
-  root.innerHTML = `<article class="signal-season-hub-card"><div class="signal-season-hub-beacon" aria-hidden="true"><i class="fa-solid fa-satellite-dish"></i><span>01</span></div><div class="signal-season-hub-copy"><p><i class="fa-solid fa-tower-broadcast"></i> ${escapeHtml(runtimeSeason.title)} · ФАЗА ${phase}</p><h2>${progress.completed} <small>/ ${progress.total}</small> вузлів у мережі</h2><span>${next ? `Наступний сигнал: ${escapeHtml(next.title)} · ${escapeHtml(next.note)}` : escapeHtml(runtimeSeason.subtitle)}</span></div><div class="signal-season-hub-meter"><div class="signal-season-hub-meter-top"><strong>${progress.percent}%</strong><small>${claimed}/${progress.rewards.length} нагород</small></div><i aria-label="Прогрес сезону ${progress.percent}%"><b style="width:${progress.percent}%"></b></i><div class="signal-season-hub-nodes" aria-hidden="true">${nodes}</div></div><button type="button" data-signal-open>Відкрити сезон <i class="fa-solid fa-arrow-right"></i></button></article>`;
+  root.innerHTML = `<article class="signal-season-hub-card"><div class="signal-season-hub-beacon" aria-hidden="true"><i class="fa-solid fa-satellite-dish"></i><span>01</span></div><div class="signal-season-hub-copy"><p><i class="fa-solid fa-tower-broadcast"></i> ${escapeHtml(runtimeSeason.title)} · ФАЗА ${phase}</p><h2>${progress.completed} <small>/ ${progress.total}</small> вузлів у мережі</h2><span>${next ? `Наступний сигнал: ${escapeHtml(next.title)} · ${escapeHtml(next.note)}` : escapeHtml(runtimeSeason.subtitle)}</span></div><div class="signal-season-hub-meter"><div class="signal-season-hub-meter-top"><strong>${progress.percent}%</strong><small>${claimed}/${progress.rewards.length} нагород</small></div><i role="img" aria-label="Прогрес сезону ${progress.percent}%"><b style="width:${progress.percent}%"></b></i><div class="signal-season-hub-nodes" aria-hidden="true">${nodes}</div></div><button type="button" data-signal-open>Відкрити сезон <i class="fa-solid fa-arrow-right"></i></button></article>`;
   root.querySelector('[data-signal-open]')?.addEventListener('click', () => { setTasksTab('season'); showPage('tasks'); });
 }
 
@@ -9773,7 +9816,7 @@ function renderInventoryGrid() {
   if (!g || document.getElementById('inventoryModal')?.classList.contains('hidden')) return;
   const pageItems = inventoryPageItems(g, 'userInventoryPager', userInventory, renderInventoryGrid);
   if (!userInventory.length) {
-    g.innerHTML = '<div class="col-span-full py-12 text-center text-sm text-gray-500">Інвентар порожній</div>';
+    g.innerHTML = '<div class="col-span-full py-12 text-center text-sm text-gray-500"><p>Інвентар порожній</p><button type="button" class="pd-empty-cta" onclick="closeModal(\'inventoryModal\');showPage(\'case\')"><i class="fa-solid fa-box-open" aria-hidden="true"></i> Відкрити кейс</button></div>';
     return;
   }
   g.innerHTML = pageItems.map(s => {
@@ -11592,10 +11635,10 @@ function renderCaseCatalog() {
     const count = document.getElementById('caseCatalogCount');
     if (summary) summary.textContent = 'Синхронізуємо склад і фіксовані ціни кейсів…';
     if (count) count.textContent = '…';
-    grid.innerHTML = `<div class="col-span-full rounded-2xl border border-cyan-400/25 bg-cyan-500/5 px-5 py-10 text-center">
-      <i class="fa-solid fa-boxes-stacked mb-3 text-3xl text-cyan-300 animate-pulse"></i>
-      <p class="font-heading text-xl font-extrabold uppercase tracking-wide text-white">Готуємо каталоги кейсів</p>
-      <p class="mt-2 text-sm text-slate-400">Завантажуємо компактний склад без блокування гри…</p>
+    // Skeleton cards keep the page shape stable while the catalogue loads.
+    grid.innerHTML = `<div class="col-span-full" role="status">
+      <p class="sr-only">Готуємо каталоги кейсів</p>
+      <div class="pd-skeleton-grid" aria-hidden="true">${'<div class="pd-skeleton pd-skeleton-card"></div>'.repeat(8)}</div>
     </div>`;
     // Paint loading before fetching: a synchronous cache hit must not be overwritten.
     void loadCompleteSkinCatalog().then(() => {

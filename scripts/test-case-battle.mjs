@@ -179,6 +179,26 @@ async function tests() {
     assert.equal((await f.cb({ ...host, ticketId: randomUUID() }, 'create', { capacity: 2, cases: [c.id], expectedCost: c.cost })).httpStatus, 409);
     assert.equal((await f.cb({ ...host, recoveryCode: `${randomUUID()}${randomUUID()}` }, 'status')).httpStatus, 403);
     assert.equal((await f.cb({ identity: 'steam', accountId: host.accountId }, 'status')).httpStatus, 401, 'Forged Steam identity is not accepted');
+    // Bots fill the remaining seats on request: no waiting, no wallet for bots,
+    // and a human winner receives every drop exactly like a human-only room.
+    {
+      const b = createCaseBattleFixture(), solo = await b.player('Solo'), outsider = await b.player('Outsider');
+      const botCost = Math.round(2 * c.cost * 100) / 100;
+      let botRoom = (await b.cb(solo, 'create', { capacity: 3, cases: [c.id, c.id], expectedCost: botCost })).room;
+      assert.equal((await b.cb(outsider, 'bots', { roomId: botRoom.id })).httpStatus, 409, 'Only a seated player can call bots');
+      botRoom = (await b.cb(solo, 'bots', { roomId: botRoom.id })).room;
+      assert.equal(botRoom.status, 'countdown'); assert.equal(botRoom.players.length, 3);
+      assert.equal(botRoom.players.filter(p => p.isBot).length, 2);
+      assert.ok(botRoom.players.filter(p => p.isBot).every(p => !p.isMine), 'Bots are never the viewer');
+      assert.equal((await b.cb(solo, 'bots', { roomId: botRoom.id })).httpStatus, 409, 'Bots cannot be added twice');
+      now += CB_COUNTDOWN_MS + 2 * CB_ROUND_MS;
+      const botView = await b.cb(solo, 'status', { roomId: botRoom.id });
+      assert.equal(botView.room.status, 'settled'); assert.equal(botView.lock, null);
+      const soloWon = botView.room.winnerSeatId === botView.room.players.find(p => p.isMine).seatId;
+      assert.equal(botView.profile.payload.inventory.length, soloWon ? 6 : 0, 'Winner takes all drops, including bot drops');
+      assert.equal(botView.profile.payload.balance, 100000 - botCost, 'Bots never change the charged cost');
+      assert.ok(!JSON.stringify(botView).includes('accountId'), 'Bot seats expose no internal ids');
+    }
     const g = createCaseBattleFixture(), owner = await g.player('Leave');
     created = await g.cb(owner, 'create', { capacity: 4, cases: [c.id, c.id], expectedCost: 2 * c.cost });
     const refund = await g.cb(owner, 'leave'); assert.equal(refund.profile.payload.balance, 100000); assert.equal(refund.lock, null); assert.equal(refund.left, true);
