@@ -39,6 +39,7 @@ async function resetOutputDirectory() {
 await resetOutputDirectory()
 await mkdir(join(outputDir, 'css'), { recursive: true })
 await mkdir(join(outputDir, 'js'), { recursive: true })
+await mkdir(join(outputDir, 'assets'), { recursive: true })
 
 await Promise.all([
   copyFile(join(projectRoot, 'index.html'), join(outputDir, 'index.html')),
@@ -49,7 +50,8 @@ await Promise.all([
   copyFile(join(projectRoot, 'robots.txt'), join(outputDir, 'robots.txt')),
   copyFile(join(projectRoot, 'sitemap.xml'), join(outputDir, 'sitemap.xml')),
   copyFile(join(projectRoot, 'ads.txt'), join(outputDir, 'ads.txt')),
-  copyFile(join(projectRoot, 'css', 'style.css'), join(outputDir, 'css', 'style.css')),
+  writeFile(join(outputDir, 'css', 'style.css'), `${await readFile(join(projectRoot, 'css', 'style.css'), 'utf8')}\n${await readFile(join(projectRoot, 'css', 'rocket.css'), 'utf8')}`, 'utf8'),
+  cp(join(projectRoot, 'assets', 'rocket'), join(outputDir, 'assets', 'rocket'), { recursive: true }),
   copyFile(join(projectRoot, 'css', 'public-guide.css'), join(outputDir, 'css', 'public-guide.css')),
   copyFile(join(projectRoot, 'js', 'public-guide.js'), join(outputDir, 'js', 'public-guide.js')),
   copyFile(join(projectRoot, 'css', 'admin.css'), join(outputDir, 'css', 'admin.css')),
@@ -62,6 +64,7 @@ await Promise.all([
   cp(join(projectRoot, 'assets', 'audio'), join(outputDir, 'assets', 'audio'), { recursive: true }),
   cp(join(projectRoot, 'assets', 'arena'), join(outputDir, 'assets', 'arena'), { recursive: true }),
   cp(join(projectRoot, 'assets', 'brand'), join(outputDir, 'assets', 'brand'), { recursive: true }),
+  cp(join(projectRoot, 'assets', 'fonts'), join(outputDir, 'assets', 'fonts'), { recursive: true }),
   cp(join(projectRoot, 'assets', 'guides'), join(outputDir, 'assets', 'guides'), { recursive: true }),
   cp(join(projectRoot, 'assets', 'cases'), join(outputDir, 'assets', 'cases'), { recursive: true }),
   cp(join(projectRoot, 'assets', 'cosmetics'), join(outputDir, 'assets', 'cosmetics'), { recursive: true }),
@@ -70,7 +73,8 @@ await Promise.all([
 ])
 // Keep one public gameplay bundle/cache token for web and Capacitor. The
 // isolated Case Battle controller executes before the app's DOM-ready boot.
-await writeFile(join(outputDir, 'js', 'app.js'), `${await readFile(join(projectRoot, 'js', 'app.js'), 'utf8')}\n${await readFile(join(projectRoot, 'js', 'case-battle.js'), 'utf8')}\n${await readFile(join(projectRoot, 'js', 'partners.js'), 'utf8')}\n${await readFile(join(projectRoot, 'js', 'accessibility.js'), 'utf8')}`, 'utf8')
+const appScripts = ['app.js', 'case-battle.js', 'partners.js', 'accessibility.js', 'rocket-background.js', 'rocket.js']
+await writeFile(join(outputDir, 'js', 'app.js'), (await Promise.all(appScripts.map(file => readFile(join(projectRoot, 'js', file), 'utf8')))).join('\n'), 'utf8')
 
 const DEFAULT_MOBILE_API_ORIGIN = 'https://potuzhnodrop.argeha3.workers.dev'
 const mobileApiOrigin = String(process.env.POTUZHNO_MOBILE_API_ORIGIN || DEFAULT_MOBILE_API_ORIGIN).trim().replace(/\/$/, '')

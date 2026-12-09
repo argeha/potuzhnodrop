@@ -39,21 +39,15 @@
 })();
 </script>
 <!-- Preconnect для швидшого завантаження зовнішніх ресурсів -->
-<link rel="preconnect" href="https://cdn.jsdelivr.net">
-<link rel="preconnect" href="https://cdnjs.cloudflare.com">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://community.cloudflare.steamstatic.com">
 <link rel="preconnect" href="https://community.akamai.steamstatic.com">
 <link rel="preconnect" href="https://avatars.steamstatic.com">
 <!-- Tailwind зібраний локально: інтерфейс не залежить від зовнішнього CDN. -->
-<link rel="stylesheet" href="/css/tailwind.css?v=7.9.0-public-guides.1">
-<!-- Font Awesome -->
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-<!-- Google Fonts -->
-<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Teko:wght@600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/tailwind.css?v=8.0.0-rocket-balance.2">
+<link rel="stylesheet" href="/assets/fonts/fontawesome/6.4.0/css/all.min.css">
+<link rel="stylesheet" href="/assets/fonts/google/manrope-v23-teko-v23.css">
 <!-- Основні стилі гри (зовнішній файл) -->
-<link rel="stylesheet" href="/css/style.css?v=7.9.0-public-guides.1">
+<link rel="stylesheet" href="/css/style.css?v=8.0.0-rocket-balance.2">
 <style>
 /* Non-sticky 160×600 rails, outside the unchanged 1280px game area. Google
    responsive-unit sizing belongs in the page head, not an external sheet. */
@@ -71,7 +65,66 @@
 }
 </style>
 </head>
-<body class="pd-rebrand min-h-screen flex flex-col justify-between selection:bg-amber-500 selection:text-black">
+<body class="pd-rebrand public-home-active min-h-screen flex flex-col justify-between selection:bg-amber-500 selection:text-black">
+
+<div id="publicHome" class="public-home" role="main">
+  <header class="public-home-header">
+    <a class="public-home-brand" href="/">
+      <img src="/assets/brand/potuzhno-mark.svg" width="34" height="34" alt="">
+      <span>ПОТУЖНО DROP</span>
+    </a>
+    <nav aria-label="Довідка про гру">
+      <a href="/about">Про гру</a>
+      <a href="/guide">Як грати</a>
+      <a href="/odds">Шанси</a>
+    </nav>
+  </header>
+  <section class="public-home-hero" aria-labelledby="publicHomeTitle">
+    <div>
+      <p class="public-home-label">БРАУЗЕРНИЙ СИМУЛЯТОР</p>
+      <h1 id="publicHomeTitle">Потужно Дроп</h1>
+      <p class="public-home-lead">Збирай віртуальні скіни у стилі CS2, порівнюй шанси випадіння та проходь ігрові завдання.</p>
+      <p>Усі предмети й кредити існують лише у грі. Тут немає депозитів, виведення скінів або реальних призів.</p>
+      <div class="public-home-actions">
+        <button id="publicStartGame" type="button" disabled aria-haspopup="dialog" aria-controls="riskNotice">Почати гру</button>
+        <a href="/guide">Прочитати довідник <span aria-hidden="true">→</span></a>
+      </div>
+      <noscript><p>Для запуску гри потрібен JavaScript. Довідку можна читати прямо зараз.</p></noscript>
+    </div>
+    <figure>
+      <img src="/assets/guides/cases.jpg" width="1274" height="717" alt="Каталог Потужно Дроп із картками кейсів, цінами та кнопками перегляду складу">
+      <figcaption>Каталог гри. Склад, вартість і шанси можна переглянути до відкриття кейса.</figcaption>
+    </figure>
+  </section>
+  <section class="public-home-learn" aria-labelledby="publicHomeLearn">
+    <h2 id="publicHomeLearn">Як спробувати симулятор</h2>
+    <div class="public-home-cards">
+      <article>
+        <h3>Перевір склад кейса</h3>
+        <p>У каталозі натисни «Склад» біля кейса. Переглянь список предметів, шанси та знос скінів перед тим, як витрачати ігрові кредити.</p>
+        <a href="/guide">Кейси, колекція й командні режими <span aria-hidden="true">→</span></a>
+      </article>
+      <article>
+        <h3>Порахуй шанс апгрейду</h3>
+        <p>Внесок 45 PC і ціль 67,50 PC дають 60% шансу на одну спробу. У калькуляторі можна підставити інші значення й порівняти результати.</p>
+        <a href="/odds#example">Відкрити калькулятор <span aria-hidden="true">→</span></a>
+      </article>
+      <article>
+        <h3>Обери, де зберігати колекцію</h3>
+        <p>Гостьовий прогрес зберігається у браузері. Прив’язка Steam дає змогу синхронізувати ігровий профіль між сайтом та Android.</p>
+        <a href="/about">Як працюють профіль і збереження <span aria-hidden="true">→</span></a>
+      </article>
+    </div>
+  </section>
+  <footer class="public-home-footer">
+    <span>Незалежний проєкт Potuzhno Drop</span>
+    <nav aria-label="Контакти та приватність">
+      <a href="/privacy">Конфіденційність</a>
+      <a href="mailto:iekssex3@gmail.com">Підтримка</a>
+      <a href="https://t.me/potuzhnodropp" rel="noopener noreferrer">Telegram</a>
+    </nav>
+  </footer>
+</div>
 
 <!-- RISK -->
 <div id="riskNotice" class="fixed inset-0 z-[100] bg-[#080a0f]/95 backdrop-blur-xl hidden items-center justify-center p-4">
@@ -88,6 +141,7 @@
 <span class="text-sm text-gray-200">Я розумію, що це лише гра без реальних грошей, скінів і призів.</span>
 </label>
 <button id="riskContinue" type="button" disabled onclick="acceptRiskNotice()" class="mt-4 w-full rounded-xl bg-amber-500 px-5 py-3.5 font-extrabold text-black transition enabled:hover:bg-amber-400 disabled:cursor-not-allowed disabled:opacity-35">Почати гру</button>
+<button id="publicNoticeBack" type="button" hidden class="mt-2 w-full rounded-xl border border-slate-600 px-5 py-2.5 text-sm text-slate-200">Повернутися до опису</button>
 </div>
 </div>
 </div>
@@ -108,6 +162,7 @@
 <a href="#battle" data-nav="battle" data-stable-nav="true" class="nav-link" onclick="showPage('battle');return false"><i class="fa-solid fa-swords"></i> Дуелі 1v1</a>
 <a href="#casebattle" data-nav="casebattle" data-stable-nav="true" class="nav-link" onclick="showPage('casebattle');return false"><i class="fa-solid fa-boxes-stacked"></i> Case Battle</a>
 <a href="#royale" data-nav="royale" data-stable-nav="true" class="nav-link" onclick="showPage('royale');return false"><i class="fa-solid fa-crown"></i> Royale</a>
+<a href="#rocket" data-nav="rocket" data-stable-nav="true" class="nav-link" onclick="showPage('rocket');return false"><i class="fa-solid fa-rocket"></i> Ракетка</a>
 <a href="#contract" data-nav="contract" data-stable-nav="true" class="nav-link" onclick="showPage('contract');return false"><i class="fa-solid fa-boxes-packing"></i> Контракти</a>
 <a href="#tasks" data-nav="tasks" data-stable-nav="true" class="nav-link" onclick="showPage('tasks');return false"><i class="fa-solid fa-list-check"></i> Завдання</a>
 <a href="#stats" data-nav="stats" data-stable-nav="true" class="nav-link" onclick="showPage('stats');return false"><i class="fa-solid fa-chart-simple"></i> Статистика</a>
@@ -148,6 +203,7 @@
 <a href="#battle" data-mobile-nav="battle" data-stable-nav="true" onclick="showPage('battle');return false" class="mobile-nav-link"><i class="fa-solid fa-swords mr-2"></i>Дуелі 1v1</a>
 <a href="#casebattle" data-stable-nav="true" data-mobile-nav="casebattle" onclick="showPage('casebattle');return false" class="mobile-nav-link"><i class="fa-solid fa-boxes-stacked mr-2"></i>Case Battle</a>
 <a href="#royale" data-stable-nav="true" data-mobile-nav="royale" onclick="showPage('royale');return false" class="mobile-nav-link"><i class="fa-solid fa-crown mr-2"></i>Royale</a>
+<a href="#rocket" data-stable-nav="true" data-mobile-nav="rocket" onclick="showPage('rocket');return false" class="mobile-nav-link"><i class="fa-solid fa-rocket mr-2"></i>Ракетка</a>
 <a href="#contract" data-stable-nav="true" data-mobile-nav="contract" onclick="showPage('contract');return false" class="mobile-nav-link"><i class="fa-solid fa-boxes-packing mr-2"></i>Контракт</a>
 <a href="#tasks" data-stable-nav="true" data-mobile-nav="tasks" onclick="showPage('tasks');return false" class="mobile-nav-link"><i class="fa-solid fa-list-check mr-2"></i>Завдання</a>
 </div></section><section class="site-nav-group"><h2>Інформація й звук</h2><div class="site-nav-group-links">
@@ -225,6 +281,7 @@
   <button type="button" class="command-hub-mode is-upgrade" onclick="showPage('upgrader')"><i class="fa-solid fa-bolt"></i><span><b>Апгрейд</b><small>Обери ціль за видимим шансом</small></span><em><i class="fa-solid fa-arrow-right"></i></em></button>
   <button type="button" class="command-hub-mode is-battle" onclick="showPage('battle')"><i class="fa-solid fa-swords"></i><span><b>Відкритий бій</b><small>1v1 з другом або спільнотою</small></span><em><i class="fa-solid fa-arrow-right"></i></em></button>
   <button type="button" class="command-hub-mode is-royale" onclick="showPage('royale')"><i class="fa-solid fa-crown"></i><span><b>Battle Royale</b><small>Спільний раунд та один переможець</small></span><em><i class="fa-solid fa-arrow-right"></i></em></button>
+  <button type="button" class="command-hub-mode is-upgrade" onclick="showPage('rocket')"><i class="fa-solid fa-rocket"></i><span><b>Ракетка</b><small>Онлайн-режим</small></span><em><i class="fa-solid fa-arrow-right"></i></em></button>
   <button type="button" class="command-hub-mode is-contract" onclick="showPage('contract')"><i class="fa-solid fa-boxes-packing"></i><span><b>Контракт</b><small>Збери п’ять у новий предмет</small></span><em><i class="fa-solid fa-arrow-right"></i></em></button>
   <button type="button" class="command-hub-mode is-tasks" onclick="showPage('tasks')" data-onboarding-target="tasks"><i class="fa-solid fa-list-check"></i><span><b>Завдання</b><small>Щоденні цілі й сезонний прогрес</small></span><em><i class="fa-solid fa-arrow-right"></i></em></button>
 </section>
@@ -304,7 +361,12 @@
 </div>
 <button onclick="openModal('shopModal')" class="upg-deck-action mt-3 w-full py-3 bg-brand-card hover:bg-gray-800 border border-brand-border rounded-xl font-semibold text-sm text-gray-200 transition flex items-center justify-center gap-2"><i class="fa-solid fa-store text-amber-400"></i> Каталог</button>
 </div>
-<div class="upg-deck upg-deck--core lg:col-span-4 flex flex-col items-center glass-panel rounded-2xl p-5 border border-brand-border h-[560px] relative gap-3">
+<div id="upgradeAnimationDeck" data-animation-mode="classic" class="upg-deck upg-deck--core lg:col-span-4 flex flex-col items-center glass-panel rounded-2xl p-5 border border-brand-border h-[560px] relative gap-3">
+  <fieldset id="upgradeAnimationModes" class="upg-animation-modes" aria-label="Режим анімації">
+    <button type="button" data-upgrade-animation="classic" aria-pressed="true" onclick="setUpgradeAnimationMode('classic')"><i class="fa-solid fa-compass" aria-hidden="true"></i><span>Класика</span></button>
+    <button type="button" data-upgrade-animation="wheel" aria-pressed="false" onclick="setUpgradeAnimationMode('wheel')"><i class="fa-solid fa-arrows-rotate" aria-hidden="true"></i><span>Колесо</span></button>
+    <button type="button" data-upgrade-animation="fill" aria-pressed="false" onclick="setUpgradeAnimationMode('fill')"><i class="fa-solid fa-circle-half-stroke" aria-hidden="true"></i><span>Заповнення</span></button>
+  </fieldset>
   <!-- Header: chance + quick resolve. The switch never changes the odds. -->
   <div class="upgrader-control-head upg-control-header w-full border-b border-gray-800 pb-3 shrink-0">
     <div class="upgrader-chance-readout"><span>Шанс виграшу</span><strong id="winChanceText">—</strong></div>
@@ -329,15 +391,16 @@
     <div class="upg-wheel-center pointer-events-none">
       <span class="text-[10px] text-gray-400 font-bold uppercase tracking-widest">Множник</span>
       <span id="multiplierText" class="font-heading text-2xl font-extrabold text-white">x0.00</span>
-      <span id="rollStatusText" class="text-xs font-bold text-amber-400 mt-0.5">ОБЕРИ ПРЕДМЕТИ</span>
+      <span id="rollStatusText" aria-live="polite" class="text-xs font-bold text-amber-400 mt-0.5">ОБЕРИ ПРЕДМЕТИ</span>
     </div>
+    <div id="upgradeAnimationFlash" class="upg-animation-flash" aria-hidden="true"></div>
   </div>
   <!-- Smart suggestions -->
   <div id="upgraderQuickSuggestions" class="upg-suggestion-rail w-full grid grid-cols-3 gap-1.5 shrink-0"></div>
   <!-- Mode + upgrade button -->
   <div class="upg-launch w-full space-y-2 mt-auto shrink-0">
     <div class="upg-formula rounded-xl border border-amber-500/25 bg-amber-500/5 px-3 py-2 text-center">
-      <p id="rollModeHint" class="text-[11px] font-medium text-amber-100">Шанс = (внесок ÷ ціль) × 90%. Без прихованих бонусів.</p>
+      <p id="rollModeHint" class="text-[11px] font-medium text-amber-100">Шанс = (внесок ÷ ціль) × 90%. Межі: 0,5–80%.</p>
     </div>
     <button id="upgradeActionBtn" onclick="executeUpgrade()" class="upg-execute w-full py-3.5 bg-gradient-to-r from-amber-500 via-yellow-400 to-amber-600 hover:from-amber-400 text-black font-extrabold text-base uppercase tracking-wider rounded-xl shadow-lg shadow-amber-500/30 transition flex items-center justify-center gap-2"><i class="fa-solid fa-bolt"></i> АПГРЕЙД</button>
   </div>
@@ -526,6 +589,44 @@
 </section>
 
 <!-- CONTRACT -->
+<section data-page="rocket" class="page-view rocket-page hidden" aria-labelledby="rocketTitle">
+  <header class="rocket-heading">
+    <div><p><i class="fa-solid fa-satellite-dish" aria-hidden="true"></i> Онлайн-режим</p><h1 id="rocketTitle">Ракетка</h1></div>
+    <p>Обери внесок до старту. Зафіксуй множник під час польоту, щоб отримати PC.</p>
+  </header>
+  <div class="rocket-layout">
+    <section id="rocketScene" class="rocket-scene" data-phase="offline" aria-label="Траєкторія польоту">
+      <video id="rocketPanoramaVideo" muted playsinline loop preload="none" aria-hidden="true"></video>
+      <div class="rocket-scene-top">
+        <span class="rocket-signal"><i aria-hidden="true"></i><span id="rocketPhase">З’єднання…</span></span>
+        <button id="rocketPanoramaToggle" class="rocket-panorama-toggle" type="button" aria-pressed="false"><i class="fa-solid fa-play" aria-hidden="true"></i><span>Рух панорами</span></button>
+      </div>
+      <canvas id="rocketPlot" aria-hidden="true"></canvas>
+      <div class="rocket-multiplier"><span id="rocketReadoutLabel">Множник польоту</span><strong id="rocketReadout">×1.00</strong><span id="rocketCaption" hidden>Наступний раунд за мить</span></div>
+      <div class="rocket-scene-bottom"><span id="rocketFootnote">Траєкторія польоту</span><span id="rocketTime">—</span></div>
+    </section>
+    <section class="rocket-panel rocket-controls" aria-labelledby="rocketControlTitle">
+      <div class="rocket-control-head"><h2 id="rocketControlTitle">Пульт запуску</h2><i class="fa-solid fa-sliders" aria-hidden="true"></i></div>
+      <div class="rocket-balance"><span>Ігровий баланс</span><strong id="rocketBalance">—</strong></div>
+      <form id="rocketForm" novalidate>
+        <label for="rocketStake">Внесок</label>
+        <div class="rocket-input"><input id="rocketStake" type="number" min="1" step="1" inputmode="numeric" value="25" aria-describedby="rocketMessage" disabled><span>PC</span></div>
+        <div class="rocket-presets"><button type="button" data-rocket-stake="10">10</button><button type="button" data-rocket-stake="25">25</button><button type="button" data-rocket-stake="100">100</button><button type="button" data-rocket-stake="all">Усе</button></div>
+        <div class="rocket-payout"><span id="rocketPayoutLabel">Виплата</span><strong id="rocketPayout">—</strong></div>
+        <button type="submit" id="rocketAction" disabled>З’єднання…</button>
+      </form>
+      <p id="rocketMessage" role="status" aria-live="polite"></p>
+      <p class="rocket-wallet-note">Можна внести будь-яку цілу суму PC в межах балансу.</p>
+    </section>
+  </div>
+  <section class="rocket-panel rocket-history" aria-labelledby="rocketHistoryTitle"><h2 id="rocketHistoryTitle">Останні польоти</h2><div id="rocketHistory"></div></section>
+  <section class="rocket-panel rocket-roster" aria-labelledby="rocketRosterTitle">
+    <div class="rocket-roster-heading"><h2 id="rocketRosterTitle">Учасники раунду</h2><span id="rocketPlayerCount">0</span></div>
+    <div class="rocket-player rocket-player-labels"><strong>Гравець</strong><span>Внесок</span><span>Виплата</span></div>
+    <div id="rocketPlayers" class="rocket-players"><p>Поки немає внесків.</p></div>
+  </section>
+</section>
+
 <section data-page="contract" class="page-view hidden">
 <div class="mode-intro mode-intro-contract flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between mb-4">
 <div><span class="text-xs font-extrabold uppercase tracking-[.2em] text-amber-400">Обмін колекції</span><h1 class="font-heading mt-1 text-4xl sm:text-5xl font-extrabold uppercase tracking-wider text-white">Контракт</h1></div>
@@ -699,7 +800,7 @@
 <option value="newest">Спочатку нові</option>
 <option value="duplicates-desc">Спочатку дублі</option>
 </select>
-</div><label class="profile-inventory-search"><i class="fa-solid fa-magnifying-glass"></i><input id="invSearch" type="search" oninput="renderProfileInventory()" placeholder="Пошук у інвентарі…"></label>
+</div><label class="profile-inventory-search"><i class="fa-solid fa-magnifying-glass"></i><input id="invSearch" type="search" oninput="searchProfileInventory()" placeholder="Пошук у інвентарі…"></label>
 </div>
 <div id="profileInventoryGrid" class="profile-inventory-grid"></div>
 <div id="profileInventoryEmpty" class="hidden rounded-xl border border-dashed border-gray-700 p-12 text-center">
@@ -748,7 +849,7 @@
 <nav class="official-socials" aria-label="Соціальні мережі"><span>Ми в соцмережах</span><a id="footerTelegramLink" href="https://t.me/potuzhnodropp" target="_blank" rel="noopener noreferrer" title="Відкриється в новій вкладці"><img src="/assets/brand/telegram.svg" width="20" height="20" alt=""><span>Офіційний Telegram</span><span aria-hidden="true">↗</span></a></nav>
 <nav class="public-guide-links" aria-label="Відкрита довідка"><a href="https://potuzhnodrop.com/about" target="_blank" rel="noopener noreferrer">Про Потужно Дроп ↗</a><a href="https://potuzhnodrop.com/guide" target="_blank" rel="noopener noreferrer">Довідник гравця ↗</a><a href="https://potuzhnodrop.com/odds" target="_blank" rel="noopener noreferrer">Як працюють шанси ↗</a></nav>
 <button type="button" class="footer-release-button" id="footerReleaseButton" onclick="openAppUpdates()">Версія та оновлення</button>
-<p id="brandFooterText" class="text-xs text-gray-500">ПОТУЖНО DROP 7.9.0 — цифрова CS2-колекція без реальних грошей, скінів або призів. PC — внутрішні кредити: їхня ціна визначається стабільним каталогом ПОТУЖНО, однакова в усіх режимах і не прив’язана до Steam чи реальних грошей. PC не можна вивести або обміняти. <a href="#about" onclick="showPage('about');return false" class="text-amber-400 hover:text-amber-300">Правила й безпека</a> · <a href="privacy.html" class="text-amber-400 hover:text-amber-300">Політика приватності</a> · <a href="account-delete.html" class="text-amber-400 hover:text-amber-300">Видалення акаунта</a></p>
+<p id="brandFooterText" class="text-xs text-gray-500">ПОТУЖНО DROP — цифрова CS2-колекція без реальних грошей, скінів або призів. PC — внутрішні кредити: їхня ціна визначається стабільним каталогом ПОТУЖНО, однакова в усіх режимах і не прив’язана до Steam чи реальних грошей. PC не можна вивести або обміняти. <a href="#about" onclick="showPage('about');return false" class="text-amber-400 hover:text-amber-300">Правила й безпека</a> · <a href="privacy.html" class="text-amber-400 hover:text-amber-300">Політика приватності</a> · <a href="account-delete.html" class="text-amber-400 hover:text-amber-300">Видалення акаунта</a></p>
 <button type="button" id="adPrivacyButton" class="ad-privacy-button" hidden>Налаштування реклами й приватності</button>
 </footer>
 
@@ -947,9 +1048,9 @@
 
 <script src="/js/mobile-config.js" defer></script>
 <script src="/js/mobile.js?v=1" defer></script>
-<script src="/js/release.js?v=7.9.0-public-guides.1" defer></script>
-<script src="/js/i18n.js?v=7.9.0-public-guides.1" defer></script>
-<script src="/js/app.js?v=7.9.0-public-guides.1" defer></script>
-<script src="/js/ads.js?v=7.9.0-public-guides.1" defer></script>
+<script src="/js/release.js?v=8.0.0-rocket-balance.2" defer></script>
+<script src="/js/i18n.js?v=8.0.0-rocket-balance.2" defer></script>
+<script src="/js/app.js?v=8.0.0-rocket-balance.2" defer></script>
+<script src="/js/ads.js?v=8.0.0-rocket-balance.2" defer></script>
 </body>
 </html>

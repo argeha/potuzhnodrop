@@ -5,6 +5,7 @@ import { guideLanguages, guideIds, guidePath, publicGuides } from '../content/pu
 import { renderPublicGuide, publicGuideUrls } from './build-public-guides.mjs';
 import { calculateGuideOdds, formatGuideProbability } from '../js/public-guide.js';
 const read = path => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8');
+const release = JSON.parse(read('release.json'));
 
 for (const lang of guideLanguages) for (const id of guideIds) {
   const html = renderPublicGuide(id, lang);
@@ -26,7 +27,7 @@ for (const lang of guideLanguages) for (const id of guideIds) {
   if (process.argv.includes('--built')) {
     const built = read(`dist${guidePath(id, lang)}.html`);
     assert.ok(built.includes(`rel="canonical" href="https://potuzhnodrop.com${guidePath(id, lang)}"`));
-    assert.ok(built.includes('7.9.0-public-guides.1-'));
+    assert.ok(built.includes(`${release.id}-`));
   }
 }
 assert.equal(new Set(publicGuideUrls()).size, 15);
@@ -59,6 +60,11 @@ for (const lang of guideLanguages) {
 }
 assert.doesNotMatch(read('js/public-guide.js'), /fetch\(|localStorage|sessionStorage|Math\.random|setInterval|setTimeout|adsbygoogle/);
 const index = read('index.html');
+const home = index.slice(index.indexOf('id="publicHome"'), index.indexOf('<!-- RISK -->'));
+assert.match(index, /<body class="[^"]*\bpublic-home-active\b/);
+assert.match(home, /<h1[^>]*>Потужно Дроп<\/h1>/);
+for (const path of ['/about', '/guide', '/odds', '/privacy']) assert.ok(home.includes(`href="${path}"`));
+assert.ok(home.includes('src="/assets/guides/cases.jpg"'));
 const notice = index.slice(index.indexOf('id="riskNotice"'), index.indexOf('<!-- HEADER -->'));
 for (const id of guideIds) assert.ok(notice.includes(`href="https://potuzhnodrop.com/${id}"`));
 assert.ok(notice.includes('id="riskConsent"') && notice.includes('disabled onclick="acceptRiskNotice()"'));

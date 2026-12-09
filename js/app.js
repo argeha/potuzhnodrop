@@ -11,6 +11,7 @@ const STORAGE = {
   music: 'potuzhno_v79_music',
   musicTrack: 'potuzhno_v79_music_track',
   haptics: 'potuzhno_v7_haptics',
+  upgradeAnimation: 'potuzhno_upgrade_animation',
   game: 'potuzhno_v6_game',
   account: 'potuzhno_v6_account',
   topup: 'potuzhno_v5_topup',
@@ -29,7 +30,7 @@ const STORAGE = {
   adminGameRefresh: 'potuzhno_v6_admin_game_refresh'
 };
 
-const PAGES = ['hub', 'upgrader', 'case', 'casebattle', 'battle', 'royale', 'contract', 'tasks', 'profile', 'stats', 'about'];
+const PAGES = ['hub', 'upgrader', 'case', 'casebattle', 'battle', 'royale', 'rocket', 'contract', 'tasks', 'profile', 'stats', 'about'];
 const SITE_SEARCH_TITLE = 'Потужно Дроп (Potuzhno Drop) — симулятор кейсів CS2';
 const RUNTIME_PAGE_FEATURES = Object.freeze({
   upgrader: 'upgrader',
@@ -62,6 +63,7 @@ let runtimeContent = DEFAULT_RUNTIME_CONTENT;
 let runtimeContentLoaded = false;
 
 let currentPage = null;
+let gameInitialized = false;
 // Hidden pages keep their latest data, not a rebuilt DOM after every sync.
 // A Set coalesces repeated requests until the player actually opens the page.
 const deferredPageRenders = new Map();
@@ -120,10 +122,21 @@ function showPage(id) {
   document.getElementById('mobileMenu')?.classList.add('hidden');
   document.getElementById('menuToggle')?.setAttribute('aria-expanded', 'false');
   if (id === 'case') recordStarterTaskVisit('catalogViews');
-  window.scrollTo({ top: 0, behavior: 'smooth' });
+  requestAnimationFrame(() => {
+    if (currentPage === id && window.scrollY > 0) {
+      window.scrollTo({ top: 0, behavior: prefersLightweightMotion() ? 'instant' : 'smooth' });
+    }
+  });
 
   if (id === 'hub') renderCommandHub();
-  if (id === 'upgrader' && !isRolling) recalculateUpgrade();
+  if (id === 'upgrader' && !isRolling) {
+    if (!canvasCtx) {
+      initCanvas();
+      try { setUpgradeAnimationMode(localStorage.getItem(STORAGE.upgradeAnimation), { restore: true }); } catch {}
+      renderMultiSlots();
+    }
+    recalculateUpgrade();
+  }
   if (id === 'case') {
     updateFreeCaseBtn();
     renderCaseCatalog();
@@ -131,13 +144,14 @@ function showPage(id) {
   if (id === 'tasks') renderGameHub();
   if (id === 'contract') void prepareContractPage();
   if (id === 'profile') {
+    renderProfileTabs();
     renderProfileProgress();
     renderProfileInventory();
-    renderProfileTabs();
     updateAccountUI();
   }
   if (id === 'stats') renderStatsPage();
   if (id === 'casebattle') window.PotuzhnoCaseBattle?.open();
+  window.PotuzhnoRocket?.setVisible(id === 'rocket');
   if (id === 'battle') {
     resetCoinVisual();
     renderBattleRoom();
@@ -155,6 +169,10 @@ function showPage(id) {
 }
 
 window.addEventListener('hashchange', () => {
+  if (!gameInitialized) {
+    if (PAGES.includes(location.hash.slice(1))) enterGame();
+    return;
+  }
   const h = location.hash.replace('#', '') || 'hub';
   if (PAGES.includes(h) && h !== currentPage) showPage(h);
 });
@@ -186,6 +204,7 @@ function setProfileTab(tab) {
   const next = PROFILE_SECTION_TABS.includes(tab) ? tab : 'collection';
   try { localStorage.setItem(STORAGE.profileTab, next); } catch {}
   renderProfileTabs();
+  if (next === 'collection' && currentPage === 'profile') renderProfileInventory();
   if (next === 'bonuses') window.PotuzhnoPartners?.refresh(true);
 }
 
@@ -197,12 +216,8 @@ function openInventoryPage() {
   setProfileTab('collection');
   recordStarterTaskVisit('inventoryViews');
   if (currentPage !== 'profile') showPage('profile');
-  else {
-    renderProfileInventory();
-    renderProfileTabs();
-  }
   requestAnimationFrame(() => {
-    document.getElementById('profileInventoryPanel')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    document.getElementById('profileInventoryPanel')?.scrollIntoView({ behavior: prefersLightweightMotion() ? 'instant' : 'smooth', block: 'start' });
   });
 }
 
@@ -694,13 +709,34 @@ function marketPriceForWear(skin, wear) {
   return verifiedMarketPriceForWear(skin, wear);
 }
 
+let inventoryCatalogIndex;
+function getInventoryCatalogIndex() {
+  if (inventoryCatalogIndex?.source === CS2_SKINS) return inventoryCatalogIndex;
+  const ids = new Map(), names = new Map();
+  for (const skin of CS2_SKINS) {
+    const id = String(skin?.id || '');
+    if (id && !ids.has(id)) ids.set(id, skin);
+    if (!skin?.name) continue;
+    let group = names.get(skin.name);
+    if (!group) {
+      group = { first: skin, count: 0, phases: new Map() };
+      names.set(skin.name, group);
+    }
+    group.count++;
+    if (!group.phases.has(skin.phase)) group.phases.set(skin.phase, skin);
+  }
+  inventoryCatalogIndex = { source: CS2_SKINS, ids, names };
+  return inventoryCatalogIndex;
+}
+
 function stableCatalogSourceForItem(item) {
   const sourceSkinId = cleanText(item?.sourceSkinId || item?.id, 128);
   const name = cleanText(item?.name, 160);
-  const exactSkin = CS2_SKINS.find(candidate => sourceSkinId && String(candidate?.id || '') === sourceSkinId);
-  const catalogSkin = exactSkin
-    || CS2_SKINS.find(candidate => name && candidate?.name === name && (!item?.phase || candidate.phase === item.phase));
-  const knownFinish = Boolean(exactSkin || item?.phase || CS2_SKINS.filter(candidate => candidate?.name === name).length === 1);
+  const { ids, names } = getInventoryCatalogIndex();
+  const group = names.get(name);
+  const exactSkin = ids.get(sourceSkinId);
+  const catalogSkin = exactSkin || (item?.phase ? group?.phases.get(item.phase) : group?.first);
+  const knownFinish = Boolean(exactSkin || item?.phase || group?.count === 1);
   return catalogSkin
     ? {
       ...item,
@@ -1251,32 +1287,40 @@ function createCaseSVG(theme) {
 }
 
 const CASE_ARTWORK = Object.freeze({
-  icewire_cache:    '/assets/cases/icewire-cache-v2.png',
-  halloween_night:  '/assets/cases/halloween-night-v1.png',
-  dragon_lair:      '/assets/cases/dragon-lair-v3.png',
-  covert_ops:       '/assets/cases/covert-ops-v3.png',
-  beast_mode:       '/assets/cases/beast-mode-v3.png',
-  butterfly_fever:  '/assets/cases/butterfly-fever-v3.png',
-  karambit_rush:    '/assets/cases/karambit-rush-v3.png',
-  knife_club:       '/assets/cases/knife-club-v3.png',
-  sport_gloves:     '/assets/cases/sport-gloves-v3.png',
-  moto_special:     '/assets/cases/moto-special-v3.png',
-  awp_king:         '/assets/cases/awp-king-v3.png',
-  ak47_master:      '/assets/cases/ak47-master-v3.png',
-  m4_storm:         '/assets/cases/m4-storm-v3.png',
-  budget_covert:    '/assets/cases/budget-covert-v3.png',
-  lucky_strike:     '/assets/cases/lucky-strike-v3.png',
-  farm_rush:        '/assets/cases/farm-rush-v3.png'
+  icewire_cache:    '/assets/cases/icewire-cache-v2.webp',
+  halloween_night:  '/assets/cases/halloween-night-v1.webp',
+  dragon_lair:      '/assets/cases/dragon-lair-v3.webp',
+  covert_ops:       '/assets/cases/covert-ops-v3.webp',
+  beast_mode:       '/assets/cases/beast-mode-v3.webp',
+  butterfly_fever:  '/assets/cases/butterfly-fever-v3.webp',
+  karambit_rush:    '/assets/cases/karambit-rush-v3.webp',
+  knife_club:       '/assets/cases/knife-club-v3.webp',
+  sport_gloves:     '/assets/cases/sport-gloves-v3.webp',
+  moto_special:     '/assets/cases/moto-special-v3.webp',
+  awp_king:         '/assets/cases/awp-king-v3.webp',
+  ak47_master:      '/assets/cases/ak47-master-v3.webp',
+  m4_storm:         '/assets/cases/m4-storm-v3.webp',
+  budget_covert:    '/assets/cases/budget-covert-v3.webp',
+  lucky_strike:     '/assets/cases/lucky-strike-v3.webp',
+  farm_rush:        '/assets/cases/farm-rush-v3.webp'
 });
 
 function createCaseArtwork(caseId, caseName, theme, customArtwork = '') {
   const artwork = customArtwork || CASE_ARTWORK[caseId];
   if (!artwork) return createCaseSVG(theme || 'gold');
-  return `<img src="${artwork}" alt="${escapeHtml(caseName)}" class="case-art" loading="lazy" onerror="handleCaseArtworkError(this, '${escapeHtml(theme || 'gold')}')">`;
+  const preview = customArtwork ? artwork : artwork.replace('/assets/cases/', '/assets/cases/card/');
+  const fullSizeFallback = customArtwork ? '' : ` data-case-artwork-full="${escapeHtml(artwork)}"`;
+  return `<img src="${escapeHtml(preview)}"${fullSizeFallback} alt="${escapeHtml(caseName)}" class="case-art" loading="lazy" decoding="async" onerror="handleCaseArtworkError(this, '${escapeHtml(theme || 'gold')}')">`;
 }
 
 function handleCaseArtworkError(image, theme = 'gold') {
   if (!image || image.dataset.caseFallbackApplied === '1') return;
+  if (image.dataset.caseArtworkFull) {
+    const fullSize = image.dataset.caseArtworkFull;
+    delete image.dataset.caseArtworkFull;
+    image.src = fullSize;
+    return;
+  }
   image.dataset.caseFallbackApplied = '1';
   const template = document.createElement('template');
   template.innerHTML = createCaseSVG(theme);
@@ -2101,6 +2145,8 @@ function setSteamImportRecord(steamId, record) {
 }
 
 const CURRENCY_TOKEN = 'PC';
+const integerCreditFormat = new Intl.NumberFormat('en-US', { maximumFractionDigits: 2 });
+const decimalCreditFormat = new Intl.NumberFormat('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
 function getCurrencyToken() {
   const season = getActiveSeason();
@@ -2109,10 +2155,7 @@ function getCurrencyToken() {
 
 function formatCreditValue(v) {
   const value = Math.max(0, roundPc(v));
-  return value.toLocaleString('en-US', {
-    minimumFractionDigits: Number.isInteger(value) ? 0 : 2,
-    maximumFractionDigits: 2
-  });
+  return (Number.isInteger(value) ? integerCreditFormat : decimalCreditFormat).format(value);
 }
 
 function formatCredits(v) {
@@ -2410,11 +2453,19 @@ function getDateKeyWithOffset(offset) {
   return new Date(date.getTime() - timezoneOffset).toISOString().slice(0, 10);
 }
 
+const eventDateCache = new Map();
 function getDateKeyInTimeZone(timeZone) {
   try {
-    const parts = new Intl.DateTimeFormat('en-CA', { timeZone, year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(new Date());
+    const now = Date.now();
+    const second = Math.floor(now / 1000);
+    const cached = eventDateCache.get(timeZone);
+    if (cached?.second === second) return cached.date;
+    const formatter = cached?.formatter || new Intl.DateTimeFormat('en-CA', { timeZone, year: 'numeric', month: '2-digit', day: '2-digit' });
+    const parts = formatter.formatToParts(now);
     const values = Object.fromEntries(parts.filter(part => part.type !== 'literal').map(part => [part.type, part.value]));
-    return `${values.year}-${values.month}-${values.day}`;
+    const date = `${values.year}-${values.month}-${values.day}`;
+    eventDateCache.set(timeZone, { formatter, second, date });
+    return date;
   } catch {
     return getTodayKey();
   }
@@ -2451,7 +2502,7 @@ function getActiveSeason() {
 function getPageDisplayTitle(id) {
   const standard = {
     hub: 'Ігровий центр', upgrader: 'Апгрейд', case: 'Кейси', casebattle: 'Case Battle', battle: 'Бій', royale: 'Battle Royale',
-    contract: 'Контракт', tasks: 'Завдання', profile: 'Профіль', stats: 'Статистика', about: 'Про гру'
+    rocket: 'Ракетка', contract: 'Контракт', tasks: 'Завдання', profile: 'Профіль', stats: 'Статистика', about: 'Про гру'
   };
   const season = getActiveSeason();
   return season ? (season.copy[id]?.title || standard[id] || 'Гра') : (standard[id] || 'Гра');
@@ -4069,20 +4120,18 @@ function battlePassRewardCopy(reward) {
   return { icon: 'fa-coins', title: `+${formatCredits(reward?.amount || 0)}`, value: 'Potuzhno Coin' };
 }
 
+let renderedBattlePassMarkup = '';
+
 function renderBattlePass() {
   const root = document.getElementById('battlePass');
-  if (!root || !gameState) return;
+  if (!root || !gameState || deferHiddenPageRender(root, renderBattlePass)) return;
   if (!isRuntimeFeatureEnabled('battlePass')) {
     root.replaceChildren();
+    renderedBattlePassMarkup = '';
     root.classList.add('hidden');
     return;
   }
   root.classList.remove('hidden');
-  const oldViewport = root.querySelector('.bp-track-viewport');
-  const scrollPosition = oldViewport ? { left: oldViewport.scrollLeft, top: oldViewport.scrollTop, x: window.scrollX, y: window.scrollY } : null;
-  const focused = root.contains(document.activeElement) ? document.activeElement : null;
-  const focusCell = focused?.dataset?.bpCell;
-  const focusId = focused?.id;
   const progress = getBattlePassProgress();
   const { pass, unlocked, currentTier, inTier } = progress;
   const runtimePass = getRuntimeBattlePass();
@@ -4118,7 +4167,7 @@ function renderBattlePass() {
     </button>`;
   };
   const tierNumbers = BATTLE_PASS_REWARDS.map(entry => `<span class="bp-tier-number ${entry.tier === currentTier ? 'is-current' : entry.tier <= unlocked ? 'is-open' : ''}">${entry.tier}</span>`).join('');
-  root.innerHTML = `<article class="battle-pass-card ${battlePassExpanded ? 'is-expanded' : 'is-compact'}" aria-label="Бойовий пропуск ${escapeHtml(runtimePass.title)}">
+  const markup = `<article class="battle-pass-card ${battlePassExpanded ? 'is-expanded' : 'is-compact'}" aria-label="Бойовий пропуск ${escapeHtml(runtimePass.title)}">
     <div class="battle-pass-hero">
       <div class="bp-coin-mark"><i class="fa-solid fa-coins"></i><b>PC</b></div>
       <div class="bp-hero-copy"><p>${escapeHtml(BATTLE_PASS_SEASON.name)} · БЕЗ РЕАЛЬНИХ ОПЛАТ</p><h2>${escapeHtml(runtimePass.title)}</h2><span>${escapeHtml(runtimePass.subtitle)}</span><button type="button" class="bp-expand-btn" data-bp-toggle><i class="fa-solid fa-layer-group"></i>${battlePassExpanded ? 'Сховати нагороди' : 'Показати 30 рівнів'}</button></div>
@@ -4133,6 +4182,14 @@ function renderBattlePass() {
     </div></div>
   </article>`;
 
+  const oldViewport = root.querySelector('.bp-track-viewport');
+  if (oldViewport && markup === renderedBattlePassMarkup) return;
+  const scrollPosition = oldViewport ? { left: oldViewport.scrollLeft, top: oldViewport.scrollTop, x: window.scrollX, y: window.scrollY } : null;
+  const focused = root.contains(document.activeElement) ? document.activeElement : null;
+  const focusCell = focused?.dataset?.bpCell;
+  const focusId = focused?.id;
+  root.innerHTML = markup;
+  renderedBattlePassMarkup = markup;
   root.querySelector('#battlePassBuyBtn')?.addEventListener('click', buyBattlePass);
   root.querySelector('[data-bp-toggle]')?.addEventListener('click', () => {
     battlePassExpanded = !battlePassExpanded;
@@ -4357,7 +4414,7 @@ function renderPerformancePanel() {
 function updateAccountUI() {
   window.PotuzhnoPartners?.onProfile();
   renderSteamAccountPanel();
-  renderPerformancePanel();
+  if (document.getElementById('accountModal')?.classList.contains('flex')) renderPerformancePanel();
   const n = document.getElementById('profileName');
   if (n) n.textContent = getPlayerDisplayName();
   const headerName = document.getElementById('headerSteamName');
@@ -6231,12 +6288,43 @@ function createCaseDropItems(winners, rolls, isFree = false) {
 
 const CANVAS_SIZE = 260;
 let canvasCtx = null;
-const upgradeCanvasFrame = { chancePercent: 0, pointerAngle: 0 };
+let upgradeAnimationMode = 'classic';
+const UPGRADE_ANIMATION_LABELS = { classic: 'Класика', wheel: 'Колесо', fill: 'Заповнення' };
+const upgradeCanvasFrame = { chancePercent: 0, pointerAngle: 0, outcome: null };
+
+function prefersReducedUpgradeMotion() {
+  if (lightweightMotionQuery === undefined) {
+    lightweightMotionQuery = window.matchMedia?.('(prefers-reduced-motion: reduce)') || null;
+  }
+  return window.PotuzhnoAccessibility?.reduceMotion?.() || lightweightMotionQuery?.matches;
+}
+
+function setUpgradeAnimationMode(mode, { restore = false } = {}) {
+  if (isRolling || !Object.hasOwn(UPGRADE_ANIMATION_LABELS, mode)) return;
+  const deck = document.getElementById('upgradeAnimationDeck');
+  if (!deck || mode === upgradeAnimationMode) return;
+  upgradeAnimationMode = mode;
+  deck.dataset.animationMode = mode;
+  deck.querySelectorAll('[data-upgrade-animation]').forEach(button => {
+    button.setAttribute('aria-pressed', String(button.dataset.upgradeAnimation === mode));
+  });
+  if (restore) return;
+  if (mode === 'fill') renderCanvas(upgradeCanvasFrame.chancePercent, upgradeCanvasFrame.pointerAngle, upgradeCanvasFrame.outcome);
+  else recalculateUpgrade();
+  try { localStorage.setItem(STORAGE.upgradeAnimation, mode); } catch {}
+
+  const flash = document.getElementById('upgradeAnimationFlash');
+  if (!flash) return;
+  flash.getAnimations?.().forEach(animation => animation.cancel());
+  if (mode !== 'fill' || prefersLightweightMotion() || prefersReducedUpgradeMotion()) return;
+  flash.textContent = UPGRADE_ANIMATION_LABELS[mode];
+  flash.animate?.([{ opacity: 0 }, { opacity: 1, offset: .19 }, { opacity: 1, offset: .62 }, { opacity: 0 }], 580);
+}
 
 function refreshPerformanceCanvases() {
   if (canvasCtx) {
     initCanvas();
-    renderCanvas(upgradeCanvasFrame.chancePercent, upgradeCanvasFrame.pointerAngle);
+    renderCanvas(upgradeCanvasFrame.chancePercent, upgradeCanvasFrame.pointerAngle, upgradeCanvasFrame.outcome);
   }
   if (royaleWheelCtx) {
     initRoyaleCanvas();
@@ -6256,17 +6344,21 @@ function initCanvas() {
   canvasCtx?.setTransform(dpr, 0, 0, dpr, 0, 0);
 }
 
-function renderCanvas(chancePercent, pointerAngle = 0) {
+function renderCanvas(chancePercent, pointerAngle = 0, outcome = null) {
   if (!canvasCtx) return;
   upgradeCanvasFrame.chancePercent = chancePercent;
   upgradeCanvasFrame.pointerAngle = pointerAngle;
-  const lightweight = prefersLightweightMotion();
+  upgradeCanvasFrame.outcome = outcome;
   const ctx = canvasCtx, size = CANVAS_SIZE, cx = size / 2, cy = size / 2;
+  ctx.clearRect(0, 0, size, size);
+  if (upgradeAnimationMode !== 'classic') {
+    renderAlternateUpgradeDial(ctx, cx, cy, chancePercent, pointerAngle, outcome);
+    return;
+  }
+  const lightweight = prefersLightweightMotion();
   const outerR = size / 2 - 4;   // tick ring
   const arcR   = size / 2 - 18;  // main coloured arc
   const innerR = size / 2 - 34;  // inner dark ring
-
-  ctx.clearRect(0, 0, size, size);
 
   // ── Outer dark ring ──────────────────────────────────────────────────────
   ctx.beginPath();
@@ -6305,7 +6397,7 @@ function renderCanvas(chancePercent, pointerAngle = 0) {
     // Arc always drawn starting from top (-Math.PI/2) clockwise matching the rotation
     ctx.arc(cx, cy, arcR, st, st + sweep);
     ctx.lineWidth = 22;
-    ctx.lineCap = sweepFrac >= 0.98 ? 'butt' : 'round';
+    ctx.lineCap = 'butt';
     ctx.strokeStyle = '#fbbf24';
     if (!lightweight) {
       const g = ctx.createLinearGradient(0, 0, size, size);
@@ -6368,6 +6460,59 @@ function renderCanvas(chancePercent, pointerAngle = 0) {
     ctx.stroke();
     ctx.restore();
   }
+}
+
+function renderAlternateUpgradeDial(ctx, cx, cy, chance, rollAngle, outcome) {
+  const fullTurn = Math.PI * 2;
+  const top = -Math.PI / 2;
+  const wheel = upgradeAnimationMode === 'wheel';
+  const accent = wheel ? '#c8ed79' : '#6ce7e2';
+  const resultColor = outcome === 'win' ? '#83e9ae' : outcome === 'loss' ? '#ffa4a9' : accent;
+  const chanceAngle = fullTurn * chance / 100;
+  const rotation = wheel ? -rollAngle : 0;
+
+  function ring(radius, width, color, start = top, sweep = fullTurn) {
+    if (sweep <= 0) return;
+    ctx.beginPath();
+    ctx.arc(cx, cy, radius, start, start + sweep);
+    ctx.lineWidth = width;
+    ctx.strokeStyle = color;
+    ctx.stroke();
+  }
+
+  function mark(angle, inner, outer, color, width) {
+    ctx.beginPath();
+    ctx.moveTo(cx + Math.cos(angle) * inner, cy + Math.sin(angle) * inner);
+    ctx.lineTo(cx + Math.cos(angle) * outer, cy + Math.sin(angle) * outer);
+    ctx.lineWidth = width;
+    ctx.strokeStyle = color;
+    ctx.stroke();
+  }
+
+  ring(124, 2, '#36465e');
+  if (wheel) {
+    ring(96, 36, outcome === 'loss' ? '#5c3646' : '#263448');
+    ring(96, 36, outcome === 'win' ? resultColor : '#88ad52', top + rotation, chanceAngle);
+    for (let index = 0; index < 20; index++) {
+      mark(top + rotation + index * fullTurn / 20, 79, 113, '#0d1522', index % 5 === 0 ? 2.5 : 1);
+    }
+    ctx.beginPath();
+    ctx.moveTo(cx - 9, cy - 122);
+    ctx.lineTo(cx + 9, cy - 122);
+    ctx.lineTo(cx, cy - 104);
+    ctx.closePath();
+    ctx.fillStyle = resultColor;
+    ctx.fill();
+  } else {
+    const winStart = top + fullTurn * (1 - chance / 100);
+    ring(104, 21, '#253448');
+    ring(104, 21, '#285b62', winStart, chanceAngle);
+    ring(104, 21, resultColor, top, rollAngle);
+    mark(top, 94, 116, '#c3d3e3', 2);
+    if (chance > 0) mark(winStart, 89, 120, '#d7ffff', 3);
+    if (outcome) mark(top + rollAngle, 90, 118, resultColor, 4);
+  }
+  ring(72, 2, !wheel && outcome ? resultColor : '#334258');
 }
 
 function saveState({ skipCloudAutoSync = false, skipSteamAutoSync = false, urgentSteamAutoSync = false } = {}) {
@@ -6629,7 +6774,7 @@ function updateBalanceUI() {
     if (profileBalance) profileBalance.textContent = formatCredits(currentUser.balance);
     const upgraderBalance = document.getElementById('upgraderBalance');
     if (upgraderBalance) upgraderBalance.textContent = formatCredits(currentUser.balance);
-    if (currentPage === 'case') renderCaseCatalog();
+    if (currentPage === 'case') updateCaseCatalogAvailability();
   }
 }
 
@@ -6688,9 +6833,8 @@ function getOwnedSkinNames() {
   return new Set(userInventory.map(it => normalizeSkinName(it?.name)));
 }
 
-function getCollectionProgress(collection) {
+function getCollectionProgress(collection, owned = getOwnedSkinNames()) {
   const total = collection.items.length;
-  const owned = getOwnedSkinNames();
   let count = 0;
   for (const name of collection.items) {
     if (owned.has(normalizeSkinName(name))) count++;
@@ -6726,18 +6870,32 @@ function renderProfileProgress() {
   renderSignalForgeProfile();
 }
 
+const renderedTaskCards = new WeakMap();
+
+function renderTaskCards(root, cards) {
+  const previous = renderedTaskCards.get(root);
+  if (previous?.length === cards.length && root.children.length === cards.length) {
+    cards.forEach((markup, index) => {
+      if (markup !== previous[index]) root.children[index].outerHTML = markup;
+    });
+  } else {
+    root.innerHTML = cards.join('');
+  }
+  renderedTaskCards.set(root, cards);
+}
+
 function renderDailyTasks() {
   if (!gameState) return;
   ensureDailyState();
   const h = document.getElementById('dailyTasks');
-  if (!h) return;
+  if (!h || deferHiddenPageRender(h, renderDailyTasks)) return;
   if (!isRuntimeFeatureEnabled('tasks')) {
     h.replaceChildren();
     return;
   }
   const tasks = getDailyTasks();
   const doneCount = tasks.filter(t => gameState.daily.claimed.includes(t.id)).length;
-  h.innerHTML = tasks.map(t => {
+  const cards = tasks.map(t => {
     const raw = Number(t.value(gameState.daily)) || 0;
     const prog = Math.min(t.goal, Math.max(0, raw));
     const done = prog >= t.goal;
@@ -6761,12 +6919,10 @@ function renderDailyTasks() {
         <span class="shrink-0 text-right text-[10px] font-bold text-gray-400">${progLabel} / ${goalLabel}</span>
       </div>
     </div>`;
-  }).join('');
+  });
 
-  const summary = document.createElement('div');
-  summary.className = 'col-span-full mt-2 flex items-center justify-between rounded-xl border border-amber-500/25 bg-amber-500/5 p-3 text-xs';
-  summary.innerHTML = `<span class="font-bold text-amber-200"><i class="fa-solid fa-list-check mr-1"></i>Виконано ${doneCount} / ${tasks.length}</span><span class="text-gray-400">Скидання о 00:00</span>`;
-  h.appendChild(summary);
+  cards.push(`<div class="col-span-full mt-2 flex items-center justify-between rounded-xl border border-amber-500/25 bg-amber-500/5 p-3 text-xs"><span class="font-bold text-amber-200"><i class="fa-solid fa-list-check mr-1"></i>Виконано ${doneCount} / ${tasks.length}</span><span class="text-gray-400">Скидання о 00:00</span></div>`);
+  renderTaskCards(h, cards);
 }
 
 function getClaimableTaskRewardsCount() {
@@ -6820,7 +6976,7 @@ function renderWeeklyTasks() {
   if (!gameState) return;
   ensureWeeklyState();
   const h = document.getElementById('weeklyTasks');
-  if (!h) return;
+  if (!h || deferHiddenPageRender(h, renderWeeklyTasks)) return;
   if (!isRuntimeFeatureEnabled('tasks')) {
     h.replaceChildren();
     return;
@@ -6833,7 +6989,7 @@ function renderWeeklyTasks() {
 
   const tasks = getWeeklyTasks();
   const doneCount = tasks.filter(t => gameState.weekly.claimed.includes(t.id)).length;
-  h.innerHTML = tasks.map(t => {
+  const cards = tasks.map(t => {
     const raw = Number(t.value(gameState.weekly)) || 0;
     const prog = Math.min(t.goal, Math.max(0, raw));
     const done = prog >= t.goal;
@@ -6857,12 +7013,10 @@ function renderWeeklyTasks() {
         <span class="shrink-0 text-right text-[10px] font-bold text-gray-400">${progLabel} / ${goalLabel}</span>
       </div>
     </div>`;
-  }).join('');
+  });
 
-  const summary = document.createElement('div');
-  summary.className = 'col-span-full mt-2 flex items-center justify-between rounded-xl border border-violet-500/25 bg-violet-500/5 p-3 text-xs';
-  summary.innerHTML = `<span class="font-bold text-violet-200"><i class="fa-solid fa-calendar-week mr-1"></i>Виконано ${doneCount} / ${tasks.length}</span><span class="text-gray-400">Скидання в понеділок</span>`;
-  h.appendChild(summary);
+  cards.push(`<div class="col-span-full mt-2 flex items-center justify-between rounded-xl border border-violet-500/25 bg-violet-500/5 p-3 text-xs"><span class="font-bold text-violet-200"><i class="fa-solid fa-calendar-week mr-1"></i>Виконано ${doneCount} / ${tasks.length}</span><span class="text-gray-400">Скидання в понеділок</span></div>`);
+  renderTaskCards(h, cards);
 }
 
 function claimWeeklyTask(id) {
@@ -6888,7 +7042,7 @@ function claimWeeklyTask(id) {
 function renderAchievements() {
   if (!gameState) return;
   const h = document.getElementById('achievementsGrid');
-  if (!h) return;
+  if (!h || deferHiddenPageRender(h, renderAchievements)) return;
   const unlocked = ACHIEVEMENT_DEFINITIONS.filter(a => gameState.achievements[a.id]).length;
   const ac = document.getElementById('achievementCount');
   if (ac) ac.textContent = `${unlocked} / ${ACHIEVEMENT_DEFINITIONS.length}`;
@@ -6912,7 +7066,7 @@ function renderAchievements() {
 function renderCollections() {
   if (!gameState) return;
   const h = document.getElementById('collectionsGrid');
-  if (!h) return;
+  if (!h || deferHiddenPageRender(h, renderCollections)) return;
   const completed = COLLECTION_DEFINITIONS.filter(c => getCollectionProgress(c).complete).length;
   const cc = document.getElementById('collectionCount');
   if (cc) cc.textContent = `${completed} / ${COLLECTION_DEFINITIONS.length}`;
@@ -6926,7 +7080,7 @@ function renderCollections() {
       const have = owned.has(norm);
       const catalogItem = CS2_SKINS.find(s => normalizeSkinName(s.name) === norm);
       return `<div class="coll-mini-item ${have ? 'owned' : 'locked'}" title="${escapeHtml(name)}">
-        ${catalogItem?.img ? `<img src="${escapeHtml(getSkinImageSrc(catalogItem))}" alt="" onerror="useImageFallback(this)">` : ''}
+        ${catalogItem?.img ? `<img src="${escapeHtml(getSkinImageSrc(catalogItem))}" alt="" loading="lazy" decoding="async" onerror="useImageFallback(this)">` : ''}
       </div>`;
     }).join('');
 
@@ -7580,6 +7734,7 @@ async function shareLegendDossier() {
 }
 
 function renderProfileSocial() {
+  if (deferHiddenPageRender(document.getElementById('profileRankBadge'), renderProfileSocial)) return;
   renderLegendProfile();
   const rank = getPlayerRank();
   const rankBadge = document.getElementById('profileRankBadge');
@@ -7691,13 +7846,14 @@ function renderNewcomerGuide() {
 }
 
 function renderCommandHub() {
-  if (!gameState) return;
+  if (!gameState || deferHiddenPageRender(document.getElementById('hubGreeting'), renderCommandHub)) return;
   ensureDailyState();
   const tasksEnabled = isRuntimeFeatureEnabled('tasks');
   const level = getPlayerLevel();
   const progress = getLevelProgress();
   const name = cleanText(account?.nick || currentUser?.name || 'Гравець', 28) || 'Гравець';
-  const collectionValue = userInventory.reduce((sum, item) => sum + verifiedInventoryMarketPrice(item), 0);
+  const pricedInventory = userInventory.map(item => ({ item, price: verifiedInventoryMarketPrice(item) }));
+  const collectionValue = pricedInventory.reduce((sum, entry) => sum + entry.price, 0);
   const taskList = tasksEnabled ? getDailyTasks() : [];
   const claimed = new Set(gameState.daily?.claimed || []);
   const openTasks = taskList.map(task => {
@@ -7707,7 +7863,12 @@ function renderCommandHub() {
   }).filter(entry => !entry.claimed).sort((left, right) => Number(right.done) - Number(left.done) || right.percent - left.percent).slice(0, 3);
   const pendingClaims = openTasks.filter(entry => entry.done).length;
   const duplicateCount = [...getInventoryDuplicateCounts().values()].reduce((sum, count) => sum + Math.max(0, count - 1), 0);
-  const completedCollections = COLLECTION_DEFINITIONS.filter(collection => getCollectionProgress(collection).complete).length;
+  const ownedSkins = getOwnedSkinNames();
+  const collectionProgress = COLLECTION_DEFINITIONS.map(definition => ({
+    definition,
+    state: getCollectionProgress(definition, ownedSkins),
+  }));
+  const completedCollections = collectionProgress.filter(({ state }) => state.complete).length;
 
   const greeting = document.getElementById('hubGreeting');
   if (greeting) greeting.textContent = pendingClaims
@@ -7749,13 +7910,12 @@ function renderCommandHub() {
 
   const collection = document.getElementById('hubCollectionPreview');
   if (collection) {
-    const highlights = [...userInventory].sort((left, right) => verifiedInventoryMarketPrice(right) - verifiedInventoryMarketPrice(left)).slice(0, 3);
-    const collectionRows = COLLECTION_DEFINITIONS.map(definition => {
-      const state = getCollectionProgress(definition);
+    const highlights = pricedInventory.sort((left, right) => right.price - left.price).slice(0, 3);
+    const collectionRows = collectionProgress.map(({ definition, state }) => {
       const percent = state.total ? Math.round((state.count / state.total) * 100) : 0;
       return `<div class="command-hub-collection-progress"><span>${escapeHtml(definition.title)}</span><strong>${state.count}/${state.total}</strong><i><b style="width:${percent}%"></b></i></div>`;
     }).join('');
-    collection.innerHTML = `<div class="command-hub-showcase">${highlights.length ? highlights.map(item => `<button type="button" data-hub-skin="${escapeHtml(String(item.id))}" title="Деталі: ${escapeHtml(item.name)}"><img src="${escapeHtml(getSkinImageSrc(item))}" alt="${escapeHtml(item.name)}" loading="lazy" onerror="handleSkinImageError(this)"><span>${escapeHtml(item.name)}</span><small>${formatCredits(verifiedInventoryMarketPrice(item))}</small></button>`).join('') : '<div class="command-hub-empty"><i class="fa-solid fa-box-open"></i><strong>Інвентар ще порожній</strong><span>Перший предмет з’явиться тут.</span></div>'}</div><div class="command-hub-collection-summary"><span>Завершено колекцій</span><strong>${completedCollections} / ${COLLECTION_DEFINITIONS.length}</strong></div><div class="command-hub-collection-list">${collectionRows}</div>`;
+    collection.innerHTML = `<div class="command-hub-showcase">${highlights.length ? highlights.map(({ item, price }) => `<button type="button" data-hub-skin="${escapeHtml(String(item.id))}" title="Деталі: ${escapeHtml(item.name)}"><img src="${escapeHtml(getSkinImageSrc(item))}" alt="${escapeHtml(item.name)}" loading="lazy" onerror="handleSkinImageError(this)"><span>${escapeHtml(item.name)}</span><small>${formatCredits(price)}</small></button>`).join('') : '<div class="command-hub-empty"><i class="fa-solid fa-box-open"></i><strong>Інвентар ще порожній</strong><span>Перший предмет з’явиться тут.</span></div>'}</div><div class="command-hub-collection-summary"><span>Завершено колекцій</span><strong>${completedCollections} / ${COLLECTION_DEFINITIONS.length}</strong></div><div class="command-hub-collection-list">${collectionRows}</div>`;
     collection.querySelectorAll('[data-hub-skin]').forEach(button => button.addEventListener('click', () => showItemDetail(button.dataset.hubSkin)));
   }
   renderRuntimePromos();
@@ -7999,7 +8159,7 @@ function getRecentRoundLedger(rounds = gameState?.rounds) {
 }
 
 function renderStatsPage() {
-  if (!gameState) return;
+  if (!gameState || deferHiddenPageRender(document.getElementById('statsOverviewGrid'), renderStatsPage)) return;
   const stats = gameState.stats || {};
   const allTime = gameState.allTime || createDefaultAllTime();
   const rounds = (Array.isArray(gameState.rounds) ? gameState.rounds : []).filter(round => getRoundMode(round) === 'upgrade').slice(0, 12);
@@ -8107,7 +8267,6 @@ function renderGameHub() {
   renderStatsPage();
   applyTheme();
   updateAccountUI();
-  updateThemeMenuState();
 }
 
 function checkAchievements() {
@@ -8381,7 +8540,7 @@ function getCaseReelAudio() {
 
 function primeCaseReelSound() {
   const audio = getCaseReelAudio();
-  if (audio && audio.readyState === 0) audio.load();
+  if (audio?.networkState === 0) audio.load();
   return audio;
 }
 
@@ -8389,26 +8548,6 @@ function getCaseReelSoundDuration() {
   if (!soundEnabled) return 0;
   const duration = Number(primeCaseReelSound()?.duration);
   return Number.isFinite(duration) && duration >= 1 ? Math.round(duration * 1_000) : 0;
-}
-
-function waitForCaseReelSoundDuration(timeoutMs = 800) {
-  if (!soundEnabled) return Promise.resolve(0);
-  const known = getCaseReelSoundDuration();
-  if (known) return Promise.resolve(known);
-  const audio = primeCaseReelSound();
-  if (!audio) return Promise.resolve(0);
-  return new Promise(resolve => {
-    let timer = null;
-    const finish = () => {
-      audio.removeEventListener('loadedmetadata', finish);
-      audio.removeEventListener('durationchange', finish);
-      if (timer) clearTimeout(timer);
-      resolve(getCaseReelSoundDuration());
-    };
-    audio.addEventListener('loadedmetadata', finish, { once: true });
-    audio.addEventListener('durationchange', finish, { once: true });
-    timer = window.setTimeout(finish, timeoutMs);
-  });
 }
 
 function unlockCaseReelSound() {
@@ -8589,13 +8728,42 @@ function updateConsentButton() {
   if (btn) btn.disabled = !cb?.checked;
 }
 
+function showRiskNotice() {
+  const publicHome = document.getElementById('publicHome');
+  const fromHome = document.body.classList.contains('public-home-active');
+  document.getElementById('publicNoticeBack').hidden = !fromHome;
+  document.body.classList.add('consent-locked');
+  openModal('riskNotice');
+  if (fromHome) publicHome.inert = true;
+}
+
+function dismissPublicRiskNotice() {
+  const home = document.getElementById('publicHome');
+  home.inert = false;
+  document.getElementById('riskConsent').checked = false;
+  updateConsentButton();
+  document.body.classList.remove('consent-locked');
+  closeModal('riskNotice');
+}
+
+function enterGame() {
+  if (localStorage.getItem(STORAGE.consent) !== 'accepted') {
+    showRiskNotice();
+    return;
+  }
+  const fromHome = document.body.classList.contains('public-home-active');
+  document.body.classList.remove('public-home-active');
+  initializeGame();
+  if (fromHome) document.querySelector('#siteHeader .header-brand')?.focus();
+}
+
 function acceptRiskNotice() {
   if (!document.getElementById('riskConsent')?.checked) return;
   localStorage.setItem(STORAGE.consent, 'accepted');
   document.body.classList.remove('consent-locked');
-  const el = document.getElementById('riskNotice');
-  el?.classList.add('hidden');
-  el?.classList.remove('flex');
+  document.getElementById('publicHome').inert = false;
+  closeModal('riskNotice');
+  enterGame();
   window.dispatchEvent(new Event('potuzhno:simulator-ready'));
   unlockGameMusic();
   // Steam-login suggestions appear only after the safety notice is acknowledged.
@@ -8654,6 +8822,8 @@ function prepareModalAccessibility(modal) {
 }
 
 function getTopOpenModal() {
+  const risk = document.querySelector('#riskNotice.flex:not(.hidden)');
+  if (risk) return risk;
   const open = [...document.querySelectorAll('.modal-backdrop.flex:not(.hidden)')];
   return open[open.length - 1] || null;
 }
@@ -9306,6 +9476,7 @@ const inventorySelection = new Set();
 
 function getInventorySaleQuote(ids) {
   const unique = [...new Set(ids.map(String))];
+  if (!unique.length) return { items: [], total: 0, skipped: 0 };
   const owned = new Map(userInventory.map(item => [String(item.id), item]));
   const items = unique.map(id => owned.get(id))
     .filter(item => item && canSellInventoryItem(item) && verifiedInventoryMarketPrice(item) > 0);
@@ -9367,14 +9538,16 @@ function renderInventorySelection() {
   if (bar) bar.hidden = !inventorySelectionMode;
   const summary = document.getElementById('inventorySelectionSummary');
   if (summary) summary.textContent = `Обрано ${quote.items.length} · отримаєш ${formatCredits(quote.total)}`;
-  const visible = new Set(getFilteredProfileInventory().map(item => String(item.id)));
+  const visibleItems = inventorySelectionMode || quote.items.length ? getFilteredProfileInventory(false) : [];
+  const visible = new Set(visibleItems.map(item => String(item.id)));
   const hiddenCount = quote.items.filter(item => !visible.has(String(item.id))).length;
   const note = document.getElementById('inventorySelectionNote');
   if (note) note.textContent = hiddenCount
     ? `Обрані поза фільтром: ${hiddenCount}. Вони теж увійдуть у продаж — перевір повний список у підтвердженні.`
     : 'Виплата — 90% вартості. Перед продажем покажемо список і точну суму.';
   const selectVisible = document.getElementById('inventorySelectVisible');
-  if (selectVisible) selectVisible.disabled = !getInventorySaleQuote([...visible]).items.some(item => !inventorySelection.has(String(item.id)));
+  if (selectVisible) selectVisible.disabled = !visibleItems.some(item => !inventorySelection.has(String(item.id))
+    && canSellInventoryItem(item) && verifiedInventoryMarketPrice(item) > 0);
   const clear = document.getElementById('inventorySelectionClear');
   if (clear) clear.disabled = !quote.items.length;
   const sell = document.getElementById('inventorySelectionSell');
@@ -9518,12 +9691,13 @@ function confirmInventorySale() {
 
 function renderInventoryGrid() {
   const g = document.getElementById('userInventoryGrid');
-  if (!g) return;
+  if (!g || document.getElementById('inventoryModal')?.classList.contains('hidden')) return;
+  const pageItems = inventoryPageItems(g, 'userInventoryPager', userInventory, renderInventoryGrid);
   if (!userInventory.length) {
     g.innerHTML = '<div class="col-span-full py-12 text-center text-sm text-gray-500">Інвентар порожній</div>';
     return;
   }
-  g.innerHTML = userInventory.map(s => {
+  g.innerHTML = pageItems.map(s => {
     const wear = getWear(s);
     const rarity = getItemRarity(s);
     const inMulti = selectedInputMode === 'multi' && multiInputSkins.some(x => x.id === s.id);
@@ -9558,11 +9732,12 @@ function renderInventoryGrid() {
   bindInventoryProtection(g);
 }
 
-function getFilteredProfileInventory() {
+function getFilteredProfileInventory(ordered = true) {
   const q = (document.getElementById('invSearch')?.value || '').trim().toLowerCase();
   let list = [...userInventory];
   if (profileInvFilter !== 'all') list = list.filter(it => categorizeWeapon(it.name) === profileInvFilter);
-  const duplicateCounts = getInventoryDuplicateCounts();
+  const duplicateCounts = profileInvSource === 'duplicates' || (ordered && profileInvSort === 'duplicates-desc')
+    ? getInventoryDuplicateCounts() : null;
   if (profileInvSource !== 'all') {
     list = list.filter(item => profileInvSource === 'duplicates'
       ? (duplicateCounts.get(getInventoryDuplicateKey(item)) || 0) > 1
@@ -9572,40 +9747,57 @@ function getFilteredProfileInventory() {
   if (profileInvCollection !== 'all') list = list.filter(item => getCollectionForInventoryItem(item)?.id === profileInvCollection);
   if (q) list = list.filter(it => String(it.name || '').toLowerCase().includes(q));
 
+  if (!ordered) return list;
   const s = profileInvSort;
-  if (s === 'price-desc') list.sort((a, b) => verifiedInventoryMarketPrice(b) - verifiedInventoryMarketPrice(a));
-  else if (s === 'price-asc') list.sort((a, b) => (verifiedInventoryMarketPrice(a) || Number.MAX_SAFE_INTEGER) - (verifiedInventoryMarketPrice(b) || Number.MAX_SAFE_INTEGER));
-  else if (s === 'name-asc') list.sort((a, b) => String(a.name || '').localeCompare(String(b.name || '')));
+  if (s === 'price-desc' || s === 'price-asc') {
+    const priced = list.map(item => ({ item, price: verifiedInventoryMarketPrice(item) }));
+    priced.sort(s === 'price-desc' ? (a, b) => b.price - a.price
+      : (a, b) => (a.price || Number.MAX_SAFE_INTEGER) - (b.price || Number.MAX_SAFE_INTEGER));
+    return priced.map(entry => entry.item);
+  }
+  if (s === 'name-asc') list.sort((a, b) => String(a.name || '').localeCompare(String(b.name || '')));
   else if (s === 'wear-asc') list.sort((a, b) => (a.wear?.min ?? 0) - (b.wear?.min ?? 0));
   else if (s === 'newest') list.sort((a, b) => (b.addedAt || 0) - (a.addedAt || 0));
   else if (s === 'duplicates-desc') list.sort((a, b) => (duplicateCounts.get(getInventoryDuplicateKey(b)) || 0) - (duplicateCounts.get(getInventoryDuplicateKey(a)) || 0) || verifiedInventoryMarketPrice(b) - verifiedInventoryMarketPrice(a));
   return list;
 }
 
+function resetProfileInventoryPage() {
+  const grid = document.getElementById('profileInventoryGrid');
+  if (grid) grid.dataset.inventoryPage = '0';
+  renderProfileInventory();
+}
+
+let inventorySearchTimer;
+function searchProfileInventory() {
+  clearTimeout(inventorySearchTimer);
+  inventorySearchTimer = setTimeout(resetProfileInventoryPage, 120);
+}
+
 function setInventoryFilter(cat) {
   profileInvFilter = cat;
   document.querySelectorAll('[data-inv-cat]').forEach(b => b.classList.toggle('is-active', b.dataset.invCat === cat));
-  renderProfileInventory();
+  resetProfileInventoryPage();
 }
 
 function setInventorySort(val) {
   profileInvSort = val;
-  renderProfileInventory();
+  resetProfileInventoryPage();
 }
 
 function setInventorySource(val) {
   profileInvSource = ['all', 'drop', 'steam', 'exclusive', 'duplicates'].includes(val) ? val : 'all';
-  renderProfileInventory();
+  resetProfileInventoryPage();
 }
 
 function setInventoryWear(val) {
   profileInvWear = ['all', 'FN', 'MW', 'FT', 'WW', 'BS'].includes(val) ? val : 'all';
-  renderProfileInventory();
+  resetProfileInventoryPage();
 }
 
 function setInventoryCollection(val) {
   profileInvCollection = val === 'all' || COLLECTION_DEFINITIONS.some(collection => collection.id === val) ? val : 'all';
-  renderProfileInventory();
+  resetProfileInventoryPage();
 }
 
 function renderProfileInventorySelects() {
@@ -9640,11 +9832,16 @@ function renderProfileInventoryCategoryChips() {
 
 function renderProfileInventoryStats() {
   const count = userInventory.length;
-  const totalValue = userInventory.reduce((sum, item) => sum + verifiedInventoryMarketPrice(item), 0);
-  const best = userInventory.reduce((max, item) => Math.max(max, verifiedInventoryMarketPrice(item)), 0);
-  const uniqueNames = new Set(userInventory.map(it => normalizeSkinName(it.name))).size;
+  let totalValue = 0, best = 0;
+  for (const item of userInventory) {
+    const price = verifiedInventoryMarketPrice(item);
+    totalValue += price;
+    best = Math.max(best, price);
+  }
+  const owned = getOwnedSkinNames();
+  const uniqueNames = owned.size;
   const duplicates = [...getInventoryDuplicateCounts().values()].reduce((sum, copies) => sum + Math.max(0, copies - 1), 0);
-  const completedCollections = COLLECTION_DEFINITIONS.filter(collection => getCollectionProgress(collection).complete).length;
+  const completedCollections = COLLECTION_DEFINITIONS.filter(collection => getCollectionProgress(collection, owned).complete).length;
   const c = document.getElementById('invStatCount');
   if (c) c.textContent = String(count);
   const v = document.getElementById('invStatValue');
@@ -9659,17 +9856,22 @@ function renderProfileInventoryStats() {
   if (collections) collections.textContent = `${completedCollections} / ${COLLECTION_DEFINITIONS.length}`;
 }
 
+let renderedProfileInventoryMarkup = '';
+
 function renderProfileInventory() {
+  const grid = document.getElementById('profileInventoryGrid');
+  const empty = document.getElementById('profileInventoryEmpty');
+  if (!grid || !empty || deferHiddenPageRender(grid, renderProfileInventory)) return;
+  if (getProfileTab() !== 'collection') return;
   renderInventorySelection();
   renderProfileInventoryCategoryChips();
   renderProfileInventorySelects();
   renderProfileInventoryStats();
-  const grid = document.getElementById('profileInventoryGrid');
-  const empty = document.getElementById('profileInventoryEmpty');
-  if (!grid || !empty) return;
   const list = getFilteredProfileInventory();
+  const pageItems = inventoryPageItems(grid, 'profileInventoryPager', list, renderProfileInventory);
   if (!userInventory.length) {
-    grid.innerHTML = '';
+    if (grid.firstChild) grid.replaceChildren();
+    renderedProfileInventoryMarkup = '';
     grid.classList.add('hidden');
     empty.classList.remove('hidden');
     return;
@@ -9679,10 +9881,12 @@ function renderProfileInventory() {
   const showcaseSelection = new Set(getShowcaseSelection());
 
   if (!list.length) {
-    grid.innerHTML = '<div class="col-span-full rounded-xl border border-dashed border-gray-700 p-10 text-center"><i class="fa-solid fa-magnifying-glass text-2xl text-gray-600"></i><p class="mt-2 text-sm font-bold text-gray-400">Нічого не знайдено</p><p class="text-xs text-gray-500 mt-1">Спробуй інший фільтр</p></div>';
+    const markup = '<div class="col-span-full rounded-xl border border-dashed border-gray-700 p-10 text-center"><i class="fa-solid fa-magnifying-glass text-2xl text-gray-600"></i><p class="mt-2 text-sm font-bold text-gray-400">Нічого не знайдено</p><p class="text-xs text-gray-500 mt-1">Спробуй інший фільтр</p></div>';
+    if (markup !== renderedProfileInventoryMarkup) grid.innerHTML = markup;
+    renderedProfileInventoryMarkup = markup;
     return;
   }
-  grid.innerHTML = list.map(s => {
+  const markup = pageItems.map(s => {
     const wear = getWear(s);
     const rarity = getItemRarity(s);
     const marketPrice = verifiedInventoryMarketPrice(s);
@@ -9713,6 +9917,9 @@ function renderProfileInventory() {
     </article>`;
   }).join('');
 
+  if (markup === renderedProfileInventoryMarkup) return;
+  grid.innerHTML = markup;
+  renderedProfileInventoryMarkup = markup;
   grid.querySelectorAll('[data-profile-inspect]').forEach(button => {
     button.addEventListener('click', () => inventorySelectionMode && getInventorySaleQuote([button.dataset.profileInspect]).items.length
       ? setInventorySelection(button.dataset.profileInspect, !inventorySelection.has(button.dataset.profileInspect))
@@ -9738,6 +9945,40 @@ function renderProfileInventory() {
     });
   });
   bindInventoryProtection(grid);
+}
+
+function inventoryPageItems(grid, pagerId, items, render) {
+  const pageSize = prefersLightweightMotion() ? 36 : 72;
+  const pages = Math.max(1, Math.ceil(items.length / pageSize));
+  const page = Math.max(0, Math.min(pages - 1, Math.trunc(Number(grid.dataset.inventoryPage) || 0)));
+  grid.dataset.inventoryPage = String(page);
+  let pager = document.getElementById(pagerId);
+  if (!pager && pages > 1) {
+    pager = document.createElement('div');
+    pager.id = pagerId;
+    pager.className = 'inventory-pagination';
+    pager.innerHTML = '<button type="button" class="inventory-selection-toggle">Попередня сторінка</button><span aria-live="polite"></span><button type="button" class="inventory-selection-toggle">Наступна сторінка</button>';
+    grid.after(pager);
+  }
+  if (pager) {
+    pager.hidden = pages === 1;
+    if (pages > 1) {
+      const [previous, status, next] = pager.children;
+      status.textContent = `${page + 1} / ${pages}`;
+      previous.disabled = page === 0;
+      next.disabled = page === pages - 1;
+      const move = offset => {
+        grid.dataset.inventoryPage = String(page + offset);
+        render();
+        grid.scrollTop = 0;
+        if (pagerId === 'profileInventoryPager') grid.scrollIntoView({ block: 'start', behavior: 'instant' });
+        grid.querySelector('button')?.focus({ preventScroll: true });
+      };
+      previous.onclick = () => move(-1);
+      next.onclick = () => move(1);
+    }
+  }
+  return items.slice(page * pageSize, (page + 1) * pageSize);
 }
 
 function skinInspectionMarkup(it) {
@@ -10208,7 +10449,7 @@ function setRollMode(mode) {
     if (o) o.className = i;
   }
   const hint = document.getElementById('rollModeHint');
-  if (hint) hint.textContent = 'Шанс = (внесок ÷ ціль) × 90%. Без прихованих бонусів.';
+  if (hint) hint.textContent = 'Шанс = (внесок ÷ ціль) × 90%. Межі: 0,5–80%.';
   recalculateUpgrade();
 }
 
@@ -10233,21 +10474,21 @@ function getWinBonus() {
   return 0;
 }
 
-function renderUpgradeSessionStatus(inputValue, targetValue) {
+function renderUpgradeSessionStatus(inputValue, targetValue, chancePercent) {
   const rail = document.getElementById('upgradeSessionRail');
   const input = document.getElementById('upgradeSessionInput');
   const target = document.getElementById('upgradeSessionTarget');
   const chance = document.getElementById('upgradeSessionChance');
   const hasInput = Number(inputValue) > 0;
   const hasTarget = Number(targetValue) > 0;
-  const isReady = hasInput && hasTarget && Number(targetValue) > Number(inputValue);
+  const isReady = chancePercent > 0;
 
   if (input) input.textContent = hasInput ? formatCredits(inputValue) : 'Обери предмет';
   if (target) target.textContent = hasTarget ? formatCredits(targetValue) : 'Обери бажаний скін';
   if (chance) {
     chance.textContent = isReady
-      ? calcChance(inputValue, targetValue).toFixed(2) + '% · умови підтверджено'
-      : hasInput && hasTarget
+      ? chancePercent.toFixed(2) + '% · умови підтверджено'
+      : hasInput && hasTarget && targetValue <= inputValue
         ? 'Ціль має бути дорожча за внесок'
         : 'З’явиться після вибору';
   }
@@ -10258,17 +10499,18 @@ function renderUpgradeSessionStatus(inputValue, targetValue) {
   }
 }
 
-function recalculateUpgrade() {
+function recalculateUpgrade({ keepRoll = false } = {}) {
   const iv = getInputVal(), tv = getTargetVal();
+  const needsMulti = selectedInputMode === 'multi' && multiInputSkins.length < MULTI_INPUT_MIN;
+  const chance = needsMulti ? 0 : calcChance(iv, tv);
   const iiv = document.getElementById('inputItemValue');
   if (iiv) iiv.textContent = formatCredits(iv);
   const tiv = document.getElementById('targetItemValue');
   if (tiv) tiv.textContent = formatCredits(tv);
-  renderUpgradeSessionStatus(iv, tv);
+  renderUpgradeSessionStatus(iv, tv, chance);
 
   const btn = document.getElementById('upgradeActionBtn');
   if (btn && !isRolling) {
-    const needsMulti = selectedInputMode === 'multi' && multiInputSkins.length < MULTI_INPUT_MIN;
     const label = needsMulti ? `ДОДАЙ ЩЕ ${MULTI_INPUT_MIN - multiInputSkins.length}`
       : !iv ? 'ОБЕРИ ВНЕСОК'
       : !tv ? 'ОБЕРИ ЦІЛЬ'
@@ -10277,37 +10519,27 @@ function recalculateUpgrade() {
     btn.disabled = needsMulti || !iv || !tv || tv <= iv;
     btn.innerHTML = `<i class="fa-solid fa-bolt" aria-hidden="true"></i>${label}`;
     const rollStatus = document.getElementById('rollStatusText');
-    if (rollStatus) rollStatus.textContent = needsMulti ? 'ДОДАЙ СКІНИ'
-      : !iv ? 'ОБЕРИ ВНЕСОК'
-      : !tv ? 'ОБЕРИ ЦІЛЬ'
-      : tv <= iv ? 'ЗМІНИ ЦІЛЬ'
-      : 'ГОТОВО';
+    if (rollStatus && !keepRoll) {
+      delete rollStatus.dataset.fillResult;
+      rollStatus.textContent = needsMulti ? 'ДОДАЙ СКІНИ'
+        : !iv ? 'ОБЕРИ ВНЕСОК'
+        : !tv ? 'ОБЕРИ ЦІЛЬ'
+        : tv <= iv ? 'ЗМІНИ ЦІЛЬ'
+        : 'ГОТОВО';
+    }
   }
 
   const suggestions = document.getElementById('upgraderQuickSuggestions');
   if (!iv && suggestions) suggestions.replaceChildren();
   if (iv > 0) renderSmartSuggestions(iv);
+  if (isRolling) return;
 
   const winChanceText = document.getElementById('winChanceText');
   const multiplierText = document.getElementById('multiplierText');
 
-  if (!iv || !tv) {
-    if (winChanceText) winChanceText.textContent = '—';
-    if (multiplierText) multiplierText.textContent = 'x0.00';
-    renderCanvas(0);
-    return;
-  }
-  if (tv <= iv) {
-    if (winChanceText) winChanceText.textContent = '—';
-    if (multiplierText) multiplierText.textContent = 'x<1';
-    renderCanvas(0);
-    return;
-  }
-
-  const c = calcChance(iv, tv);
-  if (winChanceText) winChanceText.textContent = `${c.toFixed(2)} %`;
-  if (multiplierText) multiplierText.textContent = `x${(tv / iv).toFixed(2)}`;
-  renderCanvas(c);
+  if (winChanceText) winChanceText.textContent = chance > 0 ? `${chance.toFixed(2)} %` : '—';
+  if (multiplierText) multiplierText.textContent = !iv || !tv ? 'x0.00' : tv < iv ? 'x<1' : `x${(tv / iv).toFixed(2)}`;
+  if (!keepRoll) renderCanvas(chance);
 }
 
 /* ───── Upgrader 2.0 helper: multiplier preset ─────────────────────────── */
@@ -10649,14 +10881,23 @@ function executeUpgrade() {
     renderMultiSlots();
   }
 
-  isRolling = true;
-  document.querySelector('.upg-wheel-box')?.classList.add('is-spinning');
-  const btn = document.getElementById('upgradeActionBtn');
-  const ob = document.getElementById('modeOverBtn');
-  const ub = document.getElementById('modeUnderBtn');
-  if (btn) btn.disabled = true;
-  if (ob) ob.disabled = true;
-  if (ub) ub.disabled = true;
+  const fastToggle = document.getElementById('upgraderFastToggle');
+  const isFast = fastToggle?.checked || window.PotuzhnoAccessibility?.reduceMotion?.();
+  const fillAnimation = upgradeAnimationMode === 'fill';
+  const holdFillResult = fillAnimation && !isFast;
+  const animateHalo = !fillAnimation || !(prefersLightweightMotion() || prefersReducedUpgradeMotion());
+  const wheelBox = document.querySelector('.upg-wheel-box');
+  const rollControls = ['upgradeAnimationModes', 'upgradeActionBtn', 'modeOverBtn', 'modeUnderBtn']
+    .map(id => document.getElementById(id));
+  function setUpgradeBusy(busy) {
+    isRolling = busy;
+    for (const control of rollControls) {
+      if (control) control.disabled = busy;
+    }
+  }
+
+  setUpgradeBusy(true);
+  if (!isFast && animateHalo) wheelBox?.classList.add('is-spinning');
 
   renderInventoryGrid();
   renderProfileInventory();
@@ -10664,29 +10905,34 @@ function executeUpgrade() {
   saveState();
 
   const rollStatus = document.getElementById('rollStatusText');
-  if (rollStatus) rollStatus.textContent = 'ОБЕРТАННЯ...';
+  if (rollStatus) {
+    delete rollStatus.dataset.fillResult;
+    rollStatus.textContent = fillAnimation ? 'ЗАПОВНЕННЯ...' : 'ОБЕРТАННЯ...';
+  }
 
-  const start = performance.now(), dur = 3200, turns = 5;
-  const finalAngle = turns * Math.PI * 2 + (roll / 100) * Math.PI * 2;
-  const tick = setInterval(() => beep(380 + Math.random() * 240, 0.03, 'square'), 90);
+  // Fill approaches the winning range at the end of the ring.
+  const resultAngle = (fillAnimation ? 1 - roll / 100 : roll / 100) * Math.PI * 2;
+  function revealResult(win, skin, bonus, details) {
+    if (holdFillResult) setUpgradeBusy(true);
+    setTimeout(() => {
+      if (holdFillResult) {
+        setUpgradeBusy(false);
+        recalculateUpgrade({ keepRoll: true });
+      }
+      showResultModal(win, skin, bonus, details);
+    }, isFast ? 80 : holdFillResult ? 550 : 220);
+  }
 
-  function anim(now) {
-    const p = Math.min((now - start) / dur, 1);
-    const e = 1 - Math.pow(1 - p, 3);
-    renderCanvas(chance, e * finalAngle);
-
-    if (p < 1) {
-      requestAnimationFrame(anim);
+  function finish(pointerAngle = resultAngle) {
+    setUpgradeBusy(false);
+    wheelBox?.classList.remove('is-spinning');
+    if (!completePendingWager(wagerId)) {
+      recalculateUpgrade();
       return;
     }
-
-    clearInterval(tick);
-    if (!completePendingWager(wagerId)) return;
-    isRolling = false;
-    document.querySelector('.upg-wheel-box')?.classList.remove('is-spinning');
-    if (btn) btn.disabled = false;
-    if (ob) ob.disabled = false;
-    if (ub) ub.disabled = false;
+    const outcome = isWin ? 'win' : 'loss';
+    renderCanvas(chance, pointerAngle, outcome);
+    if (fillAnimation && rollStatus) rollStatus.dataset.fillResult = outcome;
 
     if (isWin) {
       if (rollStatus) rollStatus.textContent = 'ВИГРАШ!';
@@ -10706,7 +10952,7 @@ function executeUpgrade() {
       recordRound({ win: true, target: tgtSkin, chance, mode: historyMode, inputValue: iv, bonus: winBonus, history: historyDetails(ni) });
       const _rua_win = document.getElementById('resultUpgraderActions');
       if (_rua_win) _rua_win.classList.remove('hidden');
-      setTimeout(() => showResultModal(true, ni, winBonus, { chance, inputValue: iv, targetValue: tv, ...historyDetails(ni) }), 220);
+      revealResult(true, ni, winBonus, { chance, inputValue: iv, targetValue: tv, ...historyDetails(ni) });
     } else {
       if (rollStatus) rollStatus.textContent = 'НЕВДАЧА';
       soundLose();
@@ -10718,47 +10964,51 @@ function executeUpgrade() {
       recordRound({ win: false, target: tgtSkin, chance, mode: historyMode, inputValue: iv, bonus: 0, history: historyDetails(null) });
       const _rua_lose = document.getElementById('resultUpgraderActions');
       if (_rua_lose) _rua_lose.classList.add('hidden');
-      setTimeout(() => showResultModal(false, null, 0, { chance, inputValue: iv, targetValue: tv, targetSkin: tgtSkin, ...historyDetails(null) }), 220);
+      revealResult(false, null, 0, { chance, inputValue: iv, targetValue: tv, targetSkin: tgtSkin, ...historyDetails(null) });
     }
-    recalculateUpgrade();
+    if (!holdFillResult) recalculateUpgrade({ keepRoll: fillAnimation });
   }
 
-  const isFast = document.getElementById('upgraderFastToggle')?.checked;
   if (isFast) {
-    // Skip animation, resolve immediately
-    clearInterval(tick);
-    if (!completePendingWager(wagerId)) return;
-    renderCanvas(chance, finalAngle % (Math.PI * 2));
-    isRolling = false;
-    document.querySelector('.upg-wheel-box')?.classList.remove('is-spinning');
-    if (btn) btn.disabled = false;
-    if (ob) ob.disabled = false;
-    if (ub) ub.disabled = false;
-    if (isWin) {
-      if (rollStatus) rollStatus.textContent = 'ВИГРАШ!';
-      soundWin();
-      const ni = makeDemoItem(tgtSkin);
-      lastWonUpgraderSkin = ni;
-      userInventory.push(ni);
-      if (winBonus) { currentUser.balance += winBonus; updateBalanceUI(); }
-      renderInventoryGrid(); renderProfileInventory(); updateAvatarBadge(); saveState();
-      addActivityEvent({ player: currentUser.name || 'Ти', skin: ni, outcome: 'win', communityKind: 'upgrade' });
-      recordRound({ win: true, target: tgtSkin, chance, mode: historyMode, inputValue: iv, bonus: winBonus, history: historyDetails(ni) });
-      const _rua2 = document.getElementById('resultUpgraderActions');
-      if (_rua2) _rua2.classList.remove('hidden');
-      setTimeout(() => showResultModal(true, ni, winBonus, { chance, inputValue: iv, targetValue: tv, ...historyDetails(ni) }), 80);
-    } else {
-      if (rollStatus) rollStatus.textContent = 'НЕВДАЧА';
-      soundLose();
-      renderInventoryGrid(); renderProfileInventory(); updateAvatarBadge(); saveState();
-      addActivityEvent({ player: currentUser.name || 'Ти', skin: tgtSkin, outcome: 'loss' });
-      recordRound({ win: false, target: tgtSkin, chance, mode: historyMode, inputValue: iv, bonus: 0, history: historyDetails(null) });
-      const _rua3 = document.getElementById('resultUpgraderActions');
-      if (_rua3) _rua3.classList.add('hidden');
-      setTimeout(() => showResultModal(false, null, 0, { chance, inputValue: iv, targetValue: tv, targetSkin: tgtSkin, ...historyDetails(null) }), 80);
-    }
-    recalculateUpgrade();
+    finish();
     return;
+  }
+
+  if (fillAnimation) renderCanvas(chance);
+  const slowFillStart = fillAnimation && Math.random() < 0.5;
+  const fillPaceChange = slowFillStart ? 0.45 : 0.35;
+  const fillAtPaceChange = slowFillStart ? 0.2 : 0.78;
+  function fillProgress(progress) {
+    if (progress < fillPaceChange) {
+      const startProgress = progress / fillPaceChange;
+      return fillAtPaceChange * (slowFillStart ? startProgress ** 2 : startProgress);
+    }
+    const remainingTime = (1 - progress) / (1 - fillPaceChange);
+    return 1 - (1 - fillAtPaceChange) * remainingTime ** 2;
+  }
+
+  const start = performance.now();
+  // The pointer and the rotating disc share the original spin.
+  const duration = fillAnimation ? 3400 : 3200;
+  const frameInterval = prefersLightweightMotion() ? 32 : 0;
+  let lastDraw = start - frameInterval;
+  const turns = fillAnimation ? 0 : 5;
+  const travel = resultAngle + turns * Math.PI * 2;
+  const tick = setInterval(() => beep(380 + Math.random() * 240, 0.03, 'square'), 90);
+  function anim(now) {
+    const progress = Math.max(0, Math.min((now - start) / duration, 1));
+    if (progress >= 1) {
+      clearInterval(tick);
+      finish(travel);
+      return;
+    }
+    if (now - lastDraw >= frameInterval) {
+      const eased = fillAnimation ? fillProgress(progress)
+        : 1 - Math.pow(1 - progress, 3);
+      renderCanvas(chance, eased * travel);
+      lastDraw = now;
+    }
+    requestAnimationFrame(anim);
   }
   requestAnimationFrame(anim);
 }
@@ -11219,6 +11469,24 @@ function getCaseAvailability(caseId) {
     useTicket: cost > balance && hasTicket };
 }
 
+function caseAvailabilityLabel(state) {
+  if (!state.cost) return 'Ціна недоступна';
+  if (state.useTicket) return 'Відкрити квитком';
+  return state.available ? `Відкрити за ${formatCredits(state.cost)}` : `Бракує ${formatCredits(state.missing)}`;
+}
+
+function updateCaseCatalogAvailability() {
+  document.querySelectorAll('#casesCatalogGrid [data-case-open]').forEach(button => {
+    const state = getCaseAvailability(button.dataset.caseOpen);
+    const hint = caseAvailabilityLabel(state);
+    button.disabled = !state.cost;
+    if (button.title !== hint) {
+      button.title = hint;
+      button.setAttribute('aria-label', `${button.dataset.caseName}: ${hint}`);
+    }
+  });
+}
+
 async function openCatalogCase(caseId) {
   const state = getCaseAvailability(caseId);
   if (!state.cost) return;
@@ -11235,7 +11503,7 @@ async function openCatalogCase(caseId) {
 
 function renderCaseCatalog() {
   const grid = document.getElementById('casesCatalogGrid');
-  if (!grid) return;
+  if (!grid || deferHiddenPageRender(grid, renderCaseCatalog)) return;
 
   // Keep the page responsive during the first compact catalogue fetch. The
   // previous starter list did not contain each theme and produced a misleading
@@ -11307,7 +11575,7 @@ function renderCaseCatalog() {
     </div>` : '';
 
   grid.innerHTML = `${collectionIntro}${filtered.map(([id, c]) => {
-    const metrics = getCaseMetrics(id);
+    const itemCount = getCaseSkinPool(id).length;
     const caseCost = getCaseCost(id);
     const collection = getCaseCollectionProgress(id);
     const wishlistMatches = getCaseWishlistMatches(id);
@@ -11320,8 +11588,7 @@ function renderCaseCatalog() {
       : '';
     const openCost = caseCost ? formatCredits(caseCost) : 'Недоступний';
     const availability = getCaseAvailability(id);
-    const openHint = !caseCost ? 'Ціна недоступна' : availability.useTicket ? 'Відкрити квитком'
-      : availability.available ? `Відкрити за ${openCost}` : `Бракує ${formatCredits(availability.missing)}`;
+    const openHint = caseAvailabilityLabel(availability);
     return `
       <div class="case-catalog-card tier-${c.category || 'hot'} group">
         <span class="case-catalog-badge ${c.badgeClass || 'badge-hot'}">${c.badge || 'HOT'}</span>
@@ -11333,14 +11600,14 @@ function renderCaseCatalog() {
         <div class="case-catalog-body">
           <div class="case-catalog-title-row">
             <h3 class="font-heading">${c.name}</h3>
-            <span>${metrics.count} скінів</span>
+            <span>${itemCount} скінів</span>
           </div>
           <div class="case-catalog-offer"><span><i class="fa-solid fa-shield-halved"></i> Фіксована ціна</span><strong>${openCost}</strong></div>
           <p class="case-catalog-description">${c.desc}</p>
           ${contextMarkup}
         </div>
         <div class="case-catalog-actions">
-          <button type="button" onclick="openCatalogCase('${id}')" class="case-catalog-open" title="${escapeHtml(openHint)}" aria-label="${escapeHtml(c.name)}: ${escapeHtml(openHint)}" ${caseCost ? '' : 'disabled'}>
+          <button type="button" onclick="openCatalogCase('${id}')" class="case-catalog-open" data-case-open="${escapeHtml(id)}" data-case-name="${escapeHtml(c.name)}" title="${escapeHtml(openHint)}" aria-label="${escapeHtml(c.name)}: ${escapeHtml(openHint)}" ${caseCost ? '' : 'disabled'}>
             <span><i class="fa-solid fa-box-open"></i> Відкрити</span>
           </button>
           <button type="button" onclick="showCaseDetails('${id}')" class="case-catalog-details" title="Склад кейсу та шанси" aria-label="Склад кейсу та шанси: ${escapeHtml(c.name)}">
@@ -11546,33 +11813,37 @@ async function openFreeDailyCase() {
   openModal('caseReelModal');
 }
 
-function pickCaseReelDisplaySkin(pool, caseType) {
-  const chances = pool.map(s => getItemDropChance(s, caseType));
-  const total = chances.reduce((sum, chance) => sum + chance, 0);
-  if (!total) return pool[Math.floor(Math.random() * pool.length)];
-  let roll = Math.random() * total;
-  for (let index = 0; index < pool.length; index++) {
-    if (roll < chances[index]) return pool[index];
-    roll -= chances[index];
-  }
-  return pool[pool.length - 1];
+function createCaseReelSampler(caseType) {
+  const pool = getCaseSkinPool(caseType);
+  const skins = pool.length ? pool : CS2_SKINS;
+  let total = 0;
+  const cumulative = skins.map(skin => total += getItemDropChance(skin, caseType));
+  return () => {
+    if (!total) return skins[Math.floor(Math.random() * skins.length)];
+    const roll = Math.random() * total;
+    let low = 0, high = skins.length - 1;
+    while (low < high) {
+      const middle = (low + high) >> 1;
+      if (roll < cumulative[middle]) high = middle;
+      else low = middle + 1;
+    }
+    return skins[low];
+  };
 }
 
-function buildSingleReelTrack(trackId, winner, config = getCaseReelConfig()) {
+function buildSingleReelTrack(trackId, winner, config = getCaseReelConfig(), sample = createCaseReelSampler(currentActiveCaseId)) {
   const track = document.getElementById(trackId);
   if (!track) return { ...config, cardWidth: 132, gap: 10 };
 
   const items = [];
   const { cards, winnerIndex } = config;
-  const pool = getCaseSkinPool(currentActiveCaseId);
-  const fallback = pool.length ? pool : CS2_SKINS;
 
   for (let i = 0; i < cards; i++) {
     if (i === winnerIndex) {
       items.push({ ...winner, wear: winner?.wear || WEAR_TIERS[2] });
       continue;
     }
-    const s = pickCaseReelDisplaySkin(fallback, currentActiveCaseId);
+    const s = sample();
     items.push(marketReadyCatalogSkin(s, rollSkinWear(s)));
   }
 
@@ -11611,15 +11882,15 @@ function playCaseReels(reels, wrapper, onStart) {
     // is released by transitionend, with a timer only as a browser fallback.
     requestAnimationFrame(() => requestAnimationFrame(() => {
       void wrapper?.offsetWidth;
+      const targets = reels.map(reel => getCaseReelTarget(reel.track, reel.reelWindow, reel.winnerIndex, reel.cardWidth, reel.gap));
       onStart?.();
       let pending = reels.length;
       const complete = () => {
         pending -= 1;
         if (pending === 0) resolve();
       };
-      reels.forEach(reel => {
-        const targetX = getCaseReelTarget(reel.track, reel.reelWindow, reel.winnerIndex, reel.cardWidth, reel.gap);
-        const target = `translate3d(${targetX}px, 0, 0)`;
+      reels.forEach((reel, index) => {
+        const target = `translate3d(${targets[index]}px, 0, 0)`;
         let finished = false;
         const finish = () => {
           if (finished) return;
@@ -11821,9 +12092,10 @@ async function startCaseReel() {
 
   // Build first, then wait for two paint frames. Measuring before the modal is
   // laid out was the source of the jumpy/off-centre reel on slower devices.
-  const reelConfig = getCaseReelConfig(await waitForCaseReelSoundDuration());
+  const reelConfig = getCaseReelConfig(getCaseReelSoundDuration());
+  const sample = createCaseReelSampler(currentActiveCaseId);
   const reels = wonItems.map((winner, idx) => {
-    const setup = buildSingleReelTrack(`reelTrack_${idx}`, winner, reelConfig);
+    const setup = buildSingleReelTrack(`reelTrack_${idx}`, winner, reelConfig, sample);
     const track = document.getElementById(`reelTrack_${idx}`);
     if (track) {
       track.style.transition = 'none';
@@ -12062,10 +12334,6 @@ async function showCaseDetails(caseType) {
 function openCurrentCaseFromDetails() {
   closeModal('caseDetailsModal');
   void openCatalogCase(currentDetailsCaseId || 'budget_covert');
-}
-
-function renderCaseTopDrops() {
-  // Preview drops are rendered directly in each catalogue card.
 }
 
 /* ===== 1v1 BATTLE ===== */
@@ -14463,8 +14731,10 @@ let contractPickerSearchTimer;
 let contractCatalogLoading = false;
 
 async function prepareContractPage() {
-  renderContractSlots();
-  if (completeSkinCatalogReady || contractCatalogLoading) return;
+  if (completeSkinCatalogReady || contractCatalogLoading) {
+    renderContractSlots();
+    return;
+  }
   contractCatalogLoading = true;
   renderContractSlots();
   try {
@@ -15218,7 +15488,26 @@ window.addEventListener('potuzhno:languagechange', () => {
   document.title = getDocumentTitle(currentPage || 'hub');
 });
 window.addEventListener('DOMContentLoaded', () => {
-  initCanvas();
+  const startButton = document.getElementById('publicStartGame');
+  startButton.disabled = false;
+  startButton.addEventListener('click', enterGame);
+  document.getElementById('publicNoticeBack').addEventListener('click', dismissPublicRiskNotice);
+  document.addEventListener('keydown', handleGameDialogKey);
+
+  const params = new URLSearchParams(location.search);
+  const hasGameLink = PAGES.includes(location.hash.slice(1))
+    || ['profile', 'casebattle', 'ref', 'steam_connected', 'steam_error', 'steamid', 'adprivacy', HALLOWEEN_ADMIN_PREVIEW_QUERY].some(key => params.has(key));
+  const accepted = localStorage.getItem(STORAGE.consent) === 'accepted';
+  if (accepted || window.PotuzhnoMobile?.isNative || hasGameLink) {
+    document.body.classList.remove('public-home-active');
+    if (!accepted) showRiskNotice();
+    initializeGame();
+  }
+});
+
+function initializeGame() {
+  if (gameInitialized) return;
+  gameInitialized = true;
   loadState();
   startProductStatus();
   startTargetArenaQuotaTracking();
@@ -15226,19 +15515,6 @@ window.addEventListener('DOMContentLoaded', () => {
   captureReferralFromUrl();
   void enableHalloweenAdminPreview();
 
-  if (localStorage.getItem(STORAGE.consent) !== 'accepted') {
-    document.body.classList.add('consent-locked');
-    const el = document.getElementById('riskNotice');
-    el?.classList.remove('hidden');
-    el?.classList.add('flex');
-  }
-
-  renderCanvas(0);
-  renderInventoryGrid();
-  filterShop();
-  renderMultiSlots();
-  renderContractSlots();
-  renderProfileInventory();
   void (async () => {
     const returnedFromSteam = await processSteamCallback();
     if (!returnedFromSteam) await restoreSteamSession();
@@ -15246,21 +15522,12 @@ window.addEventListener('DOMContentLoaded', () => {
     const requestedProfile = new URLSearchParams(location.search).get('profile');
     if (UUID_PATTERN.test(String(requestedProfile || ''))) void openPublicProfile(requestedProfile);
   })();
-  renderCaseButtons();
-
   // Keep first paint small: the full skin catalog is fetched lazily when its
   // modal is opened. Cases work from the bundled curated pool immediately.
   startLiveFeedSimulation();
   startPresenceTracking();
   updateTopupUI();
-  renderCaseTopDrops();
-  updateFreeCaseBtn();
-  renderCaseButtons();
-
-  refreshInventoryModal();
   updateGiftButtonUI();
-  updateTopupUI();
-  updateFreeCaseBtn();
 
   const startPage = location.hash.replace('#', '') || localStorage.getItem(STORAGE.page) || 'hub';
   showPage(PAGES.includes(startPage) ? startPage : 'hub');
@@ -15269,36 +15536,6 @@ window.addEventListener('DOMContentLoaded', () => {
     el.addEventListener('click', e => {
       if (e.target === el) closeModal(el.id);
     });
-  });
-
-  document.addEventListener('keydown', e => {
-    if (e.key === 'Escape') {
-      const modal = getTopOpenModal();
-      if (modal) {
-        e.preventDefault();
-        closeModal(modal.id);
-      }
-      return;
-    }
-    if (e.key !== 'Tab') return;
-    const modal = getTopOpenModal();
-    if (!modal) return;
-    const focusables = getModalFocusables(modal);
-    const panel = prepareModalAccessibility(modal);
-    if (!focusables.length) {
-      e.preventDefault();
-      panel?.focus();
-      return;
-    }
-    const first = focusables[0];
-    const last = focusables[focusables.length - 1];
-    if (e.shiftKey && (document.activeElement === first || !modal.contains(document.activeElement))) {
-      e.preventDefault();
-      last.focus();
-    } else if (!e.shiftKey && (document.activeElement === last || !modal.contains(document.activeElement))) {
-      e.preventDefault();
-      first.focus();
-    }
   });
 
   // Master interval timer for reset texts, daily roll, gift and free case cooldowns
@@ -15331,7 +15568,7 @@ window.addEventListener('DOMContentLoaded', () => {
       showToast('📅 Нові тижневі місії!', 'success');
       soundWin();
     }
-    const dr = document.getElementById('dailyResetText');
+    const dr = currentPage === 'tasks' ? document.getElementById('dailyResetText') : null;
     if (dr) {
       const now = new Date(), mid = new Date(now);
       mid.setHours(24, 0, 0, 0);
@@ -15342,7 +15579,34 @@ window.addEventListener('DOMContentLoaded', () => {
     updateGiftButtonUI();
     updateFreeCaseBtn();
   }, 1000);
-});
+}
+
+function handleGameDialogKey(event) {
+  if (event.key !== 'Escape' && event.key !== 'Tab') return;
+  const modal = getTopOpenModal();
+  if (!modal) return;
+  if (event.key === 'Escape') {
+    event.preventDefault();
+    if (modal.id !== 'riskNotice') closeModal(modal.id);
+    else if (document.body.classList.contains('public-home-active')) dismissPublicRiskNotice();
+    return;
+  }
+  const focusables = getModalFocusables(modal);
+  if (!focusables.length) {
+    event.preventDefault();
+    prepareModalAccessibility(modal)?.focus();
+    return;
+  }
+  const first = focusables[0];
+  const last = focusables[focusables.length - 1];
+  if (event.shiftKey && (document.activeElement === first || !modal.contains(document.activeElement))) {
+    event.preventDefault();
+    last.focus();
+  } else if (!event.shiftKey && (document.activeElement === last || !modal.contains(document.activeElement))) {
+    event.preventDefault();
+    first.focus();
+  }
+}
 
 // Expose globals for HTML inline onclick attributes
 window.showPage = showPage;

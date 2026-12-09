@@ -21,6 +21,7 @@ const panel = section('function renderPerformancePanel()', 'function updateAccou
 const canvases = section('const CANVAS_SIZE = 260;', 'function saveState(');
 const royaleInit = section('function initRoyaleCanvas()', '// ── Compute values');
 const royaleDraw = section('function drawRoyaleWheel(', 'function renderRoyaleParticipantList(', true);
+const taskCards = section('const renderedTaskCards', 'function renderDailyTasks()');
 const plain = value => JSON.parse(JSON.stringify(value));
 const stored = new Map(), classes = new Set(), nodes = new Map();
 const metrics = { saves: 0, resets: 0, caseRenders: 0, filters: 0, shopRenders: 0, mediaQueries: 0 };
@@ -163,6 +164,19 @@ assert.ok(lite.length < full.length * 0.8, 'Lite reduces drawing work without ca
 assert.deepEqual(lite.filter(op => op[0] === 'fillText'), full.filter(op => op[0] === 'fillText'), 'Same participant labels and odds');
 const arc = ops => ops.filter(op => op[0] === 'arc' && op[3] === 112 && op[5] > op[4] && op[5] < 5);
 assert.deepEqual(arc(lite), arc(full), 'Chance arc geometry is identical');
+drawLog.length = 0;
+ctx.renderCanvas(0.5);
+assert.ok(drawLog.some(([op, cap]) => op === 'lineCap' && cap === 'butt'), 'The minimum Classic chance does not extend beyond its arc');
+
+vm.runInContext("upgradeAnimationMode = 'fill';", ctx);
+drawLog.length = 0;
+ctx.renderCanvas(30);
+const fillArcs = drawLog.filter(op => op[0] === 'arc' && op[3] === 104);
+assert.equal(fillArcs.length, 2, 'An idle fill only draws the track and the winning zone');
+const [, winArc] = fillArcs;
+assert.ok(Math.abs(winArc[4] - (-Math.PI / 2 + 1.4 * Math.PI)) < 1e-10, 'The winning zone begins 70% along the ring');
+assert.ok(Math.abs(winArc[5] - 1.5 * Math.PI) < 1e-10, 'The winning zone ends at the finish line');
+vm.runInContext("upgradeAnimationMode = 'classic';", ctx);
 
 let renderedEvents = [];
 nodes.set('liveFeed', { replaceChildren() { renderedEvents = []; } });
@@ -191,7 +205,43 @@ for (const id of ['headerSettingsButton', 'profileSettingsButton', 'performanceM
 }
 assert.match(html, /settings-dialog-content"><section id="performanceModePanel"/);
 assert.ok(!html.match(/profile-identity-actions[^\n]+profile-edit-button[^\n]+Налаштування<\/button>/));
-console.log(`Performance regression checks passed: Auto/Full/Lite, Full overrides all four automatic signals, saved Full reload, immediate real-feed 6/14 restoration, no invented events or catalogue rebuild, canvas operations ${full.length}→${lite.length}, unchanged economy and chance geometry.`);
+vm.runInContext(taskCards, ctx);
+const taskList = {
+  children: [],
+  set innerHTML(markup) { this.children = markup.match(/<div>.*?<\/div>/g).map((row, index) => this.createRow(row, index)); },
+  createRow(markup, index) {
+    const list = this;
+    return { markup, set outerHTML(value) { list.children[index] = list.createRow(value, index); } };
+  },
+};
+ctx.renderTaskCards(taskList, ['<div>first</div>', '<div>second</div>']);
+const [firstTask, secondTask] = taskList.children;
+ctx.renderTaskCards(taskList, ['<div>claimed</div>', '<div>second</div>']);
+assert.notEqual(taskList.children[0], firstTask);
+assert.equal(taskList.children[1], secondTask, 'Unchanged task keeps its DOM node and focus');
+
+const artworkPaths = [...section('const CASE_ARTWORK', 'function createCaseArtwork').matchAll(/'(\/assets\/cases\/[^']+\.webp)'/g)];
+assert.ok(artworkPaths.length >= 14);
+for (const [, path] of artworkPaths) {
+  const original = readFileSync(resolve(root, '.' + path));
+  const preview = readFileSync(resolve(root, '.' + path.replace('/cases/', '/cases/card/')));
+  assert.equal(preview.subarray(8, 12).toString(), 'WEBP');
+  assert.ok(preview.length < original.length / 2, `${path} has a compact catalogue preview`);
+}
+assert.doesNotMatch(html, /https:\/\/(?:fonts\.googleapis\.com|fonts\.gstatic\.com|cdnjs\.cloudflare\.com)/,
+  'The game entry must not depend on font CDNs');
+const fontSheets = [...html.matchAll(/href="(\/assets\/fonts\/[^"]+\.css)"/g)];
+assert.equal(fontSheets.length, 2, 'Keep the game typefaces and icons on the site origin');
+for (const [, path] of fontSheets) {
+  const url = new URL(path, 'https://example.test');
+  const sheet = readFileSync(resolve(root, '.' + url.pathname), 'utf8');
+  for (const [, reference] of sheet.matchAll(/url\(([^)]+)\)/g)) {
+    const font = new URL(reference.replace(/['"]/g, ''), url);
+    assert.equal(font.origin, url.origin);
+    assert.ok(readFileSync(resolve(root, '.' + font.pathname)).length > 0, `Missing font file: ${font.pathname}`);
+  }
+}
+console.log(`Performance regression checks passed: Auto/Full/Lite, Full overrides all four automatic signals, saved Full reload, immediate real-feed 6/14 restoration, no invented events or catalogue rebuild, canvas operations ${full.length}→${lite.length}, unchanged economy and chance geometry, incremental task rows and compact case artwork.`);
 
 // Optional isolated UI fixture: production markup/CSS/render functions, no game
 // boot, accounts, requests or real profile storage. Used for responsive QA.

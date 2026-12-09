@@ -11,13 +11,21 @@ const extract = (from, to) => {
   assert.ok(start >= 0 && end > start, `Missing source section: ${from}`);
   return source.slice(start, end);
 };
+let dateNow = Date.UTC(2026, 0, 1, 22, 59, 59, 999);
+const eventClock = vm.createContext({ Date: { now: () => dateNow }, getTodayKey: () => 'fallback' });
+vm.runInContext(extract('const eventDateCache', 'function getHalloweenEventStatus('), eventClock);
+assert.equal(eventClock.getDateKeyInTimeZone('Europe/Berlin'), '2026-01-01');
+assert.equal(eventClock.getDateKeyInTimeZone('UTC'), '2026-01-01');
+dateNow++;
+assert.equal(eventClock.getDateKeyInTimeZone('Europe/Berlin'), '2026-01-02', 'A cached date changes on the correct midnight');
+assert.equal(eventClock.getDateKeyInTimeZone('UTC'), '2026-01-01');
 const stored = new Map();
 const elements = new Map();
 const element = id => {
   if (!elements.has(id)) {
     const classes = new Set();
     elements.set(id, {
-      id, attributes: {}, tabIndex: 0,
+      id, attributes: {}, dataset: {}, tabIndex: 0,
       setAttribute(name, value) { this.attributes[name] = value; },
       classList: {
         add: name => classes.add(name), remove: name => classes.delete(name),
@@ -42,6 +50,7 @@ const context = vm.createContext({
   getCaseCost: () => context.caseCost,
   getCaseTicketCount: () => context.tickets,
   getVisibleCaseEntries: () => [],
+  getCaseSkinPool: () => Array(8),
   getCaseCollectionTrophyCount: () => 0,
   isRuntimeFeatureEnabled: () => true,
   formatCredits: value => `${Number(value).toFixed(2)} PC`,
@@ -66,6 +75,7 @@ const context = vm.createContext({
 vm.runInContext(extract('const TASK_POOL = [', 'const WEEKLY_TASK_POOL = ['), context);
 vm.runInContext(extract('function createDefaultDaily()', 'function createDefaultWeekly()'), context);
 vm.runInContext(extract('function getCaseAvailability(', 'async function openCatalogCase('), context);
+vm.runInContext(extract('const deferredPageRenders', 'function showPage('), context);
 vm.runInContext(extract('async function openCatalogCase(', 'function renderCaseButtons()'), context);
 vm.runInContext(extract('function toggleMobileMenu()', 'const modalReturnFocus ='), context);
 vm.runInContext(extract('function applySuggestion(', 'function chainUpgradeWonSkin('), context);
@@ -184,6 +194,8 @@ assert.equal(context.selectedTargetSkin.price, 42.5);
 // Render inventory fixtures without touching the player's inventory or credits.
 const inventoryContext = vm.createContext({
   document: { getElementById: element },
+  prefersLightweightMotion: () => true,
+  getProfileTab: () => 'collection',
   renderProfileInventoryCategoryChips() {}, renderProfileInventorySelects() {}, renderProfileInventoryStats() {},
   renderInventorySelection() {}, inventorySelectionMode: false, inventorySelection: new Set(),
   userInventory: [{ id: 'expensive', name: 'AWP | Gungnir', price: 7000 }, { id: 'bound', name: 'FAMAS | Half Sleeve', price: 6.5, accountBound: true }],
@@ -198,9 +210,13 @@ const inventoryContext = vm.createContext({
   formatCredits: value => `${Number(value).toLocaleString('en-US', { maximumFractionDigits: 2 })} PC`
 });
 element('profileInventoryGrid').querySelectorAll = () => [];
+element('profileInventoryGrid').querySelector = () => null;
+element('profileInventoryGrid').scrollIntoView = () => {};
+element('profileInventoryPager').children = [{}, {}, {}];
+vm.runInContext(extract('const deferredPageRenders', 'function showPage('), inventoryContext);
 vm.runInContext(extract('function rarityStripMarkup(', 'function priceWithWear('), inventoryContext);
 vm.runInContext(extract('function inventoryProtectionButton(', 'function toggleInventoryProtection('), inventoryContext);
-vm.runInContext(extract('function renderProfileInventory()', 'function showItemDetail('), inventoryContext);
+vm.runInContext(extract('let renderedProfileInventoryMarkup', 'function showItemDetail('), inventoryContext);
 inventoryContext.renderProfileInventory();
 const inventoryMarkup = element('profileInventoryGrid').innerHTML;
 assert.equal((inventoryMarkup.match(/<article /g) || []).length, 2);
@@ -209,6 +225,18 @@ assert.equal((inventoryMarkup.match(/<\/div><\/div>\s*<div class="profile-inv-ra
 assert.ok(inventoryMarkup.includes('title="7,000 PC"'), 'Keep the complete expensive-skin price available');
 assert.match(inventoryMarkup, /data-profile-sell="bound" disabled/, 'Bound skins stay unsellable');
 assert.equal((inventoryMarkup.match(/data-inventory-protect=/g) || []).length, 2);
+const hiddenProfile = { dataset: { page: 'profile' }, classList: { contains: () => true } };
+const inventoryGrid = element('profileInventoryGrid');
+inventoryGrid.closest = () => hiddenProfile;
+inventoryContext.userInventory = Array.from({ length: 80 }, (_, index) => ({ id: `item-${index}`, name: 'AK-47 | Fixture', price: 10 }));
+inventoryContext.renderProfileInventory();
+assert.equal(inventoryGrid.innerHTML, inventoryMarkup, 'Hidden inventory updates do not rebuild its cards');
+inventoryGrid.closest = () => null;
+inventoryContext.flushDeferredPageRenders('profile');
+assert.equal((inventoryGrid.innerHTML.match(/<article /g) || []).length, 36);
+element('profileInventoryPager').children[2].onclick();
+assert.match(inventoryGrid.innerHTML, /data-inventory-card="item-36"/);
+assert.doesNotMatch(inventoryGrid.innerHTML, /data-inventory-card="item-0"/);
 assert.ok(css.includes('.profile-inv-card-footer{display:grid;width:100%;min-width:0;'));
 assert.ok(css.includes('@container inventory-card (max-width:157px)'), 'Narrow card footers must stack instead of clipping controls');
 
@@ -262,7 +290,7 @@ assert.equal(caseScrollBody.scrollTop, 0, 'Reset desktop scroll after revealing 
 assert.equal(caseScrollPanel.scrollTop, 0, 'Reset the outer mobile scrollbar too');
 assert.equal((caseScrollGrid.innerHTML.match(/class="rarity-surface /g) || []).length, 8);
 assert.deepEqual(Array.from(html.matchAll(/data-nav="([^"]+)"/g), match => match[1]),
-  ['hub', 'case', 'upgrader', 'battle', 'casebattle', 'royale', 'contract', 'tasks', 'stats', 'about', 'profile']);
+  ['hub', 'case', 'upgrader', 'battle', 'casebattle', 'royale', 'rocket', 'contract', 'tasks', 'stats', 'about', 'profile']);
 const hub = extract('function renderCommandHub()', 'function getSignalCampaignProgress()');
 for (const label of ['Баланс', 'Вартість колекції', 'Серія', 'Дублі']) assert.ok(hub.includes(`label: '${label}'`));
 assert.ok(hub.includes('command-hub-collection-progress'));

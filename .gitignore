@@ -16,3 +16,10 @@ android/*.keystore
 roblox/build/
 roblox/media/raw/
 roblox/media/art/
+
+# Local work folders (large media, scratch, IDE)
+tmp/
+promo-vstavka/
+preview/
+.claude/
+android/.idea/

@@ -185,7 +185,7 @@ assert.equal(context.getTargetVal(), fnTarget.price);
 assert.ok(element('targetSkinRarity').textContent.endsWith('· FN'));
 assert.equal(context.makeDemoItem(context.selectedTargetSkin).price, fnTarget.price);
 assert.equal(context.calcChance(1, fnTarget.price), Math.min(90, 1 / fnTarget.price * 90));
-assert.equal((extract('function executeUpgrade()', 'function getFreeCase').match(/makeDemoItem\(tgtSkin\)/g) || []).length, 2, 'Fast and animated victories use the selected exact variant');
+assert.equal((extract('function executeUpgrade()', 'function getFreeCase').match(/makeDemoItem\(tgtSkin\)/g) || []).length, 1, 'All victories share one award path for the selected exact variant');
 
 // Preserve exact price + wear through refresh/cloud sync even with no catalogue.
 const reward = context.makeDemoItem({ ...unrestricted, exclusive: true, accountBound: true, battlePassReward: true }, '-battle-pass', .99);

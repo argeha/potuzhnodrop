@@ -151,6 +151,7 @@ context = vm.createContext({
   renderGameHub: () => context.renderBattlePass()
 });
 vm.runInContext('let battlePassExpanded = true;', context);
+vm.runInContext(section('const deferredPageRenders', 'function showPage('), context);
 vm.runInContext(section('function getBattlePassProgress()', 'function loadAccount()'), context);
 context.renderBattlePass();
 viewport.scrollLeft = 1870; viewport.scrollTop = 13;
@@ -160,7 +161,9 @@ assert.equal(viewport.scrollLeft, 1870); assert.equal(viewport.scrollTop, 13);
 assert.equal(context.window.scrollY, 850);
 assert.equal(context.currentUser.balance, 107); assert.equal(cells.get('free:30').disabled, true);
 assert.equal(context.document.activeElement, viewport); assert.equal(context.focusOptions.preventScroll, true);
+const claimedViewport = viewport;
 context.renderBattlePass();
+assert.equal(viewport, claimedViewport, 'An unchanged PASS keeps the existing viewport and reward controls');
 assert.equal(viewport.scrollLeft, 1870, 'A later hub/background render retains the claimed reward position too');
 context.claimBattlePassReward('free', 30); assert.equal(context.currentUser.balance, 107);
 context.document.activeElement = cells.get('premium:27');
@@ -196,6 +199,7 @@ if (process.argv.includes('--preview')) {
       renderProfileInventory = () => {}, updateAvatarBadge = () => {}, soundWin = () => {}, soundCoin = () => {};
     const renderGameHub = () => renderBattlePass();
     const showToast = text => {document.getElementById('fixtureStatus').textContent=text;};
+    ${section('const deferredPageRenders', 'function showPage(')}
     ${section('function getBattlePassProgress()', 'function loadAccount()')}
     renderBattlePass();
     document.getElementById('jumpToEnd').onclick = () => {

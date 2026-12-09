@@ -17,7 +17,7 @@
     "test:partners": "node --check js/partners.js && node --check src/partners.mjs && node scripts/test-partners.mjs",
     "test:midnight-rift": "node scripts/test-midnight-rift.mjs",
     "test:public-guides": "node scripts/test-public-guides.mjs",
-    "precheck": "npm run test:partners && npm run test:midnight-rift && node scripts/test-official-socials.mjs && node scripts/test-save-races.mjs && node scripts/test-accessibility.mjs && node scripts/test-privacy-disclosures.mjs && npm run test:public-guides",
+    "precheck": "npm run test:partners && npm run test:midnight-rift && node scripts/test-official-socials.mjs && node scripts/test-save-races.mjs && node scripts/test-accessibility.mjs && node scripts/test-privacy-disclosures.mjs && node scripts/test-rocket.mjs && npm run test:public-guides",
     "build:web": "npm run build:styles && npm run build:assets",
     "mobile:prepare": "node scripts/prepare-android-assets.mjs",
     "mobile:sync": "npm run build:web && npx cap sync android",

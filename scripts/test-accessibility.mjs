@@ -29,7 +29,7 @@ f.buttons[0].click(); assert.equal(f.classes.has('reduce-motion'), false);
 f.block(); f.buttons[1].click(); assert.equal(f.classes.has('reduce-motion'), false, 'Failed persistence cannot pretend it saved');
 f.handlers.keydown({ key: 'Escape' }); assert.equal(f.menuClasses.has('hidden'), true); assert.equal(f.focus, 'menu'); assert.equal(f.modes.open, false);
 const modal = fixture(); modal.modal(); modal.handlers.keydown({ key: 'Escape' }); assert.equal(modal.modes.open, true, 'Escape in a modal stays owned by the existing modal focus trap');
-for (const route of ['hub', 'upgrader', 'case', 'battle', 'casebattle', 'royale', 'contract', 'tasks', 'profile', 'stats', 'about']) assert.ok(html.includes(`data-nav="${route}"`), route);
+for (const route of ['hub', 'upgrader', 'case', 'battle', 'casebattle', 'royale', 'rocket', 'contract', 'tasks', 'profile', 'stats', 'about']) assert.ok(html.includes(`data-nav="${route}"`), route);
 assert.ok(html.includes('Дуелі 1v1') && html.includes('site-nav-group'));
 assert.ok(css.includes('100dvh - 80px') && css.includes('overscroll-behavior:contain'));
 assert.ok(css.includes('body.reduce-motion *') && css.includes('.motion-preference-panel button:focus-visible'));

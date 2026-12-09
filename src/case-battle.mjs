@@ -107,7 +107,7 @@ export function buildCaseBattleCatalog(raw, priceForWear, runtime = {}) {
     for (let i = 0; i < 16 && expected(cost) / cost > .90; i++) cost = Math.max(min, pc(Math.max(cost + .01, expected(cost) / .90)));
     cost = pc(cost * Math.max(.1, Math.min(10, Number(runtime.economy?.casePriceMultiplier) || 1)));
     return { id, name, cost, pool, weights: caseBattleWeights(pool, cost), mixed: Boolean(artwork),
-      image: `/assets/cases/${(artwork || id).replaceAll('_', '-')}-v3.png` };
+      image: `/assets/cases/${(artwork || id).replaceAll('_', '-')}-v3.webp` };
   }).filter(Boolean);
 }
 

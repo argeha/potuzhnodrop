@@ -1,5 +1,7 @@
 import { isWebAdPage, enableWebAds } from './web-ads.mjs'
 import { CaseBattleService, CaseBattleError, buildCaseBattleCatalog, caseBattleAccount } from './case-battle.mjs'
+import { eraseRocketAccount, rocketAccountBalance, runRocket } from './rocket.mjs'
+import { ROCKET_VIDEO_PATH, rocketVideo } from './rocket-video.mjs'
 import { PartnerService, PartnerError, partnerAccount } from './partners.mjs'
 
 const JSON_HEADERS = {
@@ -7,6 +9,8 @@ const JSON_HEADERS = {
   'Cache-Control': 'no-store',
   'X-Content-Type-Options': 'nosniff',
 }
+const ROCKET_INGRESS_HEADER = 'X-Potuzhno-Rocket-Received-At'
+const ROCKET_REQUEST_BYTES = 4096
 
 const IMAGE_HOSTS = new Set([
   'community.cloudflare.steamstatic.com',
@@ -227,6 +231,7 @@ const RATE_LIMITS = {
   matchmaking: { limit: 140, windowMs: 60_000 },
   royale: { limit: 360, windowMs: 60_000 },
   caseBattle: { limit: 360, windowMs: 60_000 },
+  rocket: { limit: 300, windowMs: 60_000 },
   steamAuth: { limit: 8, windowMs: 10 * 60_000 },
   steamInventory: { limit: 16, windowMs: 60_000 },
   steam: { limit: 60, windowMs: 60_000 },
@@ -620,6 +625,7 @@ function mobileCorsResponse(request, response) {
 function rateLimitGroup(path) {
   if (path === '/api/partners') return 'profile'
   if (path === '/api/case-battle') return 'caseBattle'
+  if (path === '/api/rocket' || path === '/api/rocket/main') return 'rocket'
   if (path === '/api/admin/login' || path === '/api/admin/activate-invite') return 'adminLogin'
   if (path.startsWith('/api/admin/')) return 'admin'
   if (path === '/api/profile/sync') return 'profile'
@@ -1987,6 +1993,13 @@ export class PotuzhnoState {
         return json(body.admin ? await service.admin(body) : await service.run(body, body.verifiedIdentity || null))
       }
       if (path === '/__internal/case-battle-account') return json(await caseBattleAccount(this.storage, await this.readBody(request), { isPayload, equalHash }))
+      if (path === '/__internal/rocket-identity') return await this.rocketIdentity(request)
+      if (path === '/__internal/rocket-delete-account' && request.method === 'POST') {
+        const { accountKey } = await this.readBody(request, 2048)
+        if (!/^[a-f0-9]{64}$/.test(accountKey)) return json({}, 400)
+        await eraseRocketAccount(this.storage, accountKey)
+        return json({ deleted: true })
+      }
       if (path === '/__internal/arena-quota') return await this.internalArenaQuota(request)
       if (path === '/__internal/mobile-session') return await this.internalMobileSession(request)
       if (path === '/__internal/session-subject') return await this.internalSessionSubject(request)
@@ -2013,6 +2026,7 @@ export class PotuzhnoState {
       if (path === '/api/matchmaking') return await this.matchmaking(request)
       if (path === '/api/royale') return await this.royale(request)
       if (path === '/api/case-battle') return await this.caseBattle(request)
+      if (path === '/api/rocket' || path === '/api/rocket/main') return await this.rocket(request)
       if (path === '/api/presence') return await this.presence(request)
       if (path === '/api/community') return await this.community(request)
       if (path === '/api/community-avatar') return await this.communityAvatar(request)
@@ -2157,6 +2171,7 @@ export class PotuzhnoState {
           : null
         await transaction.delete(key)
         await transaction.delete(ARENA_QUOTA_KEY)
+        await transaction.delete('rocket:account-receipt')
         await transaction.put('steam-account:deleted-at', deletedAt)
         return { existed: true, publicProfile }
       })
@@ -2668,7 +2683,13 @@ export class PotuzhnoState {
         body: JSON.stringify({ action: 'delete-account', accountId: steamId }),
       })),
     )
-    await Promise.allSettled(tasks)
+    const rocket = this.env.POTUZHNO_STATE.get(this.env.POTUZHNO_STATE.idFromName('rocket:public'))
+    const accountKey = await sha256(`steam-account:${steamId}`)
+    const rocketCleanup = rocket.fetch(new Request('https://internal/__internal/rocket-delete-account', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ accountKey }),
+    }))
+    const [rocketResult] = await Promise.all([rocketCleanup, Promise.allSettled(tasks)])
+    if (!rocketResult.ok) throw new Error('Rocket account cleanup failed')
   }
 
   async indexGameProfile(accountId, entry, accountType = gameAccountType(accountId)) {
@@ -3640,6 +3661,68 @@ export class PotuzhnoState {
     // Explicit allowlist: never forward public admin/verifiedIdentity fields.
     return this.partnerHub({ action: body.action, code: cleanText(body.code, 24), token: cleanText(body.token, 40), browserId: cleanText(body.browserId, 40),
       days: Number(body.days), revision: Number(body.revision), verifiedIdentity })
+  }
+
+  async rocketIdentity(request) {
+    const body = await this.readBody(request, 4096)
+    const { accountId, accountType, recoveryHash } = body
+    const steam = accountType === 'steam'
+    const key = steam ? 'steam-account' : `profile:${accountId}`
+    const verify = entry => (steam ? entry?.steamId === accountId : equalHash(entry?.recoveryHash, recoveryHash))
+      && isPayload(entry?.payload) && !entry.payload.moderation?.blocked
+      && (!body.operation || body.createdAt === entry.createdAt)
+    const maxBalance = ADMIN_GAME_MAX_BALANCE * 100
+    if (body.operation) return json(await rocketAccountBalance(this.storage, key, verify, body, maxBalance))
+    const entry = await this.storage.get(key)
+    if (!verify(entry)) return json({}, 403)
+    const hidden = adminProfileVisibility(entry.payload.visibility, entry.updatedAt).hidden
+    const revision = Number(entry.revision) || 1
+    const profile = body.includeProfile && revision > body.revision ? { payload: entry.payload, revision, updatedAt: entry.updatedAt } : undefined
+    return json({ name: hidden ? 'Прихований гравець' : (cleanText(entry.payload.account?.nick, 24) || 'Гравець'),
+      balance: Math.max(0, Math.min(maxBalance, Math.round((Number(entry.payload.balance) || 0) * 100))), revision, createdAt: entry.createdAt, profile })
+  }
+
+  async rocket(request) {
+    if (request.method !== 'POST') return json({ error: 'Method not allowed' }, 405)
+    let body
+    try { body = await this.readBody(request, ROCKET_REQUEST_BYTES) } catch { return json({ error: 'Invalid Rocket request' }, 400) }
+    if (!['status', 'join', 'cash'].includes(body?.action)) return json({ error: 'Invalid Rocket action' }, 400)
+    const receivedAt = Number(request.headers.get(ROCKET_INGRESS_HEADER)) || Date.now()
+    let proof = null
+    if (body.identity === 'steam') {
+      const accountId = await this.authenticatedSteamIdForCommunity(request)
+      if (accountId) proof = { accountId, accountType: 'steam' }
+    } else if (body.identity === 'cloud' && ID.test(String(body.accountId || '')) && RECOVERY_CODE.test(String(body.recoveryCode || ''))) {
+      proof = { accountId: body.accountId, accountType: 'cloud', recoveryHash: await sha256(body.recoveryCode) }
+    }
+    let identity = null
+    let accountRequest = null
+    if (proof) {
+      const accountName = `${proof.accountType === 'steam' ? 'steam-account' : 'profile'}:${proof.accountId}`
+      const stub = this.env.POTUZHNO_STATE.get(this.env.POTUZHNO_STATE.idFromName(accountName))
+      accountRequest = extra => stub.fetch(new Request('https://internal/__internal/rocket-identity', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...proof, ...extra }),
+      }))
+      const response = await accountRequest({ includeProfile: body.includeProfile === true, revision: Number(body.revision) || 0 })
+      if (response.ok) {
+        const profileState = await response.json()
+        // Cloudflare can briefly run the previous code on an active account object.
+        if (!Number.isSafeInteger(profileState.balance) || !Number.isSafeInteger(profileState.revision)) {
+          return json({ error: 'Баланс оновлюється. Повтори внесок після синхронізації.' }, 503)
+        }
+        identity = { ...profileState, key: await sha256(accountName) }
+      }
+    }
+    const state = await runRocket(this.storage, body, identity, { receivedAt, wallet: async (player, operation) => {
+      const response = await accountRequest({ operation, createdAt: player.createdAt })
+      if (!response.ok) throw new Error('Rocket balance temporarily unavailable')
+      const result = await response.json()
+      if (typeof result.error !== 'string' || (!result.error && !Number.isSafeInteger(result.revision))) {
+        throw new Error('Rocket balance temporarily unavailable')
+      }
+      return result
+    } })
+    return json({ ...state, profile: state.profile || identity?.profile })
   }
 
   async caseBattle(request) {
@@ -5142,6 +5225,27 @@ async function requestBodyForRouting(request) {
   }
 }
 
+async function stampRocketRequest(request) {
+  // Only a complete, bounded request is timestamped. Replace any inbound value.
+  const reader = request.body?.getReader()
+  if (!reader) return null
+  const body = new Uint8Array(ROCKET_REQUEST_BYTES)
+  let length = 0
+  while (true) {
+    const { value, done } = await reader.read()
+    if (done) break
+    if (length + value.byteLength > body.byteLength) {
+      void reader.cancel().catch(() => {})
+      return null
+    }
+    body.set(value, length)
+    length += value.byteLength
+  }
+  const headers = new Headers(request.headers)
+  headers.set(ROCKET_INGRESS_HEADER, String(Date.now()))
+  return new Request(request.url, { method: request.method, headers, body: body.subarray(0, length) })
+}
+
 async function rateLimitResponse(request, env, path) {
   const group = rateLimitGroup(path)
   const address = request.headers.get('CF-Connecting-IP') || request.headers.get('X-Forwarded-For')?.split(',')[0]?.trim() || 'local'
@@ -5203,6 +5307,8 @@ async function stateForRequest(request, env, path) {
     name = 'catalog'
   } else if (path === '/api/presence') {
     name = 'presence'
+  } else if (path === '/api/rocket' || path === '/api/rocket/main') {
+    name = 'rocket:public'
   } else if (path === '/api/community' || path === '/api/community-avatar') {
     name = 'community'
   } else if (path === '/api/matchmaking' && request.method === 'POST') {
@@ -5229,6 +5335,7 @@ export default {
     const path = url.pathname
     const origin = request.headers.get('Origin') || ''
     const nativeRequest = isMobileAppOrigin(origin)
+    if (path === ROCKET_VIDEO_PATH) return rocketVideo(request, env.ASSETS)
     if (isWebAdPage(request, env)) {
       // Always fetch a complete HTML representation for the fresh CSP nonce.
       const headers = new Headers(request.headers)
@@ -5261,6 +5368,11 @@ export default {
       }
       if (request.method === 'POST') {
         if (origin && origin !== url.origin && !nativeRequest) return json({ error: 'Некоректне походження запиту.' }, 403)
+        if (path === '/api/rocket' || path === '/api/rocket/main') {
+          const stamped = await stampRocketRequest(request).catch(() => null)
+          if (!stamped) return mobileCorsResponse(request, json({ error: 'Invalid Rocket request' }, 400))
+          request = stamped
+        }
       }
       const limited = await rateLimitResponse(request, env, path)
       if (limited) return mobileCorsResponse(request, limited)
