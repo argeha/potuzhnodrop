@@ -95,6 +95,7 @@ function showPage(id) {
     if (requestedId !== 'hub') showToast('Цей режим зараз приховано адміністрацією.', 'info');
   }
   document.body.dataset.page = id;
+  syncInventoryNav(false, id);
   if (currentPage === id && document.querySelector(`[data-page="${id}"]:not(.hidden)`)) {
     return;
   }
@@ -204,6 +205,7 @@ function setProfileTab(tab) {
   const next = PROFILE_SECTION_TABS.includes(tab) ? tab : 'collection';
   try { localStorage.setItem(STORAGE.profileTab, next); } catch {}
   renderProfileTabs();
+  if (next !== 'collection') syncInventoryNav(false, currentPage);
   if (next === 'collection' && currentPage === 'profile') renderProfileInventory();
   if (next === 'bonuses') window.PotuzhnoPartners?.refresh(true);
 }
@@ -216,8 +218,23 @@ function openInventoryPage() {
   setProfileTab('collection');
   recordStarterTaskVisit('inventoryViews');
   if (currentPage !== 'profile') showPage('profile');
+  syncInventoryNav(true, 'profile');
   requestAnimationFrame(() => {
     document.getElementById('profileInventoryPanel')?.scrollIntoView({ behavior: prefersLightweightMotion() ? 'instant' : 'smooth', block: 'start' });
+  });
+}
+
+// «Інвентар» is a tab of the profile page, so it has no page id of its own.
+// Highlight the inventory link instead of «Профіль» while it is open.
+function syncInventoryNav(inventoryActive, page) {
+  document.querySelectorAll('[data-inventory-nav]').forEach(el => {
+    el.classList.toggle('active', inventoryActive);
+    el.setAttribute('aria-current', inventoryActive ? 'page' : 'false');
+  });
+  document.querySelectorAll('[data-nav="profile"], [data-mobile-nav="profile"]').forEach(el => {
+    const active = !inventoryActive && page === 'profile';
+    el.classList.toggle('active', active);
+    el.setAttribute('aria-current', active ? 'page' : 'false');
   });
 }
 
@@ -1681,7 +1698,31 @@ function openDailyTaskGuide(id) {
   }
   if (id === 'catalog_view' || id.startsWith('cases_')) return showPage('case');
   if (id === 'rolls_1') return showPage('upgrader');
+  setTasksTab('daily');
   showPage('tasks');
+}
+
+// The tasks page is split into tabs: daily goals first, then season/events,
+// achievements and the leaderboard, so it is no longer one 3 600 px scroll.
+const TASKS_TABS = ['daily', 'season', 'goals', 'rank'];
+
+// The header season chip must not carry a literal showPage('tasks') in its
+// onclick: the runtime page switch un-hides every such element, which used to
+// show the event chip even when no season was running.
+function openSeasonMap() {
+  setTasksTab('season');
+  showPage('tasks');
+}
+function setTasksTab(tab) {
+  const next = TASKS_TABS.includes(tab) ? tab : 'daily';
+  const doc = globalThis.document;
+  if (!doc?.querySelectorAll) return;
+  doc.querySelectorAll('[data-tasks-tab]').forEach(button => {
+    const active = button.dataset.tasksTab === next;
+    button.classList.toggle('is-active', active);
+    button.setAttribute('aria-selected', active ? 'true' : 'false');
+  });
+  doc.querySelectorAll('[data-tasks-panel]').forEach(panel => panel.classList.toggle('hidden', panel.dataset.tasksPanel !== next));
 }
 
 const WEEKLY_TASK_POOL = [
@@ -2145,8 +2186,23 @@ function setSteamImportRecord(steamId, record) {
 }
 
 const CURRENCY_TOKEN = 'PC';
-const integerCreditFormat = new Intl.NumberFormat('en-US', { maximumFractionDigits: 2 });
-const decimalCreditFormat = new Intl.NumberFormat('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+// PC amounts follow the interface language: «7 000,50 PC» in Ukrainian,
+// «7,000.50 PC» in English. Formatters are cached per language.
+const CREDIT_LOCALES = Object.freeze({ uk: 'uk-UA', en: 'en-US', pl: 'pl-PL', es: 'es-ES', de: 'de-DE' });
+const creditFormatCache = new Map();
+function getCreditFormats() {
+  const language = globalThis.PotuzhnoI18n?.language || globalThis.document?.documentElement?.lang || 'en';
+  const locale = CREDIT_LOCALES[language] || CREDIT_LOCALES.en;
+  let formats = creditFormatCache.get(locale);
+  if (!formats) {
+    formats = {
+      integer: new Intl.NumberFormat(locale, { maximumFractionDigits: 2 }),
+      decimal: new Intl.NumberFormat(locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 })
+    };
+    creditFormatCache.set(locale, formats);
+  }
+  return formats;
+}
 
 function getCurrencyToken() {
   const season = getActiveSeason();
@@ -2155,7 +2211,8 @@ function getCurrencyToken() {
 
 function formatCreditValue(v) {
   const value = Math.max(0, roundPc(v));
-  return (Number.isInteger(value) ? integerCreditFormat : decimalCreditFormat).format(value);
+  const formats = getCreditFormats();
+  return (Number.isInteger(value) ? formats.integer : formats.decimal).format(value);
 }
 
 function formatCredits(v) {
@@ -2501,7 +2558,7 @@ function getActiveSeason() {
 
 function getPageDisplayTitle(id) {
   const standard = {
-    hub: 'Ігровий центр', upgrader: 'Апгрейд', case: 'Кейси', casebattle: 'Case Battle', battle: 'Бій', royale: 'Battle Royale',
+    hub: 'Ігровий центр', upgrader: 'Апгрейд', case: 'Кейси', casebattle: 'Case Battle', battle: 'Дуелі 1v1', royale: 'Battle Royale',
     rocket: 'Ракетка', contract: 'Контракт', tasks: 'Завдання', profile: 'Профіль', stats: 'Статистика', about: 'Про гру'
   };
   const season = getActiveSeason();
@@ -3452,6 +3509,7 @@ function finishMidnightRift(run) {
 function goToNightfallDistrict(stepId) {
   const step = PULSE_CIRCUIT.steps.find(entry => entry.id === stepId);
   if (!step) return;
+  if (step.page === 'tasks') setTasksTab('season');
   showPage(step.page);
   if (step.id === 'arena') {
     window.setTimeout(() => document.getElementById('targetArena')?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 220);
@@ -7886,12 +7944,15 @@ function renderCommandHub() {
   renderNewcomerGuide();
 
   const pulse = document.getElementById('hubPulseStats');
+  // Streak and duplicates appear only once there is something to show, so a
+  // new player does not start with a row of zeros and dashes.
+  const streakDays = Math.max(0, Number(gameState.dailyStreak?.current) || 0);
   if (pulse) pulse.innerHTML = [
     { icon: 'fa-coins', label: 'Баланс', value: formatCredits(currentUser?.balance || 0), accent: 'amber' },
     { icon: 'fa-gem', label: 'Вартість колекції', value: formatCredits(collectionValue), accent: 'cyan' },
-    { icon: 'fa-fire', label: 'Серія', value: `${Math.max(0, Number(gameState.dailyStreak?.current) || 0)} дн.`, accent: 'orange' },
-    { icon: 'fa-copy', label: 'Дублі', value: duplicateCount ? `×${duplicateCount}` : '—', accent: 'violet' }
-  ].map(stat => `<div class="command-hub-pulse-card is-${stat.accent}"><i class="fa-solid ${stat.icon}"></i><span>${stat.label}</span><strong>${stat.value}</strong></div>`).join('');
+    streakDays > 0 && { icon: 'fa-fire', label: 'Серія', value: `${streakDays} дн.`, accent: 'orange' },
+    duplicateCount > 0 && { icon: 'fa-copy', label: 'Дублі', value: `×${duplicateCount}`, accent: 'violet' }
+  ].filter(Boolean).map(stat => `<div class="command-hub-pulse-card is-${stat.accent}"><i class="fa-solid ${stat.icon}"></i><span>${stat.label}</span><strong>${stat.value}</strong></div>`).join('');
 
   const focus = document.getElementById('hubDailyFocus');
   if (focus) {
@@ -8013,7 +8074,7 @@ function renderSignalSeasonHub() {
   const phase = progress.completed >= progress.total ? 'ЛЕГЕНДА' : progress.completed >= 4 ? 'РЕЗОНАНС' : progress.completed >= 2 ? 'ПОСИЛЕННЯ' : 'СКАНУВАННЯ';
   const nodes = progress.nodes.map(node => `<i class="${node.done ? 'is-done' : next?.id === node.id ? 'is-next' : ''}" title="${escapeHtml(node.title)}"></i>`).join('');
   root.innerHTML = `<article class="signal-season-hub-card"><div class="signal-season-hub-beacon" aria-hidden="true"><i class="fa-solid fa-satellite-dish"></i><span>01</span></div><div class="signal-season-hub-copy"><p><i class="fa-solid fa-tower-broadcast"></i> ${escapeHtml(runtimeSeason.title)} · ФАЗА ${phase}</p><h2>${progress.completed} <small>/ ${progress.total}</small> вузлів у мережі</h2><span>${next ? `Наступний сигнал: ${escapeHtml(next.title)} · ${escapeHtml(next.note)}` : escapeHtml(runtimeSeason.subtitle)}</span></div><div class="signal-season-hub-meter"><div class="signal-season-hub-meter-top"><strong>${progress.percent}%</strong><small>${claimed}/${progress.rewards.length} нагород</small></div><i aria-label="Прогрес сезону ${progress.percent}%"><b style="width:${progress.percent}%"></b></i><div class="signal-season-hub-nodes" aria-hidden="true">${nodes}</div></div><button type="button" data-signal-open>Відкрити сезон <i class="fa-solid fa-arrow-right"></i></button></article>`;
-  root.querySelector('[data-signal-open]')?.addEventListener('click', () => showPage('tasks'));
+  root.querySelector('[data-signal-open]')?.addEventListener('click', () => { setTasksTab('season'); showPage('tasks'); });
 }
 
 function renderSignalSeason() {
@@ -8170,24 +8231,29 @@ function renderStatsPage() {
   const completedCollections = COLLECTION_DEFINITIONS.filter(collection => getCollectionProgress(collection).complete).length;
 
   const overview = document.getElementById('statsOverviewGrid');
+  // Collection value and opened cases already live on the hub and in «Кар'єра»
+  // below, so the overview keeps only figures that appear nowhere else.
   if (overview) overview.innerHTML = [
-    { icon: 'fa-gem', label: 'Вартість колекції', value: formatCredits(inventoryValue), tone: 'cyan' },
     { icon: 'fa-bullseye', label: 'Виграші апгрейду', value: `${winRate}%`, note: `${Number(stats.wins) || 0} / ${Number(stats.rounds) || 0}`, tone: 'emerald' },
-    { icon: 'fa-box-open', label: 'Відкрито кейсів', value: String(Number(allTime.cases) || Number(stats.cases) || 0), tone: 'amber' },
     { icon: 'fa-trophy', label: 'Найкраща ціль', value: formatCredits(Number(stats.bestValue) || 0), tone: 'violet' },
     { icon: 'fa-sack-dollar', label: 'Продано', value: formatCredits(Number(allTime.sellValue) || 0), note: `${Number(allTime.sells) || Number(stats.sells) || 0} предметів`, tone: 'green' },
-    { icon: 'fa-copy', label: 'Запас дублів', value: duplicateCount ? `×${duplicateCount}` : '—', note: `${userInventory.length} предметів`, tone: 'slate' }
+    { icon: 'fa-boxes-stacked', label: 'Предметів', value: String(userInventory.length), note: duplicateCount ? `дублів ×${duplicateCount}` : (inventoryValue ? formatCredits(inventoryValue) : ''), tone: 'slate' }
   ].map(card => `<article class="stats-overview-card is-${card.tone}"><i class="fa-solid ${card.icon}"></i><span>${card.label}</span><strong>${card.value}</strong>${card.note ? `<small>${card.note}</small>` : ''}</article>`).join('');
 
   const modes = document.getElementById('statsModeBreakdown');
   if (modes) modes.innerHTML = [
     { icon: 'fa-box-open', label: 'Кейси', value: Number(allTime.cases) || Number(stats.cases) || 0, note: `${Number(allTime.freeCases) || 0} безкоштовних` },
     { icon: 'fa-bolt', label: 'Апгрейди', value: Number(allTime.rounds) || Number(stats.rounds) || 0, note: `${Number(allTime.wins) || Number(stats.wins) || 0} перемог` },
-    { icon: 'fa-swords', label: 'Бої', value: Number(allTime.battles) || Number(stats.battles) || 0, note: `${Number(allTime.battleWins) || Number(stats.battleWins) || 0} перемог` },
-    { icon: 'fa-crown', label: 'Royale', value: Number(allTime.royaleWins) || 0, note: 'перемог у спільних раундах' },
+    { icon: 'fa-swords', label: 'Дуелі 1v1', value: Number(allTime.battles) || Number(stats.battles) || 0, note: `${Number(allTime.battleWins) || Number(stats.battleWins) || 0} перемог` },
+    { icon: 'fa-crown', label: 'Battle Royale', value: Number(allTime.royaleWins) || 0, note: 'перемог у спільних раундах' },
     { icon: 'fa-boxes-packing', label: 'Контракти', value: Number(allTime.contracts) || Number(stats.contracts) || 0, note: 'укладено' },
-    { icon: 'fa-layer-group', label: 'Колекції', value: `${completedCollections}/${COLLECTION_DEFINITIONS.length}`, note: 'завершено' }
-  ].map(row => `<div class="stats-mode-row"><i class="fa-solid ${row.icon}"></i><span>${row.label}<small>${row.note}</small></span><strong>${row.value}</strong></div>`).join('');
+    { icon: 'fa-layer-group', label: 'Колекції', value: `${completedCollections}/${COLLECTION_DEFINITIONS.length}`, note: 'завершено' },
+    // Online modes keep their rounds on the server; link to them instead of showing a fake 0.
+    { icon: 'fa-boxes-stacked', label: 'Case Battle', page: 'casebattle', note: 'онлайн · історія в самому режимі' },
+    { icon: 'fa-rocket', label: 'Ракетка', page: 'rocket', note: 'онлайн · історія в самому режимі' }
+  ].map(row => `<div class="stats-mode-row"><i class="fa-solid ${row.icon}"></i><span>${row.label}<small>${row.note}</small></span>${row.page
+    ? `<button type="button" class="stats-mode-link" onclick="showPage('${row.page}')">Відкрити <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></button>`
+    : `<strong>${row.value}</strong>`}</div>`).join('');
 
   renderRoundHistory();
 
@@ -11587,7 +11653,16 @@ function renderCaseCatalog() {
       <b><i class="fa-solid fa-trophy"></i> ${totalTrophies} / ${filtered.length || 0}</b>
     </div>` : '';
 
-  grid.innerHTML = `${collectionIntro}${filtered.map(([id, c]) => {
+  // HOT / EXCLUSIVE / POPULAR were on nearly every case, so they told the player
+  // nothing. Only distinctive labels (NEW, BEST VALUE, FARM, seasonal…) are shown.
+  const CASE_GENERIC_BADGES = new Set(['HOT', 'EXCLUSIVE', 'POPULAR']);
+  // Cases the player can afford come first (stable order inside each group),
+  // so a new player with a small balance does not start at 600 PC cases.
+  const balanceNow = Number(currentUser?.balance) || 0;
+  const affordable = ([id]) => { const cost = getCaseCost(id); return cost > 0 && cost <= balanceNow; };
+  const ordered = isCollectionView ? filtered : [...filtered.filter(affordable), ...filtered.filter(entry => !affordable(entry))];
+
+  grid.innerHTML = `${collectionIntro}${ordered.map(([id, c]) => {
     const itemCount = getCaseSkinPool(id).length;
     const caseCost = getCaseCost(id);
     const collection = getCaseCollectionProgress(id);
@@ -11604,7 +11679,7 @@ function renderCaseCatalog() {
     const openHint = caseAvailabilityLabel(availability);
     return `
       <div class="case-catalog-card tier-${c.category || 'hot'} group">
-        <span class="case-catalog-badge ${c.badgeClass || 'badge-hot'}">${c.badge || 'HOT'}</span>
+        ${CASE_GENERIC_BADGES.has(c.badge || 'HOT') ? '' : `<span class="case-catalog-badge ${c.badgeClass || 'badge-hot'}">${c.badge}</span>`}
         <div class="case-catalog-art">
           <div class="w-28 h-28 sm:w-32 sm:h-32 case-preview-svg group-hover:scale-105 transition-transform duration-300">
             ${createCaseArtwork(id, c.name, c.theme, c.artwork)}
@@ -11615,7 +11690,7 @@ function renderCaseCatalog() {
             <h3 class="font-heading">${c.name}</h3>
             <span>${itemCount} скінів</span>
           </div>
-          <div class="case-catalog-offer"><span><i class="fa-solid fa-shield-halved"></i> Фіксована ціна</span><strong>${openCost}</strong></div>
+          <div class="case-catalog-offer"><strong>${openCost}</strong></div>
           <p class="case-catalog-description">${c.desc}</p>
           ${contextMarkup}
         </div>

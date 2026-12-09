@@ -4,8 +4,10 @@
   if (!page) return;
   const t = text => window.PotuzhnoI18n?.translate(text) || text;
   const put = (id, text) => { const el = byId(id); if (el.textContent !== text) el.textContent = text; };
-  const creditFormat = new Intl.NumberFormat(undefined, { maximumFractionDigits: 2 });
-  const credits = cents => `${creditFormat.format(cents / 100)} PC`;
+  // Same number style as the rest of the game (follows the interface language).
+  const credits = cents => typeof formatCredits === 'function'
+    ? formatCredits(cents / 100)
+    : `${new Intl.NumberFormat(undefined, { maximumFractionDigits: 2 }).format(cents / 100)} PC`;
   const multiplier = value => `×${(value / 100).toFixed(2)}`;
   const stake = byId('rocketStake');
   const action = byId('rocketAction');
@@ -210,7 +212,8 @@
       const preset = button.dataset.rocketStake;
       button.disabled = stake.disabled || (preset !== 'all' && Number(preset) > limit);
     }
-    put('rocketBalance', balance == null ? '—' : credits(balance));
+    // Rocket stakes are server-side; a guest's local balance cannot be used here.
+    put('rocketBalance', balance == null ? t('Потрібен вхід через Steam') : credits(balance));
     put('rocketPayoutLabel', t(cashing ? 'Поточна виплата' : 'Виплата'));
     put('rocketMessage', problem ? t(errors[problem]) : mine?.payout != null ? `${multiplier(mine.multiplier)} · ${credits(mine.payout)}` : '');
   }

@@ -985,6 +985,7 @@ body.halloween-season .nav-link:hover,body.halloween-season .nav-link.active{bor
 body.halloween-season .live-skin-strip{border-color:rgba(192,132,252,.22)!important;background:linear-gradient(90deg,rgba(28,11,29,.98),rgba(39,17,58,.94) 48%,rgba(6,41,51,.96))!important;box-shadow:0 10px 28px rgba(0,0,0,.27)}
 body.halloween-season .live-skin-strip::before{background:linear-gradient(90deg,rgba(251,146,60,.19),transparent 27%,transparent 73%,rgba(34,211,238,.18))}
 body.halloween-season #liveFeedLabel.is-nightfall{color:#fed7aa!important;text-shadow:0 0 14px rgba(251,146,60,.45)}
+.season-signal.hidden{display:none!important}
 .season-signal{position:relative;z-index:2;display:inline-grid;grid-template-columns:auto auto;gap:0 5px;align-items:center;margin-right:15px;border:1px solid rgba(251,146,60,.52);border-radius:11px;background:linear-gradient(135deg,rgba(124,45,18,.48),rgba(76,29,149,.42));padding:5px 9px;color:#fed7aa;box-shadow:inset 0 1px rgba(255,255,255,.12),0 0 17px rgba(168,85,247,.16);font-size:9px;font-weight:950;letter-spacing:.08em;text-align:left;transition:.18s}
 .season-signal:hover{border-color:#fbbf24;background:linear-gradient(135deg,rgba(180,83,9,.65),rgba(109,40,217,.5));box-shadow:0 0 22px rgba(251,146,60,.34);transform:translateY(-1px)}
 .season-signal>i{grid-row:1/3;color:#fbbf24;font-size:16px;text-shadow:0 0 10px rgba(251,191,36,.65)}.season-signal small{color:#c4b5fd;font-size:7px;letter-spacing:.04em}
@@ -2321,3 +2322,60 @@ body.public-home-active > .public-home {
 @media (max-width: 760px) {
   .public-home-hero, .public-home-cards { grid-template-columns: minmax(0, 1fr); }
 }
+
+/* ---- UX polish (Dec 2026): hub, header, catalogue, tasks, battles ---- */
+/* Hub: stat tiles fill the row whatever their count; Telegram is a slim strip. */
+.command-hub-pulse{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))!important}
+#hubTelegramLink{gap:12px;border-radius:12px;padding:10px 16px}
+#hubTelegramLink .official-telegram-eyebrow,#hubTelegramLink .official-telegram-copy>span:last-child{display:none}
+#hubTelegramLink .official-telegram-icon img{width:22px;height:22px}
+@media(min-width:1024px){.command-hub-mode-grid{grid-template-columns:repeat(4,minmax(0,1fr))!important}}
+@media(max-width:1023px){
+  .command-hub-mode-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important}
+  .command-hub-mode{min-height:64px!important;grid-template-columns:30px minmax(0,1fr)!important;gap:8px!important;padding:10px 11px!important}
+  .command-hub-mode small,.command-hub-mode>em{display:none!important}
+}
+@media(max-width:760px){
+  #hubTelegramLink{flex-wrap:nowrap!important;padding:9px 12px}
+  #hubTelegramLink .official-telegram-identity{display:none}
+}
+/* Phone header: the «P» mark replaces the cut-off wordmark and the balance stays visible. */
+@media(max-width:639px){
+  .header-brand .brand-wordmark{display:none!important}
+  #userBalanceBox{display:flex!important;gap:6px;padding:4px 8px}
+  #userBalanceBox>button[onclick="openInventoryPage()"],#userBalanceBox>button[onclick="openModal('topupModal')"]{display:none}
+}
+/* Tasks page tabs */
+.tasks-tabs{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;border:1px solid rgba(148,163,184,.18);border-radius:14px;background:rgba(10,14,22,.72);padding:5px}
+.tasks-tabs::-webkit-scrollbar{display:none}
+.tasks-tabs button{display:inline-flex;flex:1 0 auto;align-items:center;justify-content:center;gap:7px;border-radius:10px;padding:9px 14px;color:#9ca3af;font-size:13px;font-weight:800;white-space:nowrap;transition:background .15s,color .15s}
+.tasks-tabs button:hover{color:#f3f4f6;background:rgba(255,255,255,.04)}
+.tasks-tabs button.is-active,.tasks-tabs button[aria-selected="true"]{background:rgba(251,191,36,.14);color:#fcd34d;box-shadow:inset 0 0 0 1px rgba(251,191,36,.35)}
+.tasks-tabs button:focus-visible{outline:2px solid #67e8f9;outline-offset:2px}
+@media(max-width:520px){.tasks-tabs button{padding:8px 10px;font-size:12px}}
+/* Stats: online modes link out instead of showing a count */
+.stats-mode-link{display:inline-flex;align-items:center;gap:6px;border:1px solid rgba(103,232,249,.3);border-radius:9px;padding:5px 10px;color:#a5f3fc;font-size:12px;font-weight:800;white-space:nowrap}
+.stats-mode-link:hover{background:rgba(103,232,249,.08)}
+/* Shared «Бої» switcher on 1v1 / Case Battle / Battle Royale */
+.battle-mode-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 14px;margin-bottom:14px}
+.battle-mode-tabs{display:flex;gap:5px;overflow-x:auto;scrollbar-width:none;border:1px solid rgba(148,163,184,.18);border-radius:13px;background:rgba(10,14,22,.72);padding:4px}
+.battle-mode-tabs::-webkit-scrollbar{display:none}
+.battle-mode-tabs a{display:inline-flex;align-items:center;gap:7px;border-radius:9px;padding:8px 13px;color:#9ca3af;font-size:13px;font-weight:800;white-space:nowrap}
+.battle-mode-tabs a:hover{color:#f3f4f6;background:rgba(255,255,255,.04)}
+.battle-mode-tabs a.is-active{background:rgba(251,191,36,.14);color:#fcd34d;box-shadow:inset 0 0 0 1px rgba(251,191,36,.35)}
+.battle-mode-hint{margin:0;color:#9ca3af;font-size:12px;font-weight:600}
+.battle-mode-hint i{margin-right:4px;color:#c4b5fd}
+.battle-mode-hint a{color:#c4b5fd;font-weight:800;text-decoration:underline;text-underline-offset:3px}
+@media(max-width:520px){.battle-mode-tabs{width:100%}.battle-mode-tabs a{flex:1 0 auto;justify-content:center;padding:8px 9px;font-size:12px}}
+/* Case Battle: compact case rows instead of tall cards */
+.cb-catalog{grid-template-columns:repeat(auto-fill,minmax(250px,1fr))!important;gap:8px!important}
+.cb-case-card{display:grid!important;grid-template-columns:52px minmax(0,1fr) auto;grid-template-areas:"img name qty" "img meta qty" "img price odds";align-items:center;column-gap:10px;row-gap:1px;text-align:left!important;padding:8px 10px!important}
+.cb-case-card>img{grid-area:img;width:52px!important;height:52px!important}
+.cb-case-card h3{grid-area:name;margin:0!important;line-height:1.25}
+.cb-case-card .cb-case-kinds{grid-area:meta;margin:0;font-size:10px;line-height:1.3}
+.cb-case-card>strong{grid-area:price}
+.cb-case-card .cb-quantity{grid-area:qty;margin:0}
+.cb-case-card .cb-text-button{grid-area:odds;justify-self:end;margin:0;font-size:10px}
+@media(min-width:768px){.cb-catalog{max-height:420px;overflow-y:auto;padding-right:4px}}
+.stats-overview-grid{grid-template-columns:repeat(auto-fit,minmax(170px,1fr))!important}
+@media(max-width:760px){#hubTelegramLink .official-telegram-copy{flex:1 1 auto;min-width:0}#hubTelegramLink .official-telegram-cta{flex:0 0 auto;padding:8px 10px}#hubTelegramLink .official-telegram-cta span:first-child{display:none}}

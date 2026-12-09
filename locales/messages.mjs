@@ -3,6 +3,7 @@
 import { caseBattleMessages } from './case-battle.mjs';
 import { partnerMessages } from './partners.mjs';
 import { rocketMessages } from './rocket.mjs';
+import { uxPolishMessages } from './ux-polish.mjs';
 import { guideNavigation } from '../content/public-guides.mjs';
 const guideMessages = [
   ['Довідка про гру', 'Game guide', 'Poradnik do gry', 'Guía del juego', 'Spielhilfe'],
@@ -2186,4 +2187,4 @@ const baseMessages = [
   ['Оновлюємо каталог результатів. Предмети не витрачаються.', 'Updating the result catalogue. No items are consumed.', 'Aktualizowanie katalogu wyników. Przedmioty nie są zużywane.', 'Actualizando el catálogo de resultados. No se consume ningún objeto.', 'Ergebniskatalog wird aktualisiert. Keine Gegenstände werden verbraucht.'],
 ];
 const existingMessages = new Set(baseMessages.map(row => row[0]));
-export const messages = [...baseMessages, ...[...caseBattleMessages, ...partnerMessages, ...guideMessages, ...rocketMessages].filter(row => { if (existingMessages.has(row[0])) return false; existingMessages.add(row[0]); return true; })];
+export const messages = [...baseMessages, ...[...caseBattleMessages, ...partnerMessages, ...guideMessages, ...rocketMessages, ...uxPolishMessages].filter(row => { if (existingMessages.has(row[0])) return false; existingMessages.add(row[0]); return true; })];

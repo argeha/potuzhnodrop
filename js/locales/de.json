@@ -2420,5 +2420,15 @@
   "Ракета в польоті": "Rakete im Flug",
   "Політ завершено": "Flug beendet",
   "До старту": "Bis zum Start",
-  "Наступний раунд за мить": "Gleich beginnt die nächste Runde"
+  "Наступний раунд за мить": "Gleich beginnt die nächste Runde",
+  "Потрібен вхід через Steam": "Steam-Anmeldung erforderlich",
+  "Однакові кейси, найбільша сума забирає все": "Gleiche Kisten, die höchste Summe gewinnt alles",
+  "Розділи завдань": "Aufgabenbereiche",
+  "Сезон і події": "Saison & Events",
+  "дублів ×{0}": "Duplikate ×{0}",
+  "онлайн · історія в самому режимі": "online · Verlauf im Modus selbst",
+  "Немає суперника?": "Kein Gegner?",
+  "Battle Royale з ботами": "Battle Royale mit Bots",
+  "стартує одразу.": "startet sofort.",
+  "Режими боїв": "Kampfmodi"
 }

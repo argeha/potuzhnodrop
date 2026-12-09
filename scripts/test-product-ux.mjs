@@ -158,7 +158,7 @@ await Promise.resolve();
 assert.ok(element('casesCatalogGrid').innerHTML.includes('Спробувати ще раз'), 'Failed catalogue load must offer a retry');
 
 context.completeSkinCatalogReady = true;
-context.getVisibleCaseEntries = () => [['farm', { name: 'Farm Rush', category: 'budget', desc: 'Fixture case' }]];
+context.getVisibleCaseEntries = () => [['farm', { name: 'Farm Rush', category: 'budget', desc: 'Fixture case', badge: 'FARM' }]];
 context.getCaseMetrics = () => ({ count: 1 });
 context.getCaseCollectionProgress = () => ({ total: 5, count: 0, claimed: false });
 context.getCaseWishlistMatches = () => [];
@@ -170,6 +170,11 @@ assert.ok(!openTag.includes('disabled'), 'Keep the original usable gold action; 
 assert.ok(openTag.includes('Farm Rush: Бракує 5.08 PC'));
 assert.ok(element('casesCatalogGrid').innerHTML.includes('case-catalog-badge'));
 assert.ok(element('casesCatalogGrid').innerHTML.includes('fa-box-open"></i> Відкрити'));
+// Generic labels that sat on nearly every case stay hidden.
+context.getVisibleCaseEntries = () => [['hot', { name: 'Hot Fixture', category: 'hot', desc: 'Fixture case', badge: 'HOT' }]];
+context.renderCaseCatalog();
+assert.ok(!element('casesCatalogGrid').innerHTML.includes('case-catalog-badge'), 'Generic HOT badge must not be shown');
+context.getVisibleCaseEntries = () => [['farm', { name: 'Farm Rush', category: 'budget', desc: 'Fixture case', badge: 'FARM' }]];
 context.caseCost = 0;
 context.renderCaseCatalog();
 const unavailableTag = element('casesCatalogGrid').innerHTML.match(/<button[^>]+class="case-catalog-open"[^>]*>/)[0];

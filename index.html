@@ -165,15 +165,15 @@
 </a>
 <nav class="desktop-nav hidden lg:flex items-center gap-0.5 flex-1 justify-center" aria-label="Основна навігація">
 <a href="#hub" data-nav="hub" data-stable-nav="true" class="nav-link" onclick="showPage('hub');return false"><i class="fa-solid fa-house text-xs"></i> Головна</a>
-<a href="#profile" class="nav-link" onclick="openInventoryPage();return false"><i class="fa-solid fa-boxes-stacked text-xs"></i> Колекція</a>
+<a href="#profile" class="nav-link" data-inventory-nav onclick="openInventoryPage();return false"><i class="fa-solid fa-boxes-stacked text-xs"></i> Інвентар</a>
 <details id="desktopModes" class="nav-modes"><summary class="nav-link"><i class="fa-solid fa-gamepad text-xs" aria-hidden="true"></i><span>Режими</span><span aria-hidden="true">⌄</span></summary><div class="nav-modes-panel">
 <a href="#case" data-nav="case" data-stable-nav="true" class="nav-link" onclick="showPage('case');return false"><i class="fa-solid fa-box-open"></i> Кейси</a>
 <a href="#upgrader" data-nav="upgrader" data-stable-nav="true" class="nav-link" onclick="showPage('upgrader');return false"><i class="fa-solid fa-bolt"></i> Апгрейд</a>
 <a href="#battle" data-nav="battle" data-stable-nav="true" class="nav-link" onclick="showPage('battle');return false"><i class="fa-solid fa-swords"></i> Дуелі 1v1</a>
 <a href="#casebattle" data-nav="casebattle" data-stable-nav="true" class="nav-link" onclick="showPage('casebattle');return false"><i class="fa-solid fa-boxes-stacked"></i> Case Battle</a>
-<a href="#royale" data-nav="royale" data-stable-nav="true" class="nav-link" onclick="showPage('royale');return false"><i class="fa-solid fa-crown"></i> Royale</a>
+<a href="#royale" data-nav="royale" data-stable-nav="true" class="nav-link" onclick="showPage('royale');return false"><i class="fa-solid fa-crown"></i> Battle Royale</a>
 <a href="#rocket" data-nav="rocket" data-stable-nav="true" class="nav-link" onclick="showPage('rocket');return false"><i class="fa-solid fa-rocket"></i> Ракетка</a>
-<a href="#contract" data-nav="contract" data-stable-nav="true" class="nav-link" onclick="showPage('contract');return false"><i class="fa-solid fa-boxes-packing"></i> Контракти</a>
+<a href="#contract" data-nav="contract" data-stable-nav="true" class="nav-link" onclick="showPage('contract');return false"><i class="fa-solid fa-boxes-packing"></i> Контракт</a>
 <a href="#tasks" data-nav="tasks" data-stable-nav="true" class="nav-link" onclick="showPage('tasks');return false"><i class="fa-solid fa-list-check"></i> Завдання</a>
 <a href="#stats" data-nav="stats" data-stable-nav="true" class="nav-link" onclick="showPage('stats');return false"><i class="fa-solid fa-chart-simple"></i> Статистика</a>
 <a href="#about" data-nav="about" data-stable-nav="true" class="nav-link" onclick="showPage('about');return false"><i class="fa-solid fa-circle-info"></i> Про гру</a>
@@ -204,15 +204,15 @@
 <div class="site-nav-groups max-w-7xl mx-auto px-4 py-3 text-sm">
 <section class="site-nav-group"><h2>Основне</h2><div class="site-nav-group-links">
 <a href="#hub" data-mobile-nav="hub" data-stable-nav="true" onclick="showPage('hub');return false" class="mobile-nav-link"><i class="fa-solid fa-house mr-2"></i>Головна</a>
-<button type="button" onclick="openInventoryPage()" class="mobile-nav-link text-left"><i class="fa-solid fa-boxes-stacked mr-2"></i>Колекція</button>
+<button type="button" onclick="openInventoryPage()" class="mobile-nav-link text-left" data-inventory-nav><i class="fa-solid fa-boxes-stacked mr-2"></i>Інвентар</button>
 <a href="#profile" data-mobile-nav="profile" data-stable-nav="true" onclick="showPage('profile');return false" class="mobile-nav-link"><i class="fa-solid fa-user mr-2"></i>Профіль</a>
 <button type="button" onclick="toggleMobileMenu();openModal('accountModal')" class="mobile-nav-link mobile-settings-entry text-left" aria-haspopup="dialog" aria-controls="accountModal"><i class="fa-solid fa-gear mr-2" aria-hidden="true"></i>Налаштування</button>
 </div></section><section class="site-nav-group"><h2>Режими</h2><div class="site-nav-group-links">
 <a href="#upgrader" data-stable-nav="true" data-mobile-nav="upgrader" onclick="showPage('upgrader');return false" class="mobile-nav-link active"><i class="fa-solid fa-bolt mr-2"></i>Апгрейд</a>
-<a href="#case" data-stable-nav="true" data-mobile-nav="case" onclick="showPage('case');return false" class="mobile-nav-link"><i class="fa-solid fa-box-open mr-2"></i>Кейс</a>
+<a href="#case" data-stable-nav="true" data-mobile-nav="case" onclick="showPage('case');return false" class="mobile-nav-link"><i class="fa-solid fa-box-open mr-2"></i>Кейси</a>
 <a href="#battle" data-mobile-nav="battle" data-stable-nav="true" onclick="showPage('battle');return false" class="mobile-nav-link"><i class="fa-solid fa-swords mr-2"></i>Дуелі 1v1</a>
 <a href="#casebattle" data-stable-nav="true" data-mobile-nav="casebattle" onclick="showPage('casebattle');return false" class="mobile-nav-link"><i class="fa-solid fa-boxes-stacked mr-2"></i>Case Battle</a>
-<a href="#royale" data-stable-nav="true" data-mobile-nav="royale" onclick="showPage('royale');return false" class="mobile-nav-link"><i class="fa-solid fa-crown mr-2"></i>Royale</a>
+<a href="#royale" data-stable-nav="true" data-mobile-nav="royale" onclick="showPage('royale');return false" class="mobile-nav-link"><i class="fa-solid fa-crown mr-2"></i>Battle Royale</a>
 <a href="#rocket" data-stable-nav="true" data-mobile-nav="rocket" onclick="showPage('rocket');return false" class="mobile-nav-link"><i class="fa-solid fa-rocket mr-2"></i>Ракетка</a>
 <a href="#contract" data-stable-nav="true" data-mobile-nav="contract" onclick="showPage('contract');return false" class="mobile-nav-link"><i class="fa-solid fa-boxes-packing mr-2"></i>Контракт</a>
 <a href="#tasks" data-stable-nav="true" data-mobile-nav="tasks" onclick="showPage('tasks');return false" class="mobile-nav-link"><i class="fa-solid fa-list-check mr-2"></i>Завдання</a>
@@ -235,14 +235,14 @@
 <a href="#hub" data-mobile-nav="hub" data-stable-nav="true" onclick="showPage('hub');return false" class="mobile-dock-link"><i class="fa-solid fa-house"></i><span>Головна</span></a>
 <a href="#case" data-stable-nav="true" data-mobile-nav="case" onclick="showPage('case');return false" class="mobile-dock-link"><i class="fa-solid fa-box-open"></i><span>Кейси</span></a>
 <a href="#upgrader" data-stable-nav="true" data-mobile-nav="upgrader" onclick="showPage('upgrader');return false" class="mobile-dock-link mobile-dock-link-primary"><i class="fa-solid fa-bolt"></i><span>Апгрейд</span></a>
-<button type="button" onclick="openInventoryPage()" class="mobile-dock-link"><i class="fa-solid fa-boxes-stacked"></i><span>Інвентар</span></button>
+<button type="button" onclick="openInventoryPage()" class="mobile-dock-link" data-inventory-nav><i class="fa-solid fa-boxes-stacked"></i><span>Інвентар</span></button>
 <a href="#profile" data-stable-nav="true" data-mobile-nav="profile" onclick="showPage('profile');return false" class="mobile-dock-link"><i class="fa-solid fa-user"></i><span>Профіль</span></a>
 </nav>
 
 <!-- FEED -->
 <div class="live-skin-strip bg-black/60 border-b border-brand-border py-2 px-4 overflow-hidden">
 <div class="max-w-7xl mx-auto flex items-center gap-4">
-<button id="seasonSignal" type="button" onclick="showPage('tasks')" class="season-signal hidden" title="Відкрити карту події Nightfall"><i class="fa-solid fa-map-location-dot"></i><span>КАРТА</span><small>Подія Nightfall</small></button>
+<button id="seasonSignal" type="button" onclick="openSeasonMap()" class="season-signal hidden" title="Відкрити карту події Nightfall"><i class="fa-solid fa-map-location-dot"></i><span>КАРТА</span><small>Подія Nightfall</small></button>
 <div id="liveFeedLabel" class="flex items-center gap-2 text-xs font-bold text-amber-400 uppercase tracking-wider shrink-0 border-r border-gray-800 pr-4"><span class="relative flex h-2.5 w-2.5"><span class="absolute inline-flex h-full w-full animate-ping rounded-full bg-amber-400 opacity-75"></span><span class="relative inline-flex h-2.5 w-2.5 rounded-full bg-amber-400"></span></span><span id="liveFeedLabelText" class="hidden sm:inline">Стрічка спільноти</span></div>
 <div id="liveFeed" class="min-w-0 flex-1 flex items-center gap-2 overflow-x-auto no-scrollbar py-1" aria-label="Жива стрічка предметів"></div>
 <div id="onlineCounter" class="ml-auto inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-1 text-[11px] font-extrabold text-emerald-200" role="status" aria-live="polite" aria-label="Завантаження кількості гравців онлайн" title="Синхронізація онлайну…"><span class="relative flex h-2 w-2"><span id="onlineCounterPulse" class="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75"></span><span id="onlineCounterDot" class="relative inline-flex h-2 w-2 rounded-full bg-emerald-400"></span></span><span id="onlineCount">—</span><span class="hidden sm:inline">онлайн</span></div>
@@ -289,7 +289,8 @@
 <section class="command-hub-mode-grid" aria-label="Ігрові режими">
   <button type="button" class="command-hub-mode is-case" onclick="showPage('case')" data-onboarding-target="case"><i class="fa-solid fa-box-open"></i><span><b>Кейси</b><small>Відкривай добірки за фіксованою ціною</small></span><em><i class="fa-solid fa-arrow-right"></i></em></button>
   <button type="button" class="command-hub-mode is-upgrade" onclick="showPage('upgrader')"><i class="fa-solid fa-bolt"></i><span><b>Апгрейд</b><small>Обери ціль за видимим шансом</small></span><em><i class="fa-solid fa-arrow-right"></i></em></button>
-  <button type="button" class="command-hub-mode is-battle" onclick="showPage('battle')"><i class="fa-solid fa-swords"></i><span><b>Відкритий бій</b><small>1v1 з другом або спільнотою</small></span><em><i class="fa-solid fa-arrow-right"></i></em></button>
+  <button type="button" class="command-hub-mode is-battle" onclick="showPage('battle')"><i class="fa-solid fa-swords"></i><span><b>Дуелі 1v1</b><small>1v1 з другом або спільнотою</small></span><em><i class="fa-solid fa-arrow-right"></i></em></button>
+  <button type="button" class="command-hub-mode is-battle" onclick="showPage('casebattle')"><i class="fa-solid fa-boxes-stacked"></i><span><b>Case Battle</b><small>Однакові кейси, найбільша сума забирає все</small></span><em><i class="fa-solid fa-arrow-right"></i></em></button>
   <button type="button" class="command-hub-mode is-royale" onclick="showPage('royale')"><i class="fa-solid fa-crown"></i><span><b>Battle Royale</b><small>Спільний раунд та один переможець</small></span><em><i class="fa-solid fa-arrow-right"></i></em></button>
   <button type="button" class="command-hub-mode is-upgrade" onclick="showPage('rocket')"><i class="fa-solid fa-rocket"></i><span><b>Ракетка</b><small>Онлайн-режим</small></span><em><i class="fa-solid fa-arrow-right"></i></em></button>
   <button type="button" class="command-hub-mode is-contract" onclick="showPage('contract')"><i class="fa-solid fa-boxes-packing"></i><span><b>Контракт</b><small>Збери п’ять у новий предмет</small></span><em><i class="fa-solid fa-arrow-right"></i></em></button>
@@ -472,6 +473,7 @@
 
 <!-- CASE BATTLE: independent from skin duels and Royale. -->
 <section data-page="casebattle" class="page-view hidden">
+<div class="battle-mode-bar"><nav class="battle-mode-tabs" aria-label="Режими боїв"><a href="#battle" onclick="showPage('battle');return false"><i class="fa-solid fa-swords" aria-hidden="true"></i> Дуелі 1v1</a><a href="#casebattle" onclick="showPage('casebattle');return false" class="is-active" aria-current="page"><i class="fa-solid fa-boxes-stacked" aria-hidden="true"></i> Case Battle</a><a href="#royale" onclick="showPage('royale');return false"><i class="fa-solid fa-crown" aria-hidden="true"></i> Battle Royale</a></nav><p class="battle-mode-hint"><i class="fa-solid fa-robot" aria-hidden="true"></i> Немає суперника? <a href="#royale" onclick="showPage('royale');return false">Battle Royale з ботами</a> стартує одразу.</p></div>
   <header class="cb-hero"><div><p class="cb-eyebrow">ОДНАКОВІ КЕЙСИ · РІЗНІ ДРОПИ</p><h1>CASE <em>BATTLE</em></h1><p>Збери набір кейсів. Найбільша сума дропів забирає всю колекцію бою.</p></div><button type="button" data-cb-action="lobby" class="cb-secondary">До списку кімнат</button></header>
   <p class="cb-progress-note">30 XP за кожен свій кейс після завершення бою. Діє бонус престижу.</p>
   <p id="cbStatus" class="cb-status" role="status" aria-live="polite"></p>
@@ -491,8 +493,9 @@
 
 <!-- BATTLE -->
 <section data-page="battle" class="page-view hidden">
+<div class="battle-mode-bar"><nav class="battle-mode-tabs" aria-label="Режими боїв"><a href="#battle" onclick="showPage('battle');return false" class="is-active" aria-current="page"><i class="fa-solid fa-swords" aria-hidden="true"></i> Дуелі 1v1</a><a href="#casebattle" onclick="showPage('casebattle');return false"><i class="fa-solid fa-boxes-stacked" aria-hidden="true"></i> Case Battle</a><a href="#royale" onclick="showPage('royale');return false"><i class="fa-solid fa-crown" aria-hidden="true"></i> Battle Royale</a></nav><p class="battle-mode-hint"><i class="fa-solid fa-robot" aria-hidden="true"></i> Немає суперника? <a href="#royale" onclick="showPage('royale');return false">Battle Royale з ботами</a> стартує одразу.</p></div>
 <div class="mode-intro mode-intro-battle flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between mb-4">
-<div><span class="text-xs font-extrabold uppercase tracking-[.2em] text-amber-400">1v1 · синхронний раунд</span><h1 class="font-heading mt-1 text-4xl sm:text-5xl font-extrabold uppercase tracking-wider text-white">Потужний бій</h1></div>
+<div><span class="text-xs font-extrabold uppercase tracking-[.2em] text-amber-400">1v1 · синхронний раунд</span><h1 class="font-heading mt-1 text-4xl sm:text-5xl font-extrabold uppercase tracking-wider text-white">Дуелі 1v1</h1></div>
 <p class="max-w-lg text-sm leading-6 text-gray-400">Обери віртуальний предмет для відкритого 1v1 або прийми виклик іншого гравця. Жереб і результат сервер фіксує для обох профілів.</p>
 </div>
 <div class="battle-lobby-tabs mb-4" role="tablist" aria-label="Режим Потужного бою">
@@ -543,6 +546,7 @@
 
 <!-- ROYALE -->
 <section data-page="royale" class="page-view hidden space-y-5">
+<div class="battle-mode-bar"><nav class="battle-mode-tabs" aria-label="Режими боїв"><a href="#battle" onclick="showPage('battle');return false"><i class="fa-solid fa-swords" aria-hidden="true"></i> Дуелі 1v1</a><a href="#casebattle" onclick="showPage('casebattle');return false"><i class="fa-solid fa-boxes-stacked" aria-hidden="true"></i> Case Battle</a><a href="#royale" onclick="showPage('royale');return false" class="is-active" aria-current="page"><i class="fa-solid fa-crown" aria-hidden="true"></i> Battle Royale</a></nav></div>
   <div class="mode-intro mode-intro-royale flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between mb-2">
     <div><span class="text-xs font-extrabold uppercase tracking-[.2em] text-violet-300">Спільний раунд · синхронно</span><h1 class="font-heading mt-1 text-4xl sm:text-5xl font-extrabold uppercase tracking-wider text-white">Battle Royale</h1></div>
     <p class="max-w-lg text-sm leading-6 text-gray-400">Збери спільну добірку з гравцями сайту або запусти миттєвий раунд із ботами. Відлік і результат синхронізує сервер.</p>
@@ -672,11 +676,13 @@
 <div><span class="text-xs font-extrabold uppercase tracking-[.2em] text-amber-400">Щодня + щотижня</span><h1 class="font-heading mt-1 text-4xl sm:text-5xl font-extrabold uppercase tracking-wider text-white">Завдання й цілі</h1></div>
 <p class="max-w-lg text-sm leading-6 text-gray-400">Щодня 5 завдань, щотижня 3 місії, Power Run, Сигнал і 28 досягнень.</p>
   </div>
-  <section id="powerRun" aria-live="polite"></section>
-  <section id="signalSeason" aria-live="polite"></section>
-  <section id="halloweenEvent" aria-live="polite"></section>
-<section id="targetArena"></section>
-<section id="battlePass" aria-live="polite"></section>
+<div class="tasks-tabs" role="tablist" aria-label="Розділи завдань">
+<button type="button" role="tab" data-tasks-tab="daily" aria-selected="true" onclick="setTasksTab('daily')"><i class="fa-solid fa-list-check" aria-hidden="true"></i> Щоденні</button>
+<button type="button" role="tab" data-tasks-tab="season" aria-selected="false" onclick="setTasksTab('season')"><i class="fa-solid fa-bolt" aria-hidden="true"></i> Сезон і події</button>
+<button type="button" role="tab" data-tasks-tab="goals" aria-selected="false" onclick="setTasksTab('goals')"><i class="fa-solid fa-medal" aria-hidden="true"></i> Досягнення</button>
+<button type="button" role="tab" data-tasks-tab="rank" aria-selected="false" onclick="setTasksTab('rank')"><i class="fa-solid fa-ranking-star" aria-hidden="true"></i> Рейтинг</button>
+</div>
+<div data-tasks-panel="daily" class="space-y-5">
 <article class="glass-panel rounded-2xl border border-brand-border p-5">
 <div class="flex items-center justify-between gap-3">
 <div><p class="text-xs font-bold uppercase tracking-widest text-gray-500">Щоденні</p><h3 class="mt-1 text-xl font-extrabold text-white"><i class="fa-solid fa-list-check mr-2 text-amber-400"></i>Завдання</h3></div>
@@ -691,6 +697,15 @@
 </div>
 <div id="weeklyTasks" class="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3"></div>
 </article>
+</div>
+<div data-tasks-panel="season" class="space-y-5 hidden">
+  <section id="powerRun" aria-live="polite"></section>
+  <section id="signalSeason" aria-live="polite"></section>
+  <section id="halloweenEvent" aria-live="polite"></section>
+<section id="targetArena"></section>
+<section id="battlePass" aria-live="polite"></section>
+</div>
+<div data-tasks-panel="goals" class="hidden">
 <div class="grid gap-5 lg:grid-cols-2">
 <article class="glass-panel rounded-2xl border border-brand-border p-5">
 <div class="flex items-center justify-between"><div><p class="text-xs font-bold uppercase tracking-widest text-gray-500">Цілі</p><h3 class="mt-1 text-xl font-extrabold text-white"><i class="fa-solid fa-medal mr-2 text-amber-400"></i>Досягнення</h3></div><span id="achievementCount" class="text-sm font-bold text-amber-300">0 / 0</span></div>
@@ -701,6 +716,8 @@
 <div id="collectionsGrid" class="mt-4 grid gap-3"></div>
 </article>
 </div>
+</div>
+<div data-tasks-panel="rank" class="hidden">
 <article class="glass-panel rounded-2xl border border-brand-border p-5">
 <div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
 <div><p id="leaderboardSeason" class="text-xs font-bold uppercase tracking-widest text-gray-500">Сезонний топ</p><h3 class="mt-1 text-xl font-extrabold text-white"><i class="fa-solid fa-ranking-star mr-2 text-amber-400"></i>Рейтинг</h3></div>
@@ -708,6 +725,7 @@
 </div>
 <div id="leaderboardList" class="mt-4 space-y-2"></div>
 </article>
+</div>
 </section>
 
 <!-- PROFILE -->
@@ -828,7 +846,7 @@
 <div class="mode-intro mode-intro-stats flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between"><div><span class="text-xs font-extrabold uppercase tracking-[.2em] text-cyan-300">ПРОЗОРА ІСТОРІЯ</span><h1 class="font-heading mt-1 text-4xl sm:text-5xl font-extrabold uppercase tracking-wider text-white">Статистика <em>гри</em></h1><p class="max-w-lg text-sm leading-6 text-gray-400">Тільки факти з твого профілю: колекція, режими та останні зафіксовані раунди.</p></div><button type="button" class="stats-back-button" onclick="showPage('hub')"><i class="fa-solid fa-house"></i> Ігровий центр</button></div>
 <section id="statsOverviewGrid" class="stats-overview-grid" aria-label="Ключові показники"></section>
 <section class="stats-layout-grid"><article class="stats-panel"><header><div><p>РЕЖИМИ</p><h2><i class="fa-solid fa-gamepad"></i> Кар’єра</h2></div><button type="button" onclick="showPage('tasks')">До цілей</button></header><div id="statsModeBreakdown" class="stats-mode-breakdown"></div></article><article class="stats-panel"><header><div><p>ОСТАННІ РАУНДИ</p><h2><i class="fa-solid fa-clock-rotate-left"></i> Журнал</h2></div><button type="button" onclick="shareLatestMoment()"><i class="fa-solid fa-share-nodes"></i> Поділитися</button></header><div id="statsRecentRounds" class="stats-recent-rounds"></div></article></section>
-<section class="stats-layout-grid"><article class="stats-panel stats-panel-wide"><header><div><p>АПГРЕЙДЕР · ОСТАННІ ЗАПИСИ</p><h2><i class="fa-solid fa-scale-balanced"></i> Підсумок ризику</h2></div><small id="statsRoundWindow">—</small></header><div id="statsRoundSummary" class="stats-round-summary"></div></article><article class="stats-panel"><header><div><p>КОЛЕКЦІЯ</p><h2><i class="fa-solid fa-layer-group"></i> Прогрес</h2></div><button type="button" onclick="showPage('profile')">Інвентар</button></header><div id="statsCollectionProgress" class="stats-collection-progress"></div></article></section>
+<section class="stats-layout-grid"><article class="stats-panel stats-panel-wide"><header><div><p>АПГРЕЙДЕР · ОСТАННІ ЗАПИСИ</p><h2><i class="fa-solid fa-scale-balanced"></i> Підсумок ризику</h2></div><small id="statsRoundWindow">—</small></header><div id="statsRoundSummary" class="stats-round-summary"></div></article><article class="stats-panel"><header><div><p>КОЛЕКЦІЯ</p><h2><i class="fa-solid fa-layer-group"></i> Прогрес</h2></div><button type="button" onclick="openInventoryPage()">Інвентар</button></header><div id="statsCollectionProgress" class="stats-collection-progress"></div></article></section>
 </section>
 
 <!-- ABOUT -->
