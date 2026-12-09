@@ -23,6 +23,27 @@
   Content-Type: text/plain; charset=utf-8
   Cache-Control: public, max-age=3600, must-revalidate
 
+/favicon.ico
+  Content-Type: image/x-icon
+  Cache-Control: public, max-age=604800
+
+/site.webmanifest
+  Content-Type: application/manifest+json; charset=utf-8
+  Cache-Control: public, max-age=86400
+
+/assets/brand/*
+  Cache-Control: public, max-age=604800
+
+# File names carry a -vN version, so a changed picture gets a new URL.
+/assets/arena/*
+  Cache-Control: public, max-age=2592000
+
+/assets/events/*
+  Cache-Control: public, max-age=2592000
+
+/assets/cosmetics/*
+  Cache-Control: public, max-age=2592000
+
 /css/*
   Cache-Control: public, max-age=31536000, immutable
 

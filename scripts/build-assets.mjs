@@ -1,4 +1,5 @@
 import { copyFile, cp, mkdir, readFile, readdir, rm, writeFile } from 'node:fs/promises'
+import { existsSync } from 'node:fs'
 import { basename, dirname, join, resolve } from 'node:path'
 import { createReleaseMetadata } from './release-metadata.mjs'
 import { buildPublicGuides } from './build-public-guides.mjs'
@@ -36,6 +37,10 @@ async function resetOutputDirectory() {
   }))
 }
 
+// Large PNG masters stay in the source tree (Roblox uploads and future edits
+// use them), but the site and the Android bundle load only the WebP copy.
+const skipPngWithWebp = { recursive: true, filter: source => !(source.toLowerCase().endsWith('.png') && existsSync(source.replace(/\.png$/i, '.webp'))) }
+
 await resetOutputDirectory()
 await mkdir(join(outputDir, 'css'), { recursive: true })
 await mkdir(join(outputDir, 'js'), { recursive: true })
@@ -50,6 +55,9 @@ await Promise.all([
   copyFile(join(projectRoot, 'robots.txt'), join(outputDir, 'robots.txt')),
   copyFile(join(projectRoot, 'sitemap.xml'), join(outputDir, 'sitemap.xml')),
   copyFile(join(projectRoot, 'ads.txt'), join(outputDir, 'ads.txt')),
+  copyFile(join(projectRoot, 'favicon.ico'), join(outputDir, 'favicon.ico')),
+  copyFile(join(projectRoot, '404.html'), join(outputDir, '404.html')),
+  copyFile(join(projectRoot, 'site.webmanifest'), join(outputDir, 'site.webmanifest')),
   writeFile(join(outputDir, 'css', 'style.css'), `${await readFile(join(projectRoot, 'css', 'style.css'), 'utf8')}\n${await readFile(join(projectRoot, 'css', 'rocket.css'), 'utf8')}`, 'utf8'),
   cp(join(projectRoot, 'assets', 'rocket'), join(outputDir, 'assets', 'rocket'), { recursive: true }),
   copyFile(join(projectRoot, 'css', 'public-guide.css'), join(outputDir, 'css', 'public-guide.css')),
@@ -62,13 +70,13 @@ await Promise.all([
   copyFile(join(projectRoot, 'js', 'i18n.js'), join(outputDir, 'js', 'i18n.js')),
   cp(join(projectRoot, 'js', 'locales'), join(outputDir, 'js', 'locales'), { recursive: true }),
   cp(join(projectRoot, 'assets', 'audio'), join(outputDir, 'assets', 'audio'), { recursive: true }),
-  cp(join(projectRoot, 'assets', 'arena'), join(outputDir, 'assets', 'arena'), { recursive: true }),
+  cp(join(projectRoot, 'assets', 'arena'), join(outputDir, 'assets', 'arena'), skipPngWithWebp),
   cp(join(projectRoot, 'assets', 'brand'), join(outputDir, 'assets', 'brand'), { recursive: true }),
   cp(join(projectRoot, 'assets', 'fonts'), join(outputDir, 'assets', 'fonts'), { recursive: true }),
   cp(join(projectRoot, 'assets', 'guides'), join(outputDir, 'assets', 'guides'), { recursive: true }),
-  cp(join(projectRoot, 'assets', 'cases'), join(outputDir, 'assets', 'cases'), { recursive: true }),
-  cp(join(projectRoot, 'assets', 'cosmetics'), join(outputDir, 'assets', 'cosmetics'), { recursive: true }),
-  cp(join(projectRoot, 'assets', 'events'), join(outputDir, 'assets', 'events'), { recursive: true }),
+  cp(join(projectRoot, 'assets', 'cases'), join(outputDir, 'assets', 'cases'), skipPngWithWebp),
+  cp(join(projectRoot, 'assets', 'cosmetics'), join(outputDir, 'assets', 'cosmetics'), skipPngWithWebp),
+  cp(join(projectRoot, 'assets', 'events'), join(outputDir, 'assets', 'events'), skipPngWithWebp),
   cp(join(projectRoot, 'assets', 'partners'), join(outputDir, 'assets', 'partners'), { recursive: true }),
 ])
 // Keep one public gameplay bundle/cache token for web and Capacitor. The

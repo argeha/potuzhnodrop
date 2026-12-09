@@ -1911,14 +1911,14 @@ const TARGET_ARENA_HIT_BONUS_MS = 220;
 const TARGET_ARENA_MAX_BONUS_MS = 5_000;
 const TARGET_ARENA_DAILY_LIMIT = 10;
 const TARGET_ARENA_ASSETS = Object.freeze({
-  backdrop: '/assets/arena/zero-sight-range-v1.png',
-  standard: '/assets/arena/zero-sight-standard-target-v1.png',
-  elite: '/assets/arena/zero-sight-elite-target-v1.png',
-  decoy: '/assets/arena/zero-sight-decoy-target-v1.png',
-  nightfallBackdrop: '/assets/arena/nightfall-range-v1.png',
-  nightfallTarget: '/assets/arena/nightfall-pumpkin-target-v1.png',
-  icewireBackdrop: '/assets/arena/icewire-range-v1.png',
-  icewireTarget: '/assets/arena/icewire-core-target-v1.png'
+  backdrop: '/assets/arena/zero-sight-range-v1.webp',
+  standard: '/assets/arena/zero-sight-standard-target-v1.webp',
+  elite: '/assets/arena/zero-sight-elite-target-v1.webp',
+  decoy: '/assets/arena/zero-sight-decoy-target-v1.webp',
+  nightfallBackdrop: '/assets/arena/nightfall-range-v1.webp',
+  nightfallTarget: '/assets/arena/nightfall-pumpkin-target-v1.webp',
+  icewireBackdrop: '/assets/arena/icewire-range-v1.webp',
+  icewireTarget: '/assets/arena/icewire-core-target-v1.webp'
 });
 const TARGET_ARENA_THEMES = Object.freeze({
   default: Object.freeze({
@@ -6664,7 +6664,7 @@ function loadState() {
   const started = localStorage.getItem(STORAGE.started) === '1';
   const bal = clampNumber(localStorage.getItem(STORAGE.balance), 0, MAX_STORED_BALANCE, DEMO_STARTING_BALANCE);
   soundEnabled = localStorage.getItem(STORAGE.sound) !== 'off';
-  musicEnabled = localStorage.getItem(STORAGE.music) !== 'off';
+  musicEnabled = getInitialMusicEnabled();
   backgroundMusicTrackIndex = getStoredMusicTrackIndex();
   hapticsEnabled = localStorage.getItem(STORAGE.haptics) !== 'off';
   updateSoundUI();
@@ -8471,6 +8471,19 @@ function setBackgroundMusicTrackIndex(index) {
 
 function getCurrentMusicTrack() {
   return MUSIC_PLAYLIST[backgroundMusicTrackIndex] || MUSIC_PLAYLIST[0];
+}
+
+// A saved choice always wins. Without one, phone browsers start muted so the
+// first tap does not silently download a multi-megabyte track over mobile
+// data; desktop and the bundled Android app (served from localhost) keep music on.
+function getInitialMusicEnabled() {
+  const stored = localStorage.getItem(STORAGE.music);
+  if (stored === 'on') return true;
+  if (stored === 'off') return false;
+  const phoneBrowser = location.hostname !== 'localhost'
+    && typeof matchMedia === 'function'
+    && matchMedia('(pointer: coarse)').matches;
+  return !phoneBrowser;
 }
 
 function canPlayBackgroundMusic() {

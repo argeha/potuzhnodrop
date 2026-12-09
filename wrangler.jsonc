@@ -8,7 +8,7 @@
     "directory": "./dist",
     "binding": "ASSETS",
     "run_worker_first": ["/api/*", "/", "/index.html", "/assets/rocket/orbit-loop-720p60.mp4"],
-    "not_found_handling": "single-page-application"
+    "not_found_handling": "404-page"
   },
   "durable_objects": {
     "bindings": [
